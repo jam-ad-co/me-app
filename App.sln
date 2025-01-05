@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6131AB5A-0A38-4D6F-BFE1-F1555D559EE8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Core.Domain", "src\App.Core.Domain\App.Core.Domain.csproj", "{C1EC7861-CD0A-49B5-ADCD-41CB575933D7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{DE1FCC76-7223-45D7-9BE2-32A7E2EAF10F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Framework", "src\App.Framework\App.Framework.csproj", "{6177B2F2-BB36-4847-B678-FE113E0D22F7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_", "_", "{BCF03F9B-A28E-4E5F-BA59-9A77D8990587}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{AB8F9574-365E-4524-9411-30BC08351703}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C1EC7861-CD0A-49B5-ADCD-41CB575933D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1EC7861-CD0A-49B5-ADCD-41CB575933D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1EC7861-CD0A-49B5-ADCD-41CB575933D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1EC7861-CD0A-49B5-ADCD-41CB575933D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6177B2F2-BB36-4847-B678-FE113E0D22F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6177B2F2-BB36-4847-B678-FE113E0D22F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6177B2F2-BB36-4847-B678-FE113E0D22F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6177B2F2-BB36-4847-B678-FE113E0D22F7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C1EC7861-CD0A-49B5-ADCD-41CB575933D7} = {DE1FCC76-7223-45D7-9BE2-32A7E2EAF10F}
+		{DE1FCC76-7223-45D7-9BE2-32A7E2EAF10F} = {6131AB5A-0A38-4D6F-BFE1-F1555D559EE8}
+		{6177B2F2-BB36-4847-B678-FE113E0D22F7} = {BCF03F9B-A28E-4E5F-BA59-9A77D8990587}
+		{BCF03F9B-A28E-4E5F-BA59-9A77D8990587} = {6131AB5A-0A38-4D6F-BFE1-F1555D559EE8}
+		{AB8F9574-365E-4524-9411-30BC08351703} = {6131AB5A-0A38-4D6F-BFE1-F1555D559EE8}
+	EndGlobalSection
+EndGlobal
