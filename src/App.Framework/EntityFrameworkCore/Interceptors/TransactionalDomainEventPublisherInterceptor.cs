@@ -17,9 +17,7 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
         {
             var domainEvents = extractDomainEvents(eventData);
             foreach (var domainEvent in domainEvents) 
-            {
                 domainEventPublisher.Publish(domainEvent);
-            }
 
             return base.SavingChanges(eventData, result);
         }

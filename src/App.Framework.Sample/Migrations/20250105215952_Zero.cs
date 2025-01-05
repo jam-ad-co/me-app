@@ -5,7 +5,7 @@
 namespace App.Framework.Sample.Migrations
 {
     /// <inheritdoc />
-    public partial class zero : Migration
+    public partial class Zero : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

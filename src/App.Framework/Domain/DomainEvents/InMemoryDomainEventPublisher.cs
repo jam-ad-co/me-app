@@ -13,6 +13,8 @@ namespace App.Framework.Domain.DomainEvents
 
         public void Publish(IDomainEvent domainEvent)
         {
+            ArgumentNullException.ThrowIfNull(domainEvent);
+
             var handlers = getHandlers(domainEvent.GetType());
             foreach (var handler in handlers)
             {
@@ -23,6 +25,8 @@ namespace App.Framework.Domain.DomainEvents
 
         public async Task PublishAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default)
         {
+            ArgumentNullException.ThrowIfNull(domainEvent);
+
             var handlers = getHandlers(domainEvent.GetType());
             foreach (var handler in handlers)
             {

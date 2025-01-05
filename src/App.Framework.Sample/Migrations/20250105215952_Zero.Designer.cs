@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Framework.Sample.Migrations
 {
     [DbContext(typeof(SampleDbContext))]
-    [Migration("20250105195552_zero")]
-    partial class zero
+    [Migration("20250105215952_Zero")]
+    partial class Zero
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
