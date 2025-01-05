@@ -42,7 +42,7 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
                 .Select(entry => entry.Entity)
                 .SelectMany(entry =>
                 {
-                    var domainEvents = entry.DomainEvents;
+                    List<IDomainEvent> domainEvents = [..entry.DomainEvents];
                     entry.ClearDomainEvents();
                     return domainEvents;
                 })
