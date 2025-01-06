@@ -17,9 +17,7 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
         {
             var domainEvents = extractDomainEvents(eventData);
             foreach (var domainEvent in domainEvents) 
-            {
                 domainEventPublisher.Publish(domainEvent);
-            }
 
             return base.SavingChanges(eventData, result);
         }
@@ -42,7 +40,7 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
                 .Select(entry => entry.Entity)
                 .SelectMany(entry =>
                 {
-                    var domainEvents = entry.DomainEvents;
+                    List<IDomainEvent> domainEvents = [..entry.DomainEvents];
                     entry.ClearDomainEvents();
                     return domainEvents;
                 })

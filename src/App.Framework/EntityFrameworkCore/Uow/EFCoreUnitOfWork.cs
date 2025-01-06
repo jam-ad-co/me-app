@@ -19,9 +19,9 @@ namespace App.Framework.EntityFrameworkCore.Uow
             transaction = dbContext.Database.BeginTransaction();
         }
 
-        public async Task BeginTransactionAsync()
+        public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
         {
-            transaction = await dbContext.Database.BeginTransactionAsync();
+            transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         }
 
         public void CommitTransaction()
@@ -34,13 +34,13 @@ namespace App.Framework.EntityFrameworkCore.Uow
             transaction = null;
         }
 
-        public async Task CommitTransactionAsync()
+        public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
         {
             if (transaction == null)
                 return;
 
-            await dbContext.SaveChangesAsync();
-            await transaction.CommitAsync();
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             transaction = null;
         }
 
@@ -53,12 +53,12 @@ namespace App.Framework.EntityFrameworkCore.Uow
             transaction = null;
         }
 
-        public async Task RollbackTransactionAsync()
+        public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
         {
             if (transaction == null)
                 return;
 
-            await transaction.RollbackAsync();
+            await transaction.RollbackAsync(cancellationToken);
             transaction = null;
         }
     }
