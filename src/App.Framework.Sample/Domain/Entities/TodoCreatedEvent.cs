@@ -1,4 +1,5 @@
-﻿using App.Framework.Domain.DomainEvents;
+﻿using App.Framework.DI;
+using App.Framework.Domain.DomainEvents;
 
 namespace App.Framework.Sample.Domain.Entities
 {

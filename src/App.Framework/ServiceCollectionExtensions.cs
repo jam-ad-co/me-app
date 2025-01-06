@@ -1,4 +1,5 @@
 ﻿using App.Framework.DI;
+using App.Framework.Domain.DomainEvents;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Framework
@@ -10,13 +11,10 @@ namespace App.Framework
             var configuration = new FrameworkConfiguration(services);
             action?.Invoke(configuration);
 
-            return services;
-        }
+            services.AddDomainEventHandlers(configuration.Assemblies.ToArray());
+            services.ConfigureServices(configuration.Assemblies.ToArray());
 
-        public static FrameworkConfiguration ConfigureServices(this FrameworkConfiguration configuration) 
-        {
-            configuration.Services.ConfigureServices(configuration.Assemblies.ToArray());
-            return configuration;
+            return services;
         }
     }
 }

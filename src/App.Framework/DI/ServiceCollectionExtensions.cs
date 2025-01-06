@@ -9,8 +9,8 @@ namespace App.Framework.DI
         public static IServiceCollection ConfigureServices(this IServiceCollection services, params Assembly[] assembly)
         {
             services.Scan(source => source.FromAssemblies(assembly)
-                .AddClasses(classes => classes.WithoutAttribute<ServiceRegistrationAttribute>())
-                .UsingRegistrationStrategy(RegistrationStrategy.Skip)
+                .AddClasses(classes => classes.WithAttribute<ServiceRegistrationAttribute>())
+                .UsingRegistrationStrategy(RegistrationStrategy.Append)
                 .As(type =>
                 {
                     var attribute = type.GetCustomAttribute<ServiceRegistrationAttribute>();
