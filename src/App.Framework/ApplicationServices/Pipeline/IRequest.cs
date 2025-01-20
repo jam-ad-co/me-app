@@ -9,39 +9,33 @@ namespace App.Framework.ApplicationServices.Pipeline
     public interface IRequestHandler<TRequest, TResponse>
         where TRequest : IRequest<TResponse>
     {
-        Task<TResponse> HandleAsync(TRequest request, CancellationToken cancellationToken);
+        Task<TResponse> HandleAsync(TRequest request, CancellationToken cancellationToken = default);
     }
 
     public interface IPipe
     {
         IPipe Next { get; set; }
-        Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken);
+        Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default);
     }
 
     public abstract class Pipe : IPipe
     {
         public IPipe Next { get; set; }
-        public abstract Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken);
+        public abstract Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default);
     }
 
     public interface IPipeline<T>
     {
-        public Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken);
+        public Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default);
     }
 
-    public class PipelineBuilder<T> 
+    public class PipelineBuilder<T>
     {
-        private List<Type> pipes;
-        private readonly IServiceProvider serviceProvider;
+        private List<Type> pipes = [];
 
-        public PipelineBuilder(IServiceProvider serviceProvider)
+        public PipelineBuilder<T> AddPipe(Type type)
         {
-            this.serviceProvider = serviceProvider;
-        }
-
-        public PipelineBuilder<T> AddPipe(Type type) 
-        {
-            if (type.IsAssignableTo(typeof(IPipe)))
+            if (!type.IsAssignableTo(typeof(IPipe)))
                 throw new ArgumentOutOfRangeException(nameof(type), $"type should be assignable {nameof(IPipe)}");
 
             pipes.Add(type);
@@ -62,7 +56,7 @@ namespace App.Framework.ApplicationServices.Pipeline
             return AddPipe(typeof(TPipe));
         }
 
-        public Pipeline<T> Build() 
+        public Pipeline<T> Build(IServiceProvider serviceProvider)
         {
             IPipe firstPipe = new ShortCircuitPipe();
             foreach (var pipeType in pipes)
@@ -85,7 +79,8 @@ namespace App.Framework.ApplicationServices.Pipeline
         {
             this.pipe = pipe;
         }
-        public async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken)
+
+        public async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
         {
             return await pipe.InvokeAsync(request, cancellationToken);
         }
@@ -94,7 +89,8 @@ namespace App.Framework.ApplicationServices.Pipeline
     public class ShortCircuitPipe : IPipe
     {
         public IPipe Next { get; set; } = null;
-        public Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken)
+
+        public Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
         {
             throw new EndOfPipelineException();
         }

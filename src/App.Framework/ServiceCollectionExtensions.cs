@@ -12,7 +12,7 @@ namespace App.Framework
             action?.Invoke(configuration);
 
             services.AddDomainEventHandlers(configuration.Assemblies.ToArray());
-            services.ConfigureServices(configuration.Assemblies.ToArray());
+            services.RegisterServicesByAttribute(configuration.Assemblies.ToArray());
 
             return services;
         }

@@ -1,7 +1,10 @@
 using App.Framework;
+using App.Framework.ApplicationServices;
+using App.Framework.ApplicationServices.Pipeline;
 using App.Framework.Domain.DomainEvents;
 using App.Framework.EntityFrameworkCore.Interceptors;
 using App.Framework.Sample;
+using App.Framework.Sample.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -11,10 +14,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+
+builder.Services.AddScoped<IRequestHandler<SampleCommand, string>, SampleCommandHandler>();
+builder.Services.AddScoped<IRequestHandler<SampleQuery, string>, SampleQueryHandler>();
 builder.Services.AddFramework(options =>
 {
     options.AssemblyNamesForLoad = ["App.Framework", "App.Core", "App.Presentation"];
 });
+
+builder.Services.AddApplicationServices();
 
 builder.Services.AddScoped<IDomainEventPublisher, InMemoryDomainEventPublisher>();
 builder.Services.AddScoped<TransactionalDomainEventPublisherInterceptor>();

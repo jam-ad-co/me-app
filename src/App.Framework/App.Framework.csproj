@@ -16,7 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="ApplicationServices\Pipes\" />
     <Folder Include="Extensions\" />
   </ItemGroup>
 
