@@ -1,4 +1,5 @@
 ﻿using App.Framework.ApplicationServices;
+using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Framework.Sample.Controllers
@@ -25,6 +26,13 @@ namespace App.Framework.Sample.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> SendDelayCommand([FromBody] DelayCommand command, CancellationToken cancellationToken)
+        {
+            var result = await commandPipeline.SendAsync(command, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost]
         public async Task<IActionResult> SendQuery([FromBody] SampleQuery query, CancellationToken cancellationToken)
         {
             var result = await queryPipeline.SendAsync(query, cancellationToken);
@@ -37,11 +45,25 @@ namespace App.Framework.Sample.Controllers
         public string Echo { get; set; }
     }
 
-    public class SampleCommandHandler : ICommandHandler<SampleCommand, string>
+    public class SampleCommandHandler : CommandHandler<SampleCommand, string>
     {
-        public Task<string> HandleAsync(SampleCommand request, CancellationToken cancellationToken = default)
+        public override Task<string> HandleAsync(SampleCommand command, CancellationToken cancellationToken = default)
         {
-            return Task.FromResult(request.Echo);
+            return Task.FromResult($"command: {command.Echo}");
+        }
+    }
+
+    public class DelayCommand : ICommand
+    {
+        public int delay { get; set; } = 1000;
+    }
+
+    public class DelayCommandHandler : CommandHandler<DelayCommand>
+    {
+        public override Task HandleAsync(DelayCommand command, CancellationToken cancellationToken = default)
+        {
+            System.Threading.Thread.Sleep(command.delay);
+            return Task.CompletedTask;
         }
     }
 
@@ -50,11 +72,11 @@ namespace App.Framework.Sample.Controllers
         public string Echo { get; set; }
     }
 
-    public class SampleQueryHandler : IIQueryHandler<SampleQuery, string>
+    public class SampleQueryHandler : QueryHandler<SampleQuery, string>
     {
-        public Task<string> HandleAsync(SampleQuery request, CancellationToken cancellationToken = default)
+        public override Task<string> HandleAsync(SampleQuery query, CancellationToken cancellationToken = default)
         {
-            return Task.FromResult(request.Echo);
+            return Task.FromResult($"query: {query.Echo}");
         }
     }
 }
