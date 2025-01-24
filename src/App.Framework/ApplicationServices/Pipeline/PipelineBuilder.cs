@@ -32,9 +32,9 @@ namespace App.Framework.ApplicationServices.Pipeline
         public Pipeline<T> Build(IServiceProvider serviceProvider)
         {
             IPipe firstPipe = new ShortCircuitPipe();
-            foreach (var pipeType in pipes)
+            for (int i = pipes.Count -1 ; i >= 0; i--)
             {
-                var pipe = (IPipe)serviceProvider.GetRequiredService(pipeType);
+                var pipe = (IPipe)serviceProvider.GetRequiredService(pipes[i]);
                 pipe.Next = firstPipe;
                 firstPipe = pipe;
             }

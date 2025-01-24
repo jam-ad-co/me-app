@@ -36,7 +36,7 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
         private List<IDomainEvent> extractDomainEvents(DbContextEventData eventData)
         {
             return eventData.Context.ChangeTracker
-                .Entries<IEntity>()
+                .Entries<IAggregateRoot>()
                 .Select(entry => entry.Entity)
                 .SelectMany(entry =>
                 {

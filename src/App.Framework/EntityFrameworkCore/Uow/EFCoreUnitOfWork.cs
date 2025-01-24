@@ -7,10 +7,10 @@ namespace App.Framework.EntityFrameworkCore.Uow
     public class EFCoreUnitOfWork<TDbContext> : IUnitOfWork
         where TDbContext : DbContext
     {
-        private readonly DbContext dbContext;
+        private readonly TDbContext dbContext;
         private IDbContextTransaction transaction;
 
-        public EFCoreUnitOfWork(DbContext dbContext)
+        public EFCoreUnitOfWork(TDbContext dbContext)
         {
             this.dbContext = dbContext;
         }

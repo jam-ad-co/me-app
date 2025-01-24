@@ -1,0 +1,39 @@
+﻿using App.Core.Domain.Banks.Entities;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+
+namespace App.Infrastructures.Persistence
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(DbContextOptions options) : base(options)
+        {
+        }
+
+        public DbSet<Bank> Banks { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.HasSequence<long>("ApplicationSequence")
+                .StartsAt(1)
+                .IncrementsBy(1);
+
+            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        }
+
+        public async Task<long> GenerateNextIdAsync(CancellationToken cancellationToken = default)
+        {
+            SqlParameter nextValue = new SqlParameter("@nextValue", System.Data.SqlDbType.BigInt)
+            {
+                Direction = System.Data.ParameterDirection.Output
+            };
+
+            await Database.ExecuteSqlRawAsync("SELECT @nextValue = (NEXT VALUE FOR ApplicationSequence)", nextValue);
+             
+            return (long)nextValue.Value;
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 namespace App.Framework.Sample.Domain.Entities
 {
-    public class Todo : Entity<int>
+    public class Todo : AggregateRoot<int>
     {
         public string Title { get; set; }
         public string Description { get; set; }
