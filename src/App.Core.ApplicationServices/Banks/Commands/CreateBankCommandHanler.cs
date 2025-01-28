@@ -2,8 +2,10 @@
 using App.Core.Domain.Banks.Entities;
 using App.Core.Domain.Banks.Exceptions;
 using App.Framework.ApplicationServices;
+using App.Framework.Throw;
+using App.Framework.Validation.Throw;
 
-namespace App.Core.ApplicationServices.Banks.Create
+namespace App.Core.ApplicationServices.Banks.Commands
 {
     public class CreateBankCommandHanler : CommandHandler<CreateBankCommand, long>
     {
@@ -16,14 +18,13 @@ namespace App.Core.ApplicationServices.Banks.Create
 
         public override async Task<long> HandleAsync(CreateBankCommand command, CancellationToken cancellationToken = default)
         {
-            var existsBank = await banksRepository.FindAsync(command.Title);
-            if (existsBank is not null)
-                throw new BankTitleConlictException();
+            var titleIsDuplicate = await banksRepository.TitleExistsAsync(command.Title, cancellationToken);
+            titleIsDuplicate.IfTrue().Throw<BankTitleConlictException>();
 
-            var id = await banksRepository.GenerateNextIdAsync();
+            var id = await banksRepository.GenerateNextIdAsync(cancellationToken);
             var bank = new Bank(id, command.Title);
 
-            await banksRepository.AddAsync(bank);
+            await banksRepository.AddAsync(bank, cancellationToken);
 
             return id;
         }

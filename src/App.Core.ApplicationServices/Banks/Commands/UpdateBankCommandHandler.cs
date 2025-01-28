@@ -2,8 +2,10 @@
 using App.Core.Domain.Banks.Exceptions;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
+using App.Framework.Throw;
+using App.Framework.Validation.Throw;
 
-namespace App.Core.ApplicationServices.Banks.Update
+namespace App.Core.ApplicationServices.Banks.Commands
 {
     public class UpdateBankCommandHandler : CommandHandler<UpdateBankCommand>
     {
@@ -16,19 +18,14 @@ namespace App.Core.ApplicationServices.Banks.Update
 
         public override async Task HandleAsync(UpdateBankCommand command, CancellationToken cancellationToken = default)
         {
-            var bank = await banksRepository.FindAsync(command.Id);
+            var bank = await banksRepository.GetAsync(command.Id, cancellationToken);
 
-            if (bank is null)
-                throw new NotFoundException();
+            bank.IfNull().Throw<NotFoundException>();
 
-            if (bank.Version != command.Version)
-                throw new ConcurrencyException();
+            (command.Version != bank.Version).IfTrue().Throw<ConcurrencyException>();
 
-            var conflictedBank = await banksRepository.FindAsync(command.Title);
-            if (conflictedBank is not null
-                && conflictedBank.Id != bank.Id)
-                throw new BankTitleConlictException();
-
+            var titleIsDuplicate = await banksRepository.TitleExistsAsync(bank.Id, command.Title, cancellationToken);
+            titleIsDuplicate.IfTrue().Throw<BankTitleConlictException>();
 
             bank.Update(command.Title);
         }

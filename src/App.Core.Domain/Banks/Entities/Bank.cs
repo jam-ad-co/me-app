@@ -17,7 +17,7 @@ namespace App.Core.Domain.Banks.Entities
         public string Title { get; private set; }
         public int Version { get; private set; }
 
-        public void Update(string title) 
+        public void Update(string title)
         {
             Title = title;
             Version++;
@@ -25,7 +25,7 @@ namespace App.Core.Domain.Banks.Entities
             RaiseDomainEvent(new OrderUpdated(Id, Title));
         }
 
-        public void Delete() 
+        public void Delete()
         {
             RaiseDomainEvent(new OrderDeleted(Id, Title));
         }

@@ -2,13 +2,12 @@
 {
     public class ValidationResult
     {
-        private readonly List<ValidationFailure> _errors;
+        private readonly List<ValidationFailure> _errors = [];
         public bool IsValid => _errors.Count == 0;
         public IEnumerable<ValidationFailure> Errors => _errors;
 
         public ValidationResult()
         {
-            _errors = new List<ValidationFailure>();
         }
 
         public ValidationResult(params ValidationFailure[] messages) : this()
@@ -45,5 +44,11 @@
         {
             return _errors.FirstOrDefault();
         }
+
+
+        public static ValidationResult Success() => new ValidationResult();
+        public static ValidationResult Failure(params ValidationFailure[] validationFailure) => new ValidationResult(validationFailure);
+        public static ValidationResult Failure(string key, string message) => new ValidationResult(new ValidationFailure(key, message));
+        public static ValidationResult Failure(string message) => new ValidationResult(new ValidationFailure(message));
     }
 }

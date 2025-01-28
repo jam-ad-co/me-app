@@ -7,41 +7,27 @@ using Microsoft.Extensions.DependencyInjection;
 namespace App.Infrastructures.Persistence.Banks
 {
     [ServiceRegistration(serviceType: typeof(IBanksRepository), lifetime: ServiceLifetime.Scoped)]
-    public class BanksRepository : IBanksRepository
+    public class BanksRepository : Repository<Bank, long>, IBanksRepository
     {
-        private readonly ApplicationDbContext applicationDbContext;
-
-        public BanksRepository(ApplicationDbContext applicationDbContext)
+        public BanksRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
-            this.applicationDbContext = applicationDbContext;
         }
 
-        public async Task<long> GenerateNextIdAsync()
+        public override async Task<long> GenerateNextIdAsync(CancellationToken cancellationToken = default)
         {
-            return await applicationDbContext.GenerateNextIdAsync();
+            return await ApplicationDbContext.GenerateNextIdAsync(cancellationToken);
         }
 
-        public async Task<Bank> FindAsync(long id)
+        public async Task<bool> TitleExistsAsync(string title, CancellationToken cancellationToken = default)
         {
-            return await applicationDbContext.Banks
-                .FirstOrDefaultAsync(x => x.Id == id);
+            return await ApplicationDbContext.Banks
+                .AnyAsync(x => x.Title == title, cancellationToken);
         }
 
-        public async Task<Bank> FindAsync(string title)
+        public async Task<bool> TitleExistsAsync(long currentId, string newTitle, CancellationToken cancellationToken = default)
         {
-            return await applicationDbContext.Banks
-                .FirstOrDefaultAsync(x => x.Title == title);
-        }
-
-        public async Task AddAsync(Bank bank)
-        {
-            await applicationDbContext.Banks.AddAsync(bank);
-        }
-
-        public Task DeleteAsync(Bank bank)
-        {
-            applicationDbContext.Banks.Remove(bank);
-            return Task.CompletedTask;
+            return await ApplicationDbContext.Banks
+                .AnyAsync(x => x.Title == newTitle && x.Id != currentId, cancellationToken);
         }
     }
 }

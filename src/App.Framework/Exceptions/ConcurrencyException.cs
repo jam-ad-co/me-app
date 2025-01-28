@@ -2,7 +2,14 @@
 {
     public class ConcurrencyException : UserFriendlyException
     {
-        public ConcurrencyException(string message = "اطلاعات توسط کاربر دیگری تغییر کرده است. دوباره تلاش کنید.") : base(message)
+        public const string DefaultMessage = "اطلاعات توسط کاربر دیگری تغییر کرده است. دوباره تلاش کنید.";
+
+        public ConcurrencyException()
+            : base(DefaultMessage)
+        {
+        }
+
+        public ConcurrencyException(string message) : base(message)
         {
         }
     }

@@ -12,7 +12,8 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+#region configure_service
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
@@ -37,9 +38,12 @@ builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
         .AddInterceptors(interseptor);
 });
 
+#endregion
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+#region configure_pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -55,3 +59,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+#endregion

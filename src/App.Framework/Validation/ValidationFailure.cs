@@ -8,6 +8,12 @@
             Message = message;
         }
 
+        public ValidationFailure(string message)
+        {
+            Key = null;
+            Message = message;
+        }
+
         public string Key { get; set; }
         public string Message { get; set; }
     }

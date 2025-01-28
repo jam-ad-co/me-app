@@ -2,6 +2,6 @@
 {
     public interface IValidator
     {
-        Task<ValidationResult> Validate<T>(T instance, CancellationToken cancellationToken = default);
+        Task<ValidationResult> ValidateAsync<T>(T instance, CancellationToken cancellationToken = default);
     }
 }

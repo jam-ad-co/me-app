@@ -2,7 +2,14 @@
 {
     public class NotFoundException : UserFriendlyException
     {
-        public NotFoundException(string message = "اطلاعات مورد نظر شما وجود ندارد یا ممکن است حذف شده باشد.") : base(message)
+        public const string DefaultMessage = "اطلاعات مورد نظر شما وجود ندارد یا ممکن است حذف شده باشد.";
+        public NotFoundException() 
+            : base(DefaultMessage)
+        {
+        }
+
+        public NotFoundException(string message) 
+            : base(message)
         {
         }
     }

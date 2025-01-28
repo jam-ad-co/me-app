@@ -25,7 +25,7 @@ namespace App.Framework.ApplicationServices.Pipes
             {
                 foreach (var validator in validators)
                 {
-                    validationResult.AddErrors(validator.Validate(request, cancellationToken).Result.Errors.ToArray());
+                    validationResult.AddErrors(validator.ValidateAsync(request, cancellationToken).Result.Errors.ToArray());
                 }
             }
 
