@@ -14,14 +14,12 @@ namespace App.Framework.EntityFrameworkCore.ValueGenerators
 
             if (entity is null)
                 return 0;
-
-            if (entry.State == Microsoft.EntityFrameworkCore.EntityState.Added)
+            else if (entry.State == Microsoft.EntityFrameworkCore.EntityState.Added)
                 return 1;
-
-            if (entry.State == Microsoft.EntityFrameworkCore.EntityState.Modified)
+            else if (entry.State == Microsoft.EntityFrameworkCore.EntityState.Modified)
                 return entity.Version + 1;
-
-            return entity.Version;
+            else
+                return entity.Version;
         }
     }
 }
