@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Banks.Entities;
+using App.Core.Domain.Units.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
@@ -12,6 +13,7 @@ namespace App.Infrastructures.Persistence
         }
 
         public DbSet<Bank> Banks { get; set; }
+        public DbSet<Unit> Units { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

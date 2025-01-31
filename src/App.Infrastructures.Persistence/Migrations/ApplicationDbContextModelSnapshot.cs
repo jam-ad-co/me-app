@@ -46,6 +46,30 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.ToTable("Banks", "Common");
                 });
+
+            modelBuilder.Entity("App.Core.Domain.Units.Entities.Unit", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Units_Title");
+
+                    b.ToTable("Units", "Common");
+                });
 #pragma warning restore 612, 618
         }
     }
