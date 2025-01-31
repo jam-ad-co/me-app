@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Banks.Entities;
+using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -23,7 +24,8 @@ namespace App.Infrastructures.Persistence.Banks
 
             builder.Property(x => x.Version)
                 .IsRequired()
-                .IsConcurrencyToken();
+                .IsConcurrencyToken()
+                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasIndex(x => x.Title)
                 .IsUnique()

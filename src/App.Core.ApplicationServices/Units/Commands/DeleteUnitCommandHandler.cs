@@ -1,7 +1,6 @@
 ﻿using App.Core.Domain.Units.Contracts;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
-using App.Framework.Throw;
 using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Units.Commands
@@ -21,6 +20,8 @@ namespace App.Core.ApplicationServices.Units.Commands
             unit.IfNull().Throw<NotFoundException>();
 
             unit.Delete();
+
+            await unitsRepository.RemoveAsync(unit);
         }
     }
 }

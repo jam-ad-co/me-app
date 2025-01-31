@@ -1,17 +1,16 @@
-﻿using App.Core.Domain.Banks.Events;
+﻿using App.Core.Domain.Events;
 using App.Framework.Domain.Entities;
 
 namespace App.Core.Domain.Banks.Entities
 {
-    public class Bank : AggregateRoot<long>
+    public class Bank : AggregateRoot<long>, IHaveNumberVersion
     {
         public Bank(long id, string title)
         {
             Id = id;
             Title = title;
-            Version = 1;
 
-            RaiseDomainEvent(new OrderCreated(Id, Title));
+            RaiseDomainEvent(new EntityCreated<Bank>(this));
         }
 
         public string Title { get; private set; }
@@ -20,14 +19,13 @@ namespace App.Core.Domain.Banks.Entities
         public void Update(string title)
         {
             Title = title;
-            Version++;
 
-            RaiseDomainEvent(new OrderUpdated(Id, Title));
+            RaiseDomainEvent(new EntityUpdated<Bank>(this));
         }
 
         public void Delete()
         {
-            RaiseDomainEvent(new OrderDeleted(Id, Title));
+            RaiseDomainEvent(new EntityDeleted<Bank>(this));
         }
     }
 }

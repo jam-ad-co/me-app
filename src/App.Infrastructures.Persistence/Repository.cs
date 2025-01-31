@@ -20,7 +20,7 @@ namespace App.Infrastructures.Persistence
         
         public virtual IQueryable<TEntity> GetAll()
         {
-            return DbSet;
+            return DbSet.AsNoTracking();
         }
 
         public virtual async Task<TEntity> GetAsync(TPrimaryKey id, CancellationToken cancellationToken = default) 
@@ -31,6 +31,12 @@ namespace App.Infrastructures.Persistence
         public virtual async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default) 
         {
             await DbSet.AddAsync(entity, cancellationToken);
+        }
+
+        public virtual Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
+        {
+            DbSet.Update(entity);
+            return Task.CompletedTask;
         }
 
         public virtual Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default) 

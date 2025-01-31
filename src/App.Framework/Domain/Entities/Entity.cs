@@ -33,4 +33,9 @@ namespace App.Framework.Domain.Entities
             domainEvents.Add(domainEvent); ;
         }
     }
+
+    public interface IHaveNumberVersion
+    {
+        public int Version { get; }
+    }
 }

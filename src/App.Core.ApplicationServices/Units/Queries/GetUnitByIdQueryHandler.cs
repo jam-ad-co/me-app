@@ -2,7 +2,6 @@
 using App.Core.Domain.Units.Contracts;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
-using App.Framework.Throw;
 using App.Framework.Validation.Throw;
 using Microsoft.EntityFrameworkCore;
 

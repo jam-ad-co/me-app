@@ -2,7 +2,6 @@
 using App.Core.Domain.Banks.Exceptions;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
-using App.Framework.Throw;
 using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Banks.Commands
@@ -25,7 +24,7 @@ namespace App.Core.ApplicationServices.Banks.Commands
             (command.Version != bank.Version).IfTrue().Throw<ConcurrencyException>();
 
             var titleIsDuplicate = await banksRepository.TitleExistsAsync(bank.Id, command.Title, cancellationToken);
-            titleIsDuplicate.IfTrue().Throw<BankTitleConlictException>();
+            titleIsDuplicate.IfTrue().Throw<BankTitleConflictException>();
 
             bank.Update(command.Title);
         }

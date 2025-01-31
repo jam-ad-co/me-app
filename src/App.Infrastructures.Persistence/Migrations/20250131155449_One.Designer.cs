@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250131101512_One")]
+    [Migration("20250131155449_One")]
     partial class One
     {
         /// <inheritdoc />
@@ -50,6 +50,33 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Banks", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Categories.Entities.Category", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Categories_Type_Title");
+
+                    b.ToTable("Categories", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Units.Entities.Unit", b =>
                 {
                     b.Property<long>("Id")
@@ -63,6 +90,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("int");
 
                     b.HasKey("Id");

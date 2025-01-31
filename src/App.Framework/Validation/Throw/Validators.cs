@@ -1,8 +1,6 @@
-﻿using App.Framework.Validation;
-
-namespace App.Framework.Throw
+﻿namespace App.Framework.Validation.Throw
 {
-    public static partial class Validators 
+    public static partial class Validators
     {
         public static ValidationResult If<TValue>(this TValue value, Func<TValue, ValidationResult> validator) => validator(value);
         public static ValidationResult IfNull<TValue>(this TValue value, string message = null)

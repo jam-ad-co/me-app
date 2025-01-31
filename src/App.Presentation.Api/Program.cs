@@ -35,7 +35,8 @@ builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
     var interseptor = sp.GetRequiredService<TransactionalDomainEventPublisherInterceptor>();
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default"))
-        .AddInterceptors(interseptor);
+        .AddInterceptors(interseptor)
+        .AddInterceptors(new NumberVersionValueGeneratorInterceptor());
 });
 
 #endregion

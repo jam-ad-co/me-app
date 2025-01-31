@@ -2,7 +2,6 @@
 using App.Core.Domain.Units.Entities;
 using App.Core.Domain.Units.Exceptions;
 using App.Framework.ApplicationServices;
-using App.Framework.Throw;
 using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Units.Commands

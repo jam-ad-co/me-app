@@ -23,7 +23,7 @@ namespace App.Presentation.Api.Controllers.Common
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CreateUnitModel model, CancellationToken cancellationToken)
         {
-            var command = new CreateUnitCommand(model.Name);
+            var command = new CreateUnitCommand(model.Title);
             var result = await commandPipeline.SendAsync(command, cancellationToken);
 
             return Ok(new { Id = result });
@@ -32,7 +32,7 @@ namespace App.Presentation.Api.Controllers.Common
         [HttpPut("{id:long}")]
         public async Task<IActionResult> PutAsync([FromRoute] long id, [FromBody] UpdateUnitModel model, CancellationToken cancellationToken)
         {
-            var command = new UpdateUnitCommand(id, model.Name, model.Version);
+            var command = new UpdateUnitCommand(id, model.Title, model.Version);
             await commandPipeline.SendAsync(command, cancellationToken);
 
             return NoContent();

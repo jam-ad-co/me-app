@@ -1,7 +1,6 @@
 ﻿using App.Core.Domain.Banks.Contracts;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
-using App.Framework.Throw;
 using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Banks.Commands

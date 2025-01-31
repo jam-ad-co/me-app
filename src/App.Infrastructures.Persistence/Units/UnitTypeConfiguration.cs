@@ -1,6 +1,7 @@
 ﻿using App.Core.Domain.Units.Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
+using App.Framework.EntityFrameworkCore.ValueGenerators;
 
 namespace App.Infrastructures.Persistence.Units
 {
@@ -23,7 +24,8 @@ namespace App.Infrastructures.Persistence.Units
 
             builder.Property(x => x.Version)
                 .IsRequired()
-                .IsConcurrencyToken();
+                .IsConcurrencyToken()
+                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasIndex(x => x.Title)
                 .IsUnique()

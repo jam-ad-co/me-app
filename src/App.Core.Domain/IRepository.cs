@@ -9,6 +9,7 @@ namespace App.Core.Domain
         IQueryable<TEntity> GetAll();
         Task<TEntity> GetAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
         Task AddAsync(TEntity bank, CancellationToken cancellationToken = default);
+        Task UpdateAsync(TEntity bank, CancellationToken cancellationToken = default);
         Task RemoveAsync(TEntity bank, CancellationToken cancellationToken = default);
     }
 }

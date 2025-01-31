@@ -6,7 +6,7 @@ namespace App.Presentation.Api.Controllers.Common.Models.Units
     {
         [Required]
         [StringLength(256, MinimumLength = 1)]
-        public string Name { get; set; }
+        public string Title { get; set; }
 
         [Required]
         public int Version { get; set; }

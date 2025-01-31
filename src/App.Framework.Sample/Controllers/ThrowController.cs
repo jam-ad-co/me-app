@@ -1,5 +1,4 @@
 ﻿using App.Framework.Exceptions;
-using App.Framework.Throw;
 using App.Framework.Validation.Throw;
 using Microsoft.AspNetCore.Mvc;
 using App.Framework.Validation;
