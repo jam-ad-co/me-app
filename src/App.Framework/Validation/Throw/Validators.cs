@@ -1,4 +1,6 @@
-﻿namespace App.Framework.Validation.Throw
+﻿using App.Framework.Domain.Entities;
+
+namespace App.Framework.Validation.Throw
 {
     public static partial class Validators
     {
@@ -12,7 +14,7 @@
         }
     }
 
-    public static partial class ValidatorsAli
+    public static partial class Validators
     {
         public static ValidationResult IfTrue(this bool value, string message = null)
         {
@@ -25,6 +27,37 @@
         public static ValidationResult IfFalse(this bool value, string message = null)
         {
             if (!value)
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+    }
+
+    public static partial class Validators
+    {
+        public static ValidationResult IfNotEqual<T>(this T value1, int value2, string message = null)
+        {
+            if (!value1.Equals(value2))
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+
+        public static ValidationResult IfEqual<T>(this T value1, int value2, string message = null)
+        {
+            if (!value1.Equals(value2))
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+    }
+
+    public static partial class Validators
+    {
+        public static ValidationResult IfVersionNotEqual<T>(this T value, int version, string message = null)
+            where T : IHaveNumberVersion
+        {
+            if (value.Version != version)
                 return ValidationResult.Failure(message);
 
             return ValidationResult.Success();

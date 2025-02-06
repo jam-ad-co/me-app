@@ -18,13 +18,8 @@ namespace App.Core.ApplicationServices.Banks.Queries
         {
             var result = await banksRepository.GetAll()
                 .AsNoTracking()
-                .Select(x => new BankDto()
-                {
-                    Id = x.Id,
-                    Title = x.Title,
-                    Version = x.Version
-                })
                 .OrderBy(x => x.Title)
+                .Select(x => BankDto.FromBank(x))
                 .ToListAsync();
 
             return result;

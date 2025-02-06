@@ -1,14 +1,12 @@
-﻿using App.Framework.Exceptions;
+﻿using App.Core.Domain.Exceptions;
 
 namespace App.Core.Domain.Units.Exceptions
 {
-    public class UnitTitleConflictException : ConflictException
+    public class UnitTitleConflictException : FieldConflictExceptions
     {
         public UnitTitleConflictException()
-            : base("واحد اندازه‌گیری دیگری با همین عنوان وجود دارد.")
+            : base("واحد اندازه‌گیری", "عنوان")
         {
         }
-
-        public static UnitTitleConflictException Create() => new UnitTitleConflictException();
     }
 }

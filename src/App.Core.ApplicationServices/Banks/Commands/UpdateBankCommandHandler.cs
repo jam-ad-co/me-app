@@ -21,7 +21,7 @@ namespace App.Core.ApplicationServices.Banks.Commands
 
             bank.IfNull().Throw<NotFoundException>();
 
-            (command.Version != bank.Version).IfTrue().Throw<ConcurrencyException>();
+            bank.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             var titleIsDuplicate = await banksRepository.TitleExistsAsync(bank.Id, command.Title, cancellationToken);
             titleIsDuplicate.IfTrue().Throw<BankTitleConflictException>();

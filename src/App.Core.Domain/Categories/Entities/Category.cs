@@ -1,9 +1,8 @@
-﻿using App.Core.Domain.Events;
-using App.Framework.Domain.Entities;
+﻿using App.Core.Domain.Entites;
 
 namespace App.Core.Domain.Categories.Entities
 {
-    public class Category : AggregateRoot<long>, IHaveNumberVersion
+    public class Category : BaseAggregate<Category>
     {
         public Category(long id, string title, CategoryType type)
         {
@@ -11,24 +10,23 @@ namespace App.Core.Domain.Categories.Entities
             Title = title;
             Type = type;
 
-            RaiseDomainEvent(new EntityCreated<Category>(this));
+            Created();
         }
 
         public string Title { get; private set; }
         public CategoryType Type { get; private set; }
-        public int Version { get; private set; }
 
         public void Update(string title, CategoryType type)
         {
             Title = title;
             Type = type;
 
-            RaiseDomainEvent(new EntityUpdated<Category>(this));
+            Updated();
         }
 
         public void Delete()
         {
-            RaiseDomainEvent(new EntityDeleted<Category>(this));
+            Delete();
         }
     }
 }

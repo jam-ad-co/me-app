@@ -5,31 +5,32 @@
 namespace App.Infrastructures.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AddCategoriesTable : Migration
+    public partial class Two : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Categories",
+                name: "Stocks",
                 schema: "Common",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
+                    IsDefault = table.Column<bool>(type: "bit", nullable: false),
                     Version = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Categories", x => x.Id);
+                    table.PrimaryKey("PK_Stocks", x => x.Id);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "UIX_Categories_Type_Title",
+                name: "UIX_Stocks_Code",
                 schema: "Common",
-                table: "Categories",
-                columns: new[] { "Type", "Title" },
+                table: "Stocks",
+                column: "Title",
                 unique: true);
         }
 
@@ -37,7 +38,7 @@ namespace App.Infrastructures.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Categories",
+                name: "Stocks",
                 schema: "Common");
         }
     }

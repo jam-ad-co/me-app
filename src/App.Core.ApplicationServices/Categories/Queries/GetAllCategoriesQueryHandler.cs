@@ -16,16 +16,11 @@ namespace App.Core.ApplicationServices.Categories.Queries
 
         public override async Task<List<CategoryDto>> HandleAsync(GetAllCategoriesQuery query, CancellationToken cancellationToken = default)
         {
-            var categories = await categoriesRepository.GetAll()
+            var result = await categoriesRepository.GetAll()
                 .Where(x => x.Type == query.Type)
+                .OrderBy(x => x.Title)
+                .Select(x => CategoryDto.FromCategory(x))
                 .ToListAsync(cancellationToken);
-
-            var result = categories.Select(x => new CategoryDto
-            {
-                Id = x.Id,
-                Title = x.Title,
-                Version = x.Version
-            }).ToList();
 
             return result;
         }

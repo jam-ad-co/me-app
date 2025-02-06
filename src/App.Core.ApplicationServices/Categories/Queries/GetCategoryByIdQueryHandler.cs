@@ -23,12 +23,7 @@ namespace App.Core.ApplicationServices.Categories.Queries
 
             category.IfNull().Throw<NotFoundException>();
 
-            var result = new CategoryDto
-            {
-                Id = category.Id,
-                Title = category.Title,
-                Version = category.Version
-            };
+            var result = CategoryDto.FromCategory(category);
 
             return result;
         }

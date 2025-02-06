@@ -2,15 +2,6 @@
 
 namespace App.Framework.Domain.Entities
 {
-    public interface IEntity 
-    {
-    }
-
-    public abstract class Entity<TPrimaryKey> : IEntity
-    {
-        public TPrimaryKey Id { get; protected set; }
-    }
-
     public interface IAggregateRoot : IEntity
     {
         public IEnumerable<IDomainEvent> DomainEvents { get; }
@@ -32,10 +23,5 @@ namespace App.Framework.Domain.Entities
         {
             domainEvents.Add(domainEvent); ;
         }
-    }
-
-    public interface IHaveNumberVersion
-    {
-        public int Version { get; }
     }
 }

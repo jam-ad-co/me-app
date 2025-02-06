@@ -24,12 +24,9 @@ namespace App.Core.ApplicationServices.Units.Queries
 
             unit.IfNull().Throw<NotFoundException>();
 
-            return new UnitDto()
-            {
-                Id = unit.Id,
-                Title = unit.Title,
-                Version = unit.Version
-            };
+            var result = UnitDto.FromUnit(unit);
+
+            return result;
         }
     }
 }

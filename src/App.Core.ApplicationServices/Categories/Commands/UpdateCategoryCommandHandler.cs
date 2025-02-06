@@ -18,9 +18,10 @@ namespace App.Core.ApplicationServices.Categories.Commands
         public override async Task HandleAsync(UpdateCategoryCommand command, CancellationToken cancellationToken = default)
         {
             var category = await categoriesRepository.GetAsync(command.Id, cancellationToken);
+            
             category.IfNull().Throw<NotFoundException>();
 
-            (command.Version != category.Version).IfTrue().Throw<ConcurrencyException>();
+            category.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             var titleAndTypeExists = await categoriesRepository.TitleAndTypeExistsAsync(command.Id, command.Title, command.Type, cancellationToken);
             titleAndTypeExists.IfTrue().Throw<CategoryTitleConflictException>();
@@ -28,6 +29,4 @@ namespace App.Core.ApplicationServices.Categories.Commands
             category.Update(command.Title, command.Type);
         }
     }
-
-
 }

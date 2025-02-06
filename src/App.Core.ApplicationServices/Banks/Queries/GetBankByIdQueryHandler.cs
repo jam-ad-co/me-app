@@ -23,12 +23,7 @@ namespace App.Core.ApplicationServices.Banks.Queries
 
             bank.IfNull().Throw<NotFoundException>();
 
-            var result = new BankDto()
-            {
-                Id = bank.Id,
-                Title = bank.Title,
-                Version = bank.Version
-            };
+            var result = BankDto.FromBank(bank);
 
             return result;
         }

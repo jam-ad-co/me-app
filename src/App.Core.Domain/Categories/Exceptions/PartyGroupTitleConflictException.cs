@@ -1,11 +1,11 @@
-﻿using App.Framework.Exceptions;
+﻿using App.Core.Domain.Exceptions;
 
 namespace App.Core.Domain.Categories.Exceptions
 {
-    public class CategoryTitleConflictException : ConflictException
+    public class CategoryTitleConflictException : FieldConflictExceptions
     {
         public CategoryTitleConflictException()
-            : base("دسته‌بندی دیگری با همین عنوان وجود دارد.")
+            : base("دسته‌بندی", "عنوان")
         {
         }
     }

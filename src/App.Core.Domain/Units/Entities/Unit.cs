@@ -1,31 +1,29 @@
-﻿using App.Core.Domain.Events;
-using App.Framework.Domain.Entities;
+﻿using App.Core.Domain.Entites;
 
 namespace App.Core.Domain.Units.Entities
 {
-    public class Unit : AggregateRoot<long>, IHaveNumberVersion
+    public class Unit : BaseAggregate<Unit>
     {
         public Unit(long id, string title)
         {
             Id = id;
             Title = title;
 
-            RaiseDomainEvent(new EntityCreated<Unit>(this));
+            Created();
         }
 
         public string Title { get; private set; }
-        public int Version { get; private set; }
 
         public void Update(string name)
         {
             Title = name;
 
-            RaiseDomainEvent(new EntityUpdated<Unit>(this));
+            Updated();
         }
 
         public void Delete()
         {
-            RaiseDomainEvent(new EntityDeleted<Unit>(this));
+            Deleted();
         }
     }
 }

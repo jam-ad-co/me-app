@@ -1,11 +1,11 @@
-﻿using App.Framework.Exceptions;
+﻿using App.Core.Domain.Exceptions;
 
 namespace App.Core.Domain.Banks.Exceptions
 {
-    public class BankTitleConflictException : ConflictException
+    public class BankTitleConflictException : FieldConflictExceptions
     {
         public BankTitleConflictException()
-            : base("بانک دیگری با همین عنوان وجود دارد.")
+            : base("بانک", "عنوان")
         {
         }
     }

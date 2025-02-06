@@ -16,17 +16,13 @@ namespace App.Core.ApplicationServices.Units.Queries
 
         public override async Task<List<UnitDto>> HandleAsync(GetAllUnitsQuery query, CancellationToken cancellationToken = default)
         {
-            var units = await unitsRepository.GetAll()
+            var result = await unitsRepository.GetAll()
                 .AsNoTracking()
-                .Select(x => new UnitDto
-                {
-                    Id = x.Id,
-                    Title = x.Title,
-                    Version = x.Version
-                })
+                .OrderBy(x => x.Title)
+                .Select(x => UnitDto.FromUnit(x))
                 .ToListAsync(cancellationToken);
 
-            return units;
+            return result;
         }
     }
 }
