@@ -1,6 +1,7 @@
 ﻿using App.Core.Domain.Banks.Entities;
 using App.Core.Domain.Categories.Entities;
 using App.Core.Domain.FiscalYears.Entities;
+using App.Core.Domain.SaleTypes.Entities;
 using App.Core.Domain.Stocks.Entites;
 using App.Core.Domain.Units.Entities;
 using Microsoft.Data.SqlClient;
@@ -18,8 +19,9 @@ namespace App.Infrastructures.Persistence
         public DbSet<Bank> Banks { get; set; }
         public DbSet<Unit> Units { get; set; }
         public DbSet<Category> Categories { get; set; }
-        public DbSet<FiscalYear> FiscalYears { get; set; }
+        public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Stock> Stocks { get; set; }
+        public DbSet<FiscalYear> FiscalYears { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
