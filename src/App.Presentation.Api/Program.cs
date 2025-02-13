@@ -1,3 +1,4 @@
+﻿using App.Core.Domain.Exceptions;
 using App.Framework;
 using App.Framework.ApplicationServices;
 using App.Framework.ApplicationServices.Pipes;
@@ -27,6 +28,15 @@ builder.Services.AddFramework(configuration =>
             .AddCommandPipe<ValidationPipe>()
             .AddCommandPipe<UnitOfWorkPipe>();
     });
+
+    configuration.SetInternalErrorDefaultMessage("خطایی رخ داده است.")
+        .SetNotFoundErrorDefaultMessage("اطلاعات مورد نظر شما وجود ندارد یا ممکن است حذف شده باشد.")
+        .SetBadRequestErrorDefaultMessage("پارامترهای ورودی اشتباه است.")
+        .SetUnauthorizedErrorDefaultMessage("شما دسترسی کافی برای انجام این عملیات را ندارید.")
+        .SetUnprocessableEntityErrorDefaultMessage("اطلاعات وارد شده صحیح نیست.")
+        .SetConflictErrorDefaultMessage("اطلاعات مشابه وجود دارد.")
+        .SetConcurrencyErrorDefaultMessage("اطلاعات توسط کاربر دیگری تغییر کرده است. دوباره تلاش کنید.")
+        .SetDefaulMessage(FieldConflictExceptions.MessageKey, "{0} دیگری با همین {1} وجود دارد.");
 });
 
 builder.Services.AddScoped<IDomainEventPublisher, InMemoryDomainEventPublisher>();

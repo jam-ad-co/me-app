@@ -13,5 +13,7 @@
         public UserFriendlyException(string message, Exception innerException) : base(message, innerException)
         {
         }
+
+        public int StatusCode { get; set; }
     }
 }

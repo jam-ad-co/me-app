@@ -1,7 +1,7 @@
-﻿using App.Framework.Exceptions;
-using App.Framework.Validation;
-using Microsoft.EntityFrameworkCore;
-using System.Data;
+﻿using App.Framework;
+using App.Framework.AspNetCore;
+using App.Framework.Exceptions;
+using Newtonsoft.Json;
 
 namespace App.Presentation.Api.Middlewares
 {
@@ -27,47 +27,22 @@ namespace App.Presentation.Api.Middlewares
             }
         }
 
-        private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+        private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             var statusCode = StatusCodes.Status500InternalServerError;
-            var message = "خطایی رخ داده است.";
+            var message = DefaultMessages.GetMessage(DefaultMessages.Keys.Errors.Internal);
 
-            if (exception is ValidationException)
+            if (exception is UserFriendlyException userFriendlyException)
             {
-                statusCode = StatusCodes.Status400BadRequest;
-                message = exception.Message;
+                statusCode = userFriendlyException.StatusCode;
+                message = userFriendlyException.Message;
             }
-            else if (exception is ConflictException)
-            {
-                statusCode = StatusCodes.Status409Conflict;
-                message = exception.Message;
-            }
-            else if (exception is ConcurrencyException
-                || exception is DbUpdateConcurrencyException)
-            {
-                statusCode = StatusCodes.Status409Conflict;
-                message = "اطلاعات تغییر کرده است. دوباره تلاش  کنید.";
-            }            
-            else if (exception is NotFoundException)
-            {
-                statusCode = StatusCodes.Status404NotFound;
-                message = "اطلاعات مورد نظر شما وجود ندارد یا ممکن است حذف شده باشد.";
-            }
-            else if (exception is UserFriendlyException)
-            {
-                statusCode = StatusCodes.Status400BadRequest;
-                message = exception.Message;
-            }
+
+            var result = ApiResponse.Error(message, statusCode.ToString());
 
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = statusCode;
-
-            var response = new
-            {
-                message,
-            };
-
-            return context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(response));
+            await context.Response.WriteAsync(JsonConvert.SerializeObject(result));
         }
     }
 

@@ -27,7 +27,6 @@ namespace App.Framework
             }
         }
 
-
         private void loadAllAssemblies()
         {
             Assemblies = new List<Assembly>();

@@ -1,16 +1,22 @@
-﻿namespace App.Framework.Exceptions
+﻿using Microsoft.AspNetCore.Http;
+
+namespace App.Framework.Exceptions
 {
     public class NotFoundException : UserFriendlyException
     {
-        public const string DefaultMessage = "اطلاعات مورد نظر شما وجود ندارد یا ممکن است حذف شده باشد.";
+        private const string MessageKey = DefaultMessages.Keys.Errors.NotFound;
+        private const int DefaultStatusCode = StatusCodes.Status401Unauthorized;
+
         public NotFoundException() 
-            : base(DefaultMessage)
+            : base(DefaultMessages.GetMessage(MessageKey))
         {
+            StatusCode = DefaultStatusCode;
         }
 
         public NotFoundException(string message) 
-            : base(message)
+            : base(message ?? DefaultMessages.GetMessage(MessageKey))
         {
+            StatusCode = DefaultStatusCode;
         }
     }
 }

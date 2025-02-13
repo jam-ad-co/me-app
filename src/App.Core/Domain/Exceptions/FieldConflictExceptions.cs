@@ -1,13 +1,15 @@
-﻿using App.Framework.Exceptions;
+﻿using App.Framework;
+using App.Framework.Exceptions;
 
 namespace App.Core.Domain.Exceptions
 {
     public class FieldConflictExceptions : ConflictException
     {
+        public const string MessageKey = "Errors.FieldConflict";
         public FieldConflictExceptions(string entityName, string fieldName)
-            : base($"{entityName} دیگری با همین {fieldName} وجود دارد.")
+            : base(string.Format(DefaultMessages.GetMessage(MessageKey), entityName, fieldName))
         {
-            
+
         }
     }
 }
