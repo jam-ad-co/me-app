@@ -9,7 +9,6 @@ namespace App.Core.Domain.Exceptions
         public FieldConflictExceptions(string entityName, string fieldName)
             : base(string.Format(DefaultMessages.GetMessage(MessageKey), entityName, fieldName))
         {
-
         }
     }
 }

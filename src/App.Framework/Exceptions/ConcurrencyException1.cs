@@ -6,17 +6,20 @@ namespace App.Framework.Exceptions
     {
         private const string MessageKey = DefaultMessages.Keys.Errors.Concurrency;
         private const int DefaultStatusCode = StatusCodes.Status409Conflict;
+        private const string DefaultErrorCode = "concurrency";
 
         public ConcurrencyException()
             : base(DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
         }
 
         public ConcurrencyException(string message)
             : base(message ?? DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
         }
     }
 }

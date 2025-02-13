@@ -6,17 +6,20 @@ namespace App.Framework.Exceptions
     {
         private const string MessageKey = DefaultMessages.Keys.Errors.UnprocessableEntity;
         private const int DefaultStatusCode = StatusCodes.Status422UnprocessableEntity;
+        private const string DefaultErrorCode = "unprocessable_entity";
 
         public UnprocessableEntityException()
             : base(DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
         }
 
         public UnprocessableEntityException(string message) 
             : base(message ?? DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
         }
     }
 }

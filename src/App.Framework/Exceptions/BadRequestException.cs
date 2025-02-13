@@ -7,11 +7,13 @@ namespace App.Framework.Exceptions
     {
         private const string MessageKey = DefaultMessages.Keys.Errors.BadRequest;
         private const int DefaultStatusCode = StatusCodes.Status401Unauthorized;
+        private const string DefaultErrorCode = "bad_request";
 
         public BadRequestException(ValidationResult validationResult = null)
             : base(DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
             ValidationResult = validationResult;
         }
 
@@ -19,6 +21,7 @@ namespace App.Framework.Exceptions
             : base(message ?? DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
             ValidationResult = validationResult;
         }
 

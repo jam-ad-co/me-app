@@ -19,13 +19,13 @@ namespace App.Framework
 
         #region default messages
 
-        public static FrameworkConfiguration SetDefaulMessage(this FrameworkConfiguration frameworkConfiguration, string key, string value) 
+        public static FrameworkConfiguration SetDefaultMessage(this FrameworkConfiguration frameworkConfiguration, string key, string value) 
         {   
             DefaultMessages.SetMessage(key, value);
             return frameworkConfiguration;
         }
 
-        public static FrameworkConfiguration SetDefaulMessages(this FrameworkConfiguration frameworkConfiguration, Dictionary<string, string> messages)
+        public static FrameworkConfiguration SetDefaultMessages(this FrameworkConfiguration frameworkConfiguration, Dictionary<string, string> messages)
         {
             foreach (var item in messages)
             {

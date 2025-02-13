@@ -6,17 +6,20 @@ namespace App.Framework.Exceptions
     {
         private const string MessageKey = DefaultMessages.Keys.Errors.NotFound;
         private const int DefaultStatusCode = StatusCodes.Status401Unauthorized;
+        private const string DefaultErrorCode = "not_found";
 
         public NotFoundException() 
             : base(DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
         }
 
         public NotFoundException(string message) 
             : base(message ?? DefaultMessages.GetMessage(MessageKey))
         {
             StatusCode = DefaultStatusCode;
+            ErrorCode = DefaultErrorCode;
         }
     }
 }
