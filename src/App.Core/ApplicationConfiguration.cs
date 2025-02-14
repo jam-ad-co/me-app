@@ -7,6 +7,7 @@ namespace App.Core
     {
         public static Dictionary<string, string> Messages => new()
         {
+            { DefaultMessages.Keys.Messages.Success, "عملیات با موفقیت انچام شد." },
             { DefaultMessages.Keys.Errors.Internal, "خطایی رخ داده است." },
             { DefaultMessages.Keys.Errors.NotFound, "اطلاعات مورد نظر شما وجود ندارد یا ممکن است حذف شده باشد." },
             { DefaultMessages.Keys.Errors.BadRequest, "پارامترهای ورودی اشتباه است." },

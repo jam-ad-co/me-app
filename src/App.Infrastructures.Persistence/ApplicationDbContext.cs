@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Banks.Entities;
+﻿using App.Core.Domain.Accounting.Accounts.Entities;
+using App.Core.Domain.Banks.Entities;
 using App.Core.Domain.Categories.Entities;
 using App.Core.Domain.FiscalYears.Entities;
 using App.Core.Domain.SaleTypes.Entities;
@@ -6,6 +7,7 @@ using App.Core.Domain.Stocks.Entites;
 using App.Core.Domain.Units.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Drawing;
 using System.Reflection;
 
 namespace App.Infrastructures.Persistence
@@ -15,6 +17,12 @@ namespace App.Infrastructures.Persistence
         public ApplicationDbContext(DbContextOptions options) : base(options)
         {
         }
+
+        #region accounting
+
+        public DbSet<Account> Accounts { get; set; }
+
+        #endregion
 
         public DbSet<Bank> Banks { get; set; }
         public DbSet<Unit> Units { get; set; }

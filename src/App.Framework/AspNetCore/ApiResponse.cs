@@ -28,12 +28,17 @@ namespace App.Framework.AspNetCore
 
         public static ApiResponse<T> Success<T>(T data, string message = null)
         {
-            return new ApiResponse<T>(data, SuccessStatus, message, null, null);
+            return new ApiResponse<T>(data, SuccessStatus, message ?? DefaultMessages.GetMessage(DefaultMessages.Keys.Messages.Success), null, null);
         }
 
         public static OkObjectResult Ok<T>(T data, string message = null)
         {
-            return new OkObjectResult(Success(data, message));
+            return new OkObjectResult(Success(data, message ?? DefaultMessages.GetMessage(DefaultMessages.Keys.Messages.Success)));
+        }
+
+        public static OkObjectResult NoContent(string message = null)
+        {
+            return new OkObjectResult(new ApiResponse(SuccessStatus, message ?? DefaultMessages.GetMessage(DefaultMessages.Keys.Messages.Success), null, null));
         }
 
         public static NotFoundObjectResult NotFound(string message = null, string errorCode = "404", object errors = null)

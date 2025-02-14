@@ -10,5 +10,7 @@ namespace App.Core.Domain.Exceptions
             : base(string.Format(DefaultMessages.GetMessage(MessageKey), entityName, fieldName))
         {
         }
+
+        public static FieldConflictExceptions Create(string entityName, string fieldName) => new(entityName, fieldName);
     }
 }

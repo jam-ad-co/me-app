@@ -21,5 +21,9 @@ namespace App.Framework.Exceptions
             StatusCode = DefaultStatusCode;
             ErrorCode = DefaultErrorCode;
         }
+
+        public static UnprocessableEntityException Create() => new();
+
+        public static UnprocessableEntityException Create(string message) => new(message);
     }
 }

@@ -24,6 +24,55 @@ namespace App.Infrastructures.Persistence.Migrations
 
             modelBuilder.HasSequence("ApplicationSequence");
 
+            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("CheckNormalBalance")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NormalBalance")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("ParentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Accounts_Code");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Accounts_Title");
+
+                    b.ToTable("Accounts", "Accounting");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Banks.Entities.Bank", b =>
                 {
                     b.Property<long>("Id")
@@ -111,6 +160,30 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("FiscalYears", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.SaleTypes.Entities.SaleType", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_SaleTypes_Title");
+
+                    b.ToTable("SaleTypes", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Stocks.Entites.Stock", b =>
                 {
                     b.Property<long>("Id")
@@ -163,6 +236,21 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasDatabaseName("UIX_Units_Title");
 
                     b.ToTable("Units", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>
+                {
+                    b.HasOne("App.Core.Domain.Accounting.Accounts.Entities.Account", "Parrent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parrent");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>
+                {
+                    b.Navigation("Children");
                 });
 #pragma warning restore 612, 618
         }

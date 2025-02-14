@@ -22,6 +22,11 @@
 
         public static class Keys 
         {
+            public static class Messages 
+            {
+                public const string Success = "Messages.Success";
+            }
+
             public static class Errors 
             {
                 public const string NotFound = "Errors.NotFound";

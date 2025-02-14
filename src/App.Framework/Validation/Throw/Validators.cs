@@ -1,4 +1,5 @@
 ﻿using App.Framework.Domain.Entities;
+using System.Collections;
 
 namespace App.Framework.Validation.Throw
 {
@@ -27,6 +28,17 @@ namespace App.Framework.Validation.Throw
         public static ValidationResult IfFalse(this bool value, string message = null)
         {
             if (!value)
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+    }
+
+    public static partial class Validators
+    {
+        public static ValidationResult IfAny<T>(this ICollection<T> value, string message = null)
+        {
+            if (value.Any())
                 return ValidationResult.Failure(message);
 
             return ValidationResult.Success();
