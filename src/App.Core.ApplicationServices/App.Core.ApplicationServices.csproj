@@ -10,4 +10,9 @@
     <ProjectReference Include="..\App.Core.Domain\App.Core.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="BankAccounts\DTOs\" />
+    <Folder Include="BankAccounts\Queries\" />
+  </ItemGroup>
+
 </Project>

@@ -26,7 +26,7 @@ namespace App.Core.Domain.Categories.Entities
 
         public void Delete()
         {
-            Delete();
+            Deleted();
         }
     }
 }
