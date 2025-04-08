@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Categories.Entities
 {
-    public class Category : BaseAggregate<Category>
+    public class Category : BaseAggregateRoot<Category>
     {
         public Category(long id, string title, CategoryType type)
         {
@@ -26,7 +26,7 @@ namespace App.Core.Domain.Categories.Entities
 
         public void Delete()
         {
-            Deleted();
+            Delete();
         }
     }
 }

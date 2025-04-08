@@ -1,14 +1,9 @@
-﻿using App.Framework.Domain.DomainEvents;
-
-namespace App.Core.Domain.Events
+﻿namespace App.Core.Domain.Events
 {
-    public class EntityCreated<T> : IDomainEvent
+    public class EntityCreated<T> : EntityDomainEvent<T>
     {
-        public EntityCreated(T entity)
+        public EntityCreated(T entity) : base(entity)
         {
-            Entity = entity;
         }
-
-        public T Entity { get; set; }
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.SaleTypes.Entities
 {
-    public class SaleType : BaseAggregate<SaleType>
+    public class SaleType : BaseAggregateRoot<SaleType>
     {
         public SaleType(long id, string title)
         {

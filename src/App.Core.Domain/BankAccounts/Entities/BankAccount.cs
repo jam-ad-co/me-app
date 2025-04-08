@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.BankAccounts.Entities
 {
-    public class BankAccount : BaseAggregate<BankAccount>
+    public class BankAccount : BaseAggregateRoot<BankAccount>
     {
         public BankAccount(long id, string code, string title, long bankId, string branchName, string branchCode, string type, string number, string cardNumber, string iban, string ownerName, bool isActive)
         {

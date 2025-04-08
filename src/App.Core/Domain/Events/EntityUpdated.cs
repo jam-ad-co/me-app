@@ -1,14 +1,9 @@
-﻿using App.Framework.Domain.DomainEvents;
-
-namespace App.Core.Domain.Events
+﻿namespace App.Core.Domain.Events
 {
-    public class EntityUpdated<T> : IDomainEvent
+    public class EntityUpdated<T> : EntityDomainEvent<T>
     {
-        public EntityUpdated(T entity)
+        public EntityUpdated(T entity) : base(entity)
         {
-            Entity = entity;
         }
-
-        public T Entity { get; set; }
     }
 }

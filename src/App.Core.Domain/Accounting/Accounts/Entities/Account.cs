@@ -5,7 +5,7 @@ using App.Framework.Validation.Throw;
 
 namespace App.Core.Domain.Accounting.Accounts.Entities
 {
-    public class Account : BaseAggregate<Account>
+    public class Account : BaseAggregateRoot<Account>
     {
         private List<Account> children = [];
 

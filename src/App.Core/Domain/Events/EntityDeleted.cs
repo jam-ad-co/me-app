@@ -1,15 +1,9 @@
-﻿using App.Framework.Domain.DomainEvents;
-
-namespace App.Core.Domain.Events
+﻿namespace App.Core.Domain.Events
 {
-    public class EntityDeleted<T> : IDomainEvent
+    public class EntityDeleted<T> : EntityDomainEvent<T>
     {
-        public EntityDeleted(T entity)
+        public EntityDeleted(T entity) : base(entity)
         {
-            Entity = entity;
         }
-
-        public T Entity { get; set; }
-
     }
 }

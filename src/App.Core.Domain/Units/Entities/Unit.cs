@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Units.Entities
 {
-    public class Unit : BaseAggregate<Unit>
+    public class Unit : BaseAggregateRoot<Unit>
     {
         public Unit(long id, string title)
         {

@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Banks.Entities
 {
-    public class Bank : BaseAggregate<Bank>
+    public class Bank : BaseAggregateRoot<Bank>
     {
         public Bank(long id, string title)
         {
@@ -23,7 +23,7 @@ namespace App.Core.Domain.Banks.Entities
 
         public void Delete()
         {
-            Deleted();
+            Delete();
         }
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Stocks.Entites
 {
-    public class Stock : BaseAggregate<Stock>
+    public class Stock : BaseAggregateRoot<Stock>
     {
         public Stock(long id, string code, string title)
         {

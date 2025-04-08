@@ -3,7 +3,7 @@ using App.Framework.Domain.Entities;
 
 namespace App.Core.Domain.FiscalYears.Entities
 {
-    public class FiscalYear : BaseAggregate<FiscalYear>, IHaveNumberVersion
+    public class FiscalYear : BaseAggregateRoot<FiscalYear>, IHaveNumberVersion
     {
         public string  Title { get; private set; }
         public DateTime FromDate { get; private set; }

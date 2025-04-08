@@ -3,7 +3,7 @@ using App.Framework.Domain.Entities;
 
 namespace App.Core.Domain.Entites
 {
-    public class BaseAggregate<T> : AggregateRoot<long>, IHaveNumberVersion
+    public class BaseAggregateRoot<T> : AggregateRoot<long>, IHaveNumberVersion
     {
         public int Version { get; private set; }
 
