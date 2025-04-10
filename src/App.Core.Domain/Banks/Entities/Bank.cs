@@ -23,7 +23,7 @@ namespace App.Core.Domain.Banks.Entities
 
         public void Delete()
         {
-            Delete();
+            Deleted();
         }
     }
 }

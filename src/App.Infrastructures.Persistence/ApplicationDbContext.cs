@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Accounting.Accounts.Entities;
+using App.Core.Domain.Accounting.DetailedAccounts.Entites;
 using App.Core.Domain.BankAccounts.Entities;
 using App.Core.Domain.Banks.Entities;
 using App.Core.Domain.Categories.Entities;
@@ -22,6 +23,7 @@ namespace App.Infrastructures.Persistence
         #region accounting
 
         public DbSet<Account> Accounts { get; set; }
+        public DbSet<DetailedAccount> DetailedAccounts { get; set; }
 
         #endregion
 

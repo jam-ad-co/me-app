@@ -9,6 +9,7 @@ namespace App.Framework.EntityFrameworkCore.Uow
     {
         private readonly TDbContext dbContext;
         private IDbContextTransaction transaction;
+        private int transactionCount = 0;
 
         public EFCoreUnitOfWork(TDbContext dbContext)
         {
@@ -16,12 +17,18 @@ namespace App.Framework.EntityFrameworkCore.Uow
         }
         public void BeginTransaction()
         {
-            transaction = dbContext.Database.BeginTransaction();
+            if (transaction is null)
+                transaction = dbContext.Database.BeginTransaction();
+
+            transactionCount++;
         }
 
         public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
         {
-            transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            if (transaction is null)
+                transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            transactionCount++;
         }
 
         public void CommitTransaction()
@@ -30,8 +37,14 @@ namespace App.Framework.EntityFrameworkCore.Uow
                 return;
 
             dbContext.SaveChanges();
-            transaction.Commit();
-            transaction = null;
+
+            if (transactionCount == 1)
+            {
+                transaction.Commit();
+                CloseTransaction();
+            }
+            else
+                transactionCount--;
         }
 
         public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
@@ -40,8 +53,14 @@ namespace App.Framework.EntityFrameworkCore.Uow
                 return;
 
             await dbContext.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            transaction = null;
+
+            if (transactionCount == 1) 
+            {
+                await transaction.CommitAsync(cancellationToken);
+                CloseTransaction();
+            }
+            else
+                transactionCount--;
         }
 
         public void RollbackTransaction()
@@ -49,8 +68,13 @@ namespace App.Framework.EntityFrameworkCore.Uow
             if (transaction == null)
                 return;
 
-            transaction.Rollback();
-            transaction = null;
+            if (transactionCount == 1)
+            { 
+                transaction.Rollback();
+                CloseTransaction();
+            }
+            else
+                transactionCount--;
         }
 
         public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
@@ -58,8 +82,19 @@ namespace App.Framework.EntityFrameworkCore.Uow
             if (transaction == null)
                 return;
 
-            await transaction.RollbackAsync(cancellationToken);
+            if (transactionCount == 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                CloseTransaction();
+            }
+            else
+                transactionCount--;
+        }
+
+        private void CloseTransaction() 
+        {
             transaction = null;
+            transactionCount = 0;
         }
     }
 }

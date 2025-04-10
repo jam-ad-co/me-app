@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Events
 {
-    public interface IEntityDeletedHandler<T> : IDomainEventHandler<EntityCreated<T>>
+    public interface IEntityDeletedHandler<T> : IDomainEventHandler<EntityDeleted<T>>
     {
     }
 }

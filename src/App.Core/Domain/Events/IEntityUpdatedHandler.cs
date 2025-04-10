@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Events
 {
-    public interface IEntityUpdatedHandler<T> : IDomainEventHandler<EntityCreated<T>>
+    public interface IEntityUpdatedHandler<T> : IDomainEventHandler<EntityUpdated<T>>
     {
     }
 }

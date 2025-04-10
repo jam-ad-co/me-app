@@ -58,7 +58,6 @@ namespace App.Infrastructures.Persistence.BankAccounts
 
             builder.Property(x => x.OwnerName)
                 .IsRequired()
-                .IsUnicode(false)
                 .HasMaxLength(256);
 
             builder.Property(x => x.IsActive)

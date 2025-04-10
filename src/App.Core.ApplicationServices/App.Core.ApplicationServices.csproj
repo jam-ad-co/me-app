@@ -7,12 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\App.Core.Domain\App.Core.Domain.csproj" />
+    <Compile Remove="BankAccounts\DTOs\**" />
+    <Compile Remove="BankAccounts\Queries\**" />
+    <EmbeddedResource Remove="BankAccounts\DTOs\**" />
+    <EmbeddedResource Remove="BankAccounts\Queries\**" />
+    <None Remove="BankAccounts\DTOs\**" />
+    <None Remove="BankAccounts\Queries\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="BankAccounts\DTOs\" />
-    <Folder Include="BankAccounts\Queries\" />
+    <ProjectReference Include="..\App.Core.Domain\App.Core.Domain.csproj" />
   </ItemGroup>
 
 </Project>
