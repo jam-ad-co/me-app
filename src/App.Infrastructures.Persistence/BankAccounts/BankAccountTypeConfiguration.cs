@@ -1,5 +1,4 @@
 ﻿using App.Core.Domain.BankAccounts.Entities;
-using App.Core.Domain.Banks.Entities;
 using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -15,6 +14,9 @@ namespace App.Infrastructures.Persistence.BankAccounts
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
+                .IsRequired()
+                .IsUnicode(false)
+                .HasMaxLength(32)
                 .ValueGeneratedNever();
 
             builder.Property(x => x.Code)
@@ -25,8 +27,9 @@ namespace App.Infrastructures.Persistence.BankAccounts
                 .IsRequired()
                 .HasMaxLength(256);
 
-            builder.Property(x => x.BankId)
-                .IsRequired();
+            builder.Property(x => x.BankName)
+                .IsRequired()
+                .HasMaxLength(256);
 
             builder.Property(x => x.BranchName)
                 .IsRequired()
@@ -41,7 +44,7 @@ namespace App.Infrastructures.Persistence.BankAccounts
                 .IsRequired()
                 .HasMaxLength(256);
 
-            builder.Property(x => x.Number)
+            builder.Property(x => x.AccountNumber)
                 .IsRequired()
                 .IsUnicode(false)
                 .HasMaxLength(64);
@@ -71,11 +74,6 @@ namespace App.Infrastructures.Persistence.BankAccounts
             builder.HasIndex(x => x.Code)
                 .IsUnique()
                 .HasDatabaseName("UIX_BankAccounts_Code");
-
-            builder.HasOne<Bank>()
-                .WithMany()
-                .HasForeignKey(x => x.BankId)
-                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

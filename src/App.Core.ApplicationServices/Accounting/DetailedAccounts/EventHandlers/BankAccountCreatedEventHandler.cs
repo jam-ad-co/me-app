@@ -18,7 +18,7 @@ namespace App.Core.ApplicationServices.Accounting.DetailedAccounts.EventHandlers
         public async Task HandleAsync(EntityCreated<BankAccount> domainEvent, CancellationToken cancellationToken = default)
         {
             var bankAccount = domainEvent.Entity;
-            var command = new CreatedDetailedAccountCommand(bankAccount.Code, bankAccount.Title, DetailedAccountType.BankAccount, bankAccount.IsActive);
+            var command = new CreatedDetailedAccountCommand(bankAccount.Id, bankAccount.Code, bankAccount.Title, DetailedAccountType.BankAccount, bankAccount.IsActive);
 
             await commandPipeline.SendAsync(command, cancellationToken);
         }

@@ -14,6 +14,9 @@ namespace App.Infrastructures.Persistence.Accounting.DetailedAccounts
             builder.HasKey(a => a.Id);
 
             builder.Property(a => a.Id)
+                .IsRequired()
+                .IsUnicode(false)
+                .HasMaxLength(32)
                 .ValueGeneratedNever();
 
             builder.Property(a => a.Code)

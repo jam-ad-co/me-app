@@ -4,11 +4,11 @@
     {
         public string Code { get; set; }
         public string Title { get; set; }
-        public long BankId { get; set; }
+        public string BankName { get; set; }
         public string BranchName { get; set; }
         public string BranchCode { get; set; }
         public string Type { get; set; }
-        public string Number { get; set; }
+        public string AccountNumber { get; set; }
         public string CardNumber { get; set; }
         public string Iban { get; set; }
         public string OwnerName { get; set; }

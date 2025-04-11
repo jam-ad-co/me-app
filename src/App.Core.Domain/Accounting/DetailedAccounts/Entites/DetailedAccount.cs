@@ -2,9 +2,9 @@
 
 namespace App.Core.Domain.Accounting.DetailedAccounts.Entites
 {
-    public class DetailedAccount : BaseAggregateRoot<DetailedAccount>
+    public class DetailedAccount : BaseAggregateRoot<DetailedAccount, string>
     {
-        public DetailedAccount(long id, string code, string title, DetailedAccountType type, bool isActive)
+        public DetailedAccount(string id, string code, string title, DetailedAccountType type, bool isActive)
         {
             Id = id;
             Code = code;

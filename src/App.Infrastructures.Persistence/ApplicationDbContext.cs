@@ -1,7 +1,6 @@
 ﻿using App.Core.Domain.Accounting.Accounts.Entities;
 using App.Core.Domain.Accounting.DetailedAccounts.Entites;
 using App.Core.Domain.BankAccounts.Entities;
-using App.Core.Domain.Banks.Entities;
 using App.Core.Domain.Categories.Entities;
 using App.Core.Domain.FiscalYears.Entities;
 using App.Core.Domain.SaleTypes.Entities;
@@ -9,7 +8,6 @@ using App.Core.Domain.Stocks.Entites;
 using App.Core.Domain.Units.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Drawing;
 using System.Reflection;
 
 namespace App.Infrastructures.Persistence
@@ -27,7 +25,6 @@ namespace App.Infrastructures.Persistence
 
         #endregion
 
-        public DbSet<Bank> Banks { get; set; }
         public DbSet<Unit> Units { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }

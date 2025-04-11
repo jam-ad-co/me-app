@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace App.Infrastructures.Persistence.Accounting.DetailedAccounts
 {
     [ServiceRegistration(serviceType: typeof(IDetailedAccountsRepository), lifetime: ServiceLifetime.Scoped)]
-    public class DetailedAccountsRepository : Repository<DetailedAccount, long>, IDetailedAccountsRepository
+    public class DetailedAccountsRepository : Repository<DetailedAccount, string>, IDetailedAccountsRepository
     {
         public DetailedAccountsRepository(ApplicationDbContext applicationDbContext) 
             : base(applicationDbContext)
@@ -19,14 +19,14 @@ namespace App.Infrastructures.Persistence.Accounting.DetailedAccounts
             return await DbSet.AnyAsync(x => x.Code == code, cancellationToken);
         }
 
-        public async Task<bool> CodeExistsAsync(long currentId, string code, CancellationToken cancellationToken = default)
+        public async Task<bool> CodeExistsAsync(string currentId, string code, CancellationToken cancellationToken = default)
         {
-            return await DbSet.AnyAsync(x => x.Id == currentId && x.Code == code, cancellationToken);
+            return await DbSet.AnyAsync(x => x.Id != currentId && x.Code == code, cancellationToken);
         }
 
-        public override async Task<long> GenerateNextIdAsync(CancellationToken cancellationToken = default)
+        public override Task<string> GenerateNextIdAsync(CancellationToken cancellationToken = default)
         {
-            return await ApplicationDbContext.GenerateNextIdAsync(cancellationToken);
+            return Task.FromResult(Ulid.NewUlid().ToString());
         }
     }
 }

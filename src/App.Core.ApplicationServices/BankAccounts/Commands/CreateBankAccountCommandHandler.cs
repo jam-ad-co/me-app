@@ -6,7 +6,7 @@ using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.BankAccounts.Commands
 {
-    public class CreateBankAccountCommandHandler : CommandHandler<CreateBankAccountCommand, long>
+    public class CreateBankAccountCommandHandler : CommandHandler<CreateBankAccountCommand, string>
     {
         private readonly IBankAccountsRespository bankAccountsRespository;
 
@@ -15,13 +15,13 @@ namespace App.Core.ApplicationServices.BankAccounts.Commands
             this.bankAccountsRespository = bankAccountsRespository;
         }
 
-        public override async Task<long> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
+        public override async Task<string> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
         {
             var codeExists = await bankAccountsRespository.CodeExistsAsync(command.Code, cancellationToken);
             codeExists.IfTrue().Throw(Exceptions.BankAccountCodeConflictException);
 
             var id = await bankAccountsRespository.GenerateNextIdAsync(cancellationToken);
-            var bankAccount = new BankAccount(id, command.Code, command.Title, command.BankId, command.BranchName, command.BranchCode, command.Type, command.Number, command.CardNumber, command.Iban, command.OwnerName, command.IsActive);
+            var bankAccount = new BankAccount(id, command.Code, command.Title, command.BankName, command.BranchName, command.BranchCode, command.Type, command.AccountNumber, command.CardNumber, command.Iban, command.OwnerName, command.IsActive);
 
             await bankAccountsRespository.AddAsync(bankAccount, cancellationToken);
             return id;

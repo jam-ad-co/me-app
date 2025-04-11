@@ -1,11 +1,8 @@
 ﻿using App.Core.ApplicationServices.Accounting.DetailedAccounts.Command;
 using App.Core.Domain.Accounting.DetailedAccounts.Contracts;
-using App.Core.Domain.Accounting.DetailedAccounts.Entites;
 using App.Core.Domain.BankAccounts.Entities;
 using App.Core.Domain.Events;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Accounting.DetailedAccounts.EventHandlers
 {
@@ -25,13 +22,7 @@ namespace App.Core.ApplicationServices.Accounting.DetailedAccounts.EventHandlers
         {
             var bankAccount = domainEvent.Entity;
 
-            var detailedAccount = detailedAccountsRepository.GetAll()
-                .FirstOrDefault(x => x.Type == DetailedAccountType.BankAccount 
-                    && x.Code == bankAccount.Code);
-
-            detailedAccount.IfNull().Throw<NotFoundException>();
-
-            var command = new DeleteDetailedAccountCommand(detailedAccount.Id);
+            var command = new DeleteDetailedAccountCommand(bankAccount.Id);
 
             await commandPipeline.SendAsync(command, cancellationToken);
         }

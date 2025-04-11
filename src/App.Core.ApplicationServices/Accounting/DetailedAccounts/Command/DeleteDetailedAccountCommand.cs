@@ -4,11 +4,11 @@ namespace App.Core.ApplicationServices.Accounting.DetailedAccounts.Command
 {
     public class DeleteDetailedAccountCommand : ICommand
     {
-        public DeleteDetailedAccountCommand(long id)
+        public DeleteDetailedAccountCommand(string id)
         {
             Id = id;
         }
 
-        public long Id { get; set; }
+        public string Id { get; set; }
     }
 }

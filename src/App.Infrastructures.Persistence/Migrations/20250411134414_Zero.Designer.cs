@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250408132423_Zero")]
+    [Migration("20250411134414_Zero")]
     partial class Zero
     {
         /// <inheritdoc />
@@ -76,13 +76,59 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Accounts", "Accounting");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Accounting.DetailedAccounts.Entites.DetailedAccount", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_DetailedAccounts_Code");
+
+                    b.ToTable("DetailedAccounts", "Accounting");
+                });
+
             modelBuilder.Entity("App.Core.Domain.BankAccounts.Entities.BankAccount", b =>
                 {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
 
-                    b.Property<long>("BankId")
-                        .HasColumnType("bigint");
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("BranchCode")
                         .IsRequired()
@@ -115,17 +161,10 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Number")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(64)");
-
                     b.Property<string>("OwnerName")
                         .IsRequired()
                         .HasMaxLength(256)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -143,37 +182,11 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BankId");
-
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("UIX_BankAccounts_Code");
 
                     b.ToTable("BankAccounts", "Common");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Banks.Entities.Bank", b =>
-                {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .IsUnicode(true)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Title")
-                        .IsUnique()
-                        .HasDatabaseName("UIX_Books_Title");
-
-                    b.ToTable("Banks", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Categories.Entities.Category", b =>
@@ -325,15 +338,6 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.BankAccounts.Entities.BankAccount", b =>
-                {
-                    b.HasOne("App.Core.Domain.Banks.Entities.Bank", null)
-                        .WithMany()
-                        .HasForeignKey("BankId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>

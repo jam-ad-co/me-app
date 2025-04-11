@@ -2,17 +2,17 @@
 
 namespace App.Core.ApplicationServices.BankAccounts.Commands
 {
-    public class CreateBankAccountCommand : ICommand<long>
+    public class CreateBankAccountCommand : ICommand<string>
     {
-        public CreateBankAccountCommand(string code, string title, long bankId, string branchName, string branchCode, string type, string number, string cardNumber, string iban, string ownerName, bool isActive)
+        public CreateBankAccountCommand(string code, string title, string bankName, string branchName, string branchCode, string type, string accountNumber, string cardNumber, string iban, string ownerName, bool isActive)
         {
             Code = code;
             Title = title;
-            BankId = bankId;
+            BankName = bankName;
             BranchName = branchName;
             BranchCode = branchCode;
             Type = type;
-            Number = number;
+            AccountNumber = accountNumber;
             CardNumber = cardNumber;
             Iban = iban;
             OwnerName = ownerName;
@@ -21,11 +21,11 @@ namespace App.Core.ApplicationServices.BankAccounts.Commands
 
         public string Code { get; set; }
         public string Title { get; set; }
-        public long BankId { get; set; }
+        public string BankName { get; set; }
         public string BranchName { get; set; }
         public string BranchCode { get; set; }
         public string Type { get; set; }
-        public string Number { get; set; }
+        public string AccountNumber { get; set; }
         public string CardNumber { get; set; }
         public string Iban { get; set; }
         public string OwnerName { get; set; }
