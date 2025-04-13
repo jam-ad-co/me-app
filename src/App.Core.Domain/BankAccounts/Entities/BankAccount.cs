@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.BankAccounts.Entities
 {
-    public class BankAccount : BaseAggregateRoot<BankAccount, string>
+    public class BankAccount : VersionedApplicationAggregateRoot<BankAccount, string>
     {
         private BankAccount()
         {
@@ -23,7 +23,7 @@ namespace App.Core.Domain.BankAccounts.Entities
             OwnerName = ownerName;
             IsActive = isActive;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public string Code { get; private set; }
@@ -52,12 +52,12 @@ namespace App.Core.Domain.BankAccounts.Entities
             OwnerName = ownerName;
             IsActive = isActive;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete() 
         {
-            Deleted();
+            RaiseDeletedEvent();
         }
     }
 }

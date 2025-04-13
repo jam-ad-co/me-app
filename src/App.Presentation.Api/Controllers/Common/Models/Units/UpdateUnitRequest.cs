@@ -2,11 +2,10 @@
 
 namespace App.Presentation.Api.Controllers.Common.Models.Units
 {
-    public class CreateUnitModel
+    public class UpdateUnitRequest
     {
-        [Required]
-        [StringLength(256, MinimumLength = 1)]
         public string Title { get; set; }
+        public int Version { get; set; }
     }
 
 }

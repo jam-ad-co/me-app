@@ -104,21 +104,20 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FiscalYears",
+                name: "FinancialPeriods",
                 schema: "Common",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false),
+                    Id = table.Column<short>(type: "smallint", nullable: false),
                     Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    FromDate = table.Column<DateTime>(type: "DATE", nullable: false),
-                    ToDate = table.Column<DateTime>(type: "DATE", nullable: false),
+                    FromDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ToDate = table.Column<DateTime>(type: "date", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    IsDefault = table.Column<bool>(type: "bit", nullable: false),
                     Version = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_FiscalYears", x => x.Id);
+                    table.PrimaryKey("PK_FinancialPeriods", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -207,9 +206,9 @@ namespace App.Infrastructures.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "UIX_FiscalYears_Title",
+                name: "UIX_FinancialPeriods_Title",
                 schema: "Common",
-                table: "FiscalYears",
+                table: "FinancialPeriods",
                 column: "Title",
                 unique: true);
 
@@ -255,7 +254,7 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Accounting");
 
             migrationBuilder.DropTable(
-                name: "FiscalYears",
+                name: "FinancialPeriods",
                 schema: "Common");
 
             migrationBuilder.DropTable(

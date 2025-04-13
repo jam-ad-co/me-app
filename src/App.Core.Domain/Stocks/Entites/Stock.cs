@@ -11,7 +11,7 @@ namespace App.Core.Domain.Stocks.Entites
             Title = title;
             IsDefault = false;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public string Code { get; private set; }
@@ -23,24 +23,24 @@ namespace App.Core.Domain.Stocks.Entites
             Code = code;
             Title = title;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void SetDefault()
         {
             IsDefault = true;
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void UnsetDefault()
         {
             IsDefault = false;
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete()
         {
-            Deleted();
+            RaiseDeletedEvent();
         }
     }
 }

@@ -18,7 +18,7 @@ namespace App.Core.ApplicationServices.Units.Commands
         public override async Task<long> HandleAsync(CreateUnitCommand command, CancellationToken cancellationToken = default)
         {
             var nameIsDuplicate = await unitsRepository.TitleExistsAsync(command.Title, cancellationToken);
-            nameIsDuplicate.IfTrue().Throw<UnitTitleConflictException>();
+            nameIsDuplicate.IfTrue().Throw(UnitExceptions.UnitTitleConflictException);
 
             var id = await unitsRepository.GenerateNextIdAsync(cancellationToken);
             var unit = new Unit(id, command.Title);

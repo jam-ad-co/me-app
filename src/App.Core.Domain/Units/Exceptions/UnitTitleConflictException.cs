@@ -2,11 +2,8 @@
 
 namespace App.Core.Domain.Units.Exceptions
 {
-    public class UnitTitleConflictException : FieldConflictExceptions
+    public static class UnitExceptions 
     {
-        public UnitTitleConflictException()
-            : base("واحد اندازه‌گیری", "عنوان")
-        {
-        }
+        public static FieldConflictExceptions UnitTitleConflictException() => FieldConflictExceptions.Create("واحد اندازه‌گیری", "عنوان");
     }
 }

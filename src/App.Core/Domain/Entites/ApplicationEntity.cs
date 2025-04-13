@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Entites
 {
-    public class BaseEntity : Entity<long> 
+    public class ApplicationEntity : Entity<long> 
     {
     
     }

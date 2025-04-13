@@ -7,39 +7,42 @@ namespace App.Core.Domain.Entites
     {
         public int Version { get; private set; }
 
-        protected virtual void Created()
+        protected virtual void RaiseCreatedEvent()
         {
             RaiseDomainEvent(new EntityCreated<T>((T)(object)this));
         }
 
-        protected virtual void Updated()
+        protected virtual void RaiseUpdatedEvent()
         {
             RaiseDomainEvent(new EntityUpdated<T>((T)(object)this));
         }
 
-        protected virtual void Deleted()
+        protected virtual void RaiseDeletedEvent()
         {
             RaiseDomainEvent(new EntityDeleted<T>((T)(object)this));
         }
     }
 
-    public class BaseAggregateRoot<T, TPrimaryKey> : AggregateRoot<TPrimaryKey>, IHaveNumberVersion
+    public class ApplicationAggregateRoot<T, TPrimaryKey> : AggregateRoot<TPrimaryKey>
     {
-        public int Version { get; private set; }
-
-        protected virtual void Created()
+        protected virtual void RaiseCreatedEvent()
         {
             RaiseDomainEvent(new EntityCreated<T>((T)(object)this));
         }
 
-        protected virtual void Updated()
+        protected virtual void RaiseUpdatedEvent()
         {
             RaiseDomainEvent(new EntityUpdated<T>((T)(object)this));
         }
 
-        protected virtual void Deleted()
+        protected virtual void RaiseDeletedEvent()
         {
             RaiseDomainEvent(new EntityDeleted<T>((T)(object)this));
         }
+    }
+
+    public class VersionedApplicationAggregateRoot<TEntiyt, TKey> : ApplicationAggregateRoot<TEntiyt, TKey>, IHaveNumberVersion
+    {
+        public int Version { get; private set; }
     }
 }

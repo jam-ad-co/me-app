@@ -24,7 +24,7 @@ namespace App.Core.ApplicationServices.Units.Commands
             unit.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             var nameIsDuplicate = await unitsRepository.TitleExistsAsync(unit.Id, command.Title, cancellationToken);
-            nameIsDuplicate.IfTrue().Throw<UnitTitleConflictException>();
+            nameIsDuplicate.IfTrue().Throw(UnitExceptions.UnitTitleConflictException);
 
             unit.Update(command.Title);
         }

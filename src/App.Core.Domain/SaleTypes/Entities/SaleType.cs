@@ -9,7 +9,7 @@ namespace App.Core.Domain.SaleTypes.Entities
             Id = id;
             Title = title;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public string Title { get; private set; }
@@ -18,12 +18,12 @@ namespace App.Core.Domain.SaleTypes.Entities
         {
             Title = title;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete()
         {
-            Deleted();
+            RaiseDeletedEvent();
         }
     }
 

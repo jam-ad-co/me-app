@@ -8,6 +8,4 @@
     {
         public TPrimaryKey Id { get; protected set; }
     }
-
-
 }

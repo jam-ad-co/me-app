@@ -1,15 +1,15 @@
-﻿using App.Core.Domain.FiscalYears.Entities;
+﻿using App.Core.Domain.FinancialPeriods;
 using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.FiscalYears
+namespace App.Infrastructures.Persistence.FinancialPeriods
 {
-    public class FiscalYearTypeConfiguration : IEntityTypeConfiguration<FiscalYear>
+    internal class FinancialPeriodTypeConfiguration : IEntityTypeConfiguration<FinancialPeriod>
     {
-        public void Configure(EntityTypeBuilder<FiscalYear> builder)
+        public void Configure(EntityTypeBuilder<FinancialPeriod> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.FiscalYears), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.FinancialPeriods), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -24,14 +24,17 @@ namespace App.Infrastructures.Persistence.FiscalYears
 
             builder.Property(x => x.FromDate)
                 .IsRequired()
-                .HasColumnType("DATE");
+                .HasColumnType("date")
+                .HasConversion(
+                    date => date.ToDateTime(TimeOnly.MinValue),
+                    dateTime => DateOnly.FromDateTime(dateTime));
 
             builder.Property(x => x.ToDate)
                 .IsRequired()
-                .HasColumnType("DATE");
-
-            builder.Property(x => x.IsDefault)
-                .IsRequired();
+                .HasColumnType("date")
+                .HasConversion(
+                    date => date.ToDateTime(TimeOnly.MinValue),
+                    dateTime => DateOnly.FromDateTime(dateTime));
 
             builder.Property(x => x.Status)
                 .IsRequired();
@@ -41,9 +44,9 @@ namespace App.Infrastructures.Persistence.FiscalYears
                 .IsConcurrencyToken()
                 .HasValueGenerator<NumberVersionValueGenerator>();
 
-            builder.HasIndex(x => new { x.Title })
+            builder.HasIndex(x => x.Title)
                 .IsUnique()
-                .HasDatabaseName("UIX_FiscalYears_Title");
+                .HasDatabaseName("UIX_FinancialPeriods_Title");
         }
     }
 }

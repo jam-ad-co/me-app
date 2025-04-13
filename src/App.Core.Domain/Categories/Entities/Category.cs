@@ -10,7 +10,7 @@ namespace App.Core.Domain.Categories.Entities
             Title = title;
             Type = type;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public string Title { get; private set; }
@@ -21,7 +21,7 @@ namespace App.Core.Domain.Categories.Entities
             Title = title;
             Type = type;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete()

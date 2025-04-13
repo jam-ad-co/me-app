@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Accounting.DetailedAccounts.Entites
 {
-    public class DetailedAccount : BaseAggregateRoot<DetailedAccount, string>
+    public class DetailedAccount : VersionedApplicationAggregateRoot<DetailedAccount, string>
     {
         public DetailedAccount(string id, string code, string title, DetailedAccountType type, bool isActive)
         {
@@ -12,7 +12,7 @@ namespace App.Core.Domain.Accounting.DetailedAccounts.Entites
             Type = type;
             IsActive = isActive;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public string Code { get; private set; }
@@ -27,12 +27,12 @@ namespace App.Core.Domain.Accounting.DetailedAccounts.Entites
             Type = type;
             IsActive = isActive;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete() 
         {
-            Deleted();  
+            RaiseDeletedEvent();  
         }
     }
 }

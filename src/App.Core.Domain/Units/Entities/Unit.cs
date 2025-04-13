@@ -2,14 +2,14 @@
 
 namespace App.Core.Domain.Units.Entities
 {
-    public class Unit : BaseAggregateRoot<Unit>
+    public class Unit : VersionedApplicationAggregateRoot<Unit, long>
     {
         public Unit(long id, string title)
         {
             Id = id;
             Title = title;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public string Title { get; private set; }
@@ -18,12 +18,12 @@ namespace App.Core.Domain.Units.Entities
         {
             Title = name;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete()
         {
-            Deleted();
+            RaiseDeletedEvent();
         }
     }
 }

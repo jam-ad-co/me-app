@@ -20,7 +20,7 @@ namespace App.Core.Domain.Accounting.Accounts.Entities
             NormalBalance = type.Get<NormalBalanceAttribute>().NormalBalance;
             CheckNormalBalance = checkNormalBalance;
 
-            Created();
+            RaiseCreatedEvent();
         }
 
         public long? ParentId { get;  private set; }
@@ -63,14 +63,14 @@ namespace App.Core.Domain.Accounting.Accounts.Entities
             Title = title;
             CheckNormalBalance = checkNormalBalance;
 
-            Updated();
+            RaiseUpdatedEvent();
         }
 
         public void Delete()
         {
             children.IfAny().Throw(Exceptions.AccountHasChildrenException);
 
-            Deleted();
+            RaiseDeletedEvent();
         }
     }
 }

@@ -213,16 +213,13 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Categories", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.FiscalYears.Entities.FiscalYear", b =>
+            modelBuilder.Entity("App.Core.Domain.FinancialPeriods.FinancialPeriod", b =>
                 {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
 
                     b.Property<DateTime>("FromDate")
-                        .HasColumnType("DATE");
-
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("bit");
+                        .HasColumnType("date");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -234,7 +231,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<DateTime>("ToDate")
-                        .HasColumnType("DATE");
+                        .HasColumnType("date");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -244,9 +241,9 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasIndex("Title")
                         .IsUnique()
-                        .HasDatabaseName("UIX_FiscalYears_Title");
+                        .HasDatabaseName("UIX_FinancialPeriods_Title");
 
-                    b.ToTable("FiscalYears", "Common");
+                    b.ToTable("FinancialPeriods", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.SaleTypes.Entities.SaleType", b =>
