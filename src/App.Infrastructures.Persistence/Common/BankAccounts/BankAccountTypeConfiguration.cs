@@ -1,0 +1,72 @@
+﻿using App.Core.Domain.Common.BankAccounts;
+using App.Framework.EntityFrameworkCore.ValueGenerators;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace App.Infrastructures.Persistence.Common.BankAccounts
+{
+    internal class BankAccountTypeConfiguration : IEntityTypeConfiguration<BankAccount>
+    {
+        public void Configure(EntityTypeBuilder<BankAccount> builder)
+        {
+            builder.ToTable(nameof(ApplicationDbContext.BankAccounts), Schemas.Common);
+
+            builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Id)
+                .IsRequired()
+                .ValueGeneratedNever();
+
+            builder.Property(x => x.Code)
+                .IsRequired()
+                .HasMaxLength(BankAccount.CodeMaxLength);
+
+            builder.Property(x => x.Title)
+                .IsRequired()
+                .HasMaxLength(BankAccount.TitleMaxLength);
+
+            builder.Property(x => x.BankName)
+                .IsRequired()
+                .HasMaxLength(BankAccount.BankNameMaxLength);
+
+            builder.Property(x => x.BranchName)
+                .IsRequired()
+                .HasMaxLength(BankAccount.BankNameMaxLength);
+
+            builder.Property(x => x.BranchCode)
+                .IsRequired()
+                .HasMaxLength(BankAccount.BranchCodeMaxLength);
+
+            builder.Property(x => x.Type)
+                .IsRequired()
+                .HasMaxLength(BankAccount.TypeMaxLength);
+
+            builder.Property(x => x.AccountNumber)
+                .IsRequired()
+                .HasMaxLength(BankAccount.AccountNumberMaxLength);
+
+            builder.Property(x => x.CardNumber)
+                .HasMaxLength(BankAccount.CardNumberMaxLength);
+
+            builder.Property(x => x.Iban)
+                .IsRequired()
+                .HasMaxLength(BankAccount.IbanMaxLength);
+
+            builder.Property(x => x.OwnerName)
+                .IsRequired()
+                .HasMaxLength(BankAccount.OwnerNameMaxLength);
+
+            builder.Property(x => x.IsActive)
+                .IsRequired();
+
+            builder.Property(x => x.Version)
+                .IsRequired()
+                .IsConcurrencyToken()
+                .HasValueGenerator<NumberVersionValueGenerator>();
+
+            builder.HasIndex(x => x.Code)
+                .IsUnique()
+                .HasDatabaseName("UIX_BankAccounts_Code");
+        }
+    }
+}

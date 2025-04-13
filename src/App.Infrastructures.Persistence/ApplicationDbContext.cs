@@ -1,8 +1,8 @@
 ﻿using App.Core.Domain.Accounting.Accounts.Entities;
 using App.Core.Domain.Accounting.DetailedAccounts.Entites;
-using App.Core.Domain.BankAccounts.Entities;
 using App.Core.Domain.Categories.Entities;
-using App.Core.Domain.FinancialPeriods;
+using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.SaleTypes.Entities;
 using App.Core.Domain.Stocks.Entites;
 using App.Core.Domain.Units.Entities;
