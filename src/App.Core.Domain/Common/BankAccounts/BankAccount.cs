@@ -72,7 +72,7 @@ namespace App.Core.Domain.Common.BankAccounts
             OwnerName = ownerName;
             IsActive = isActive;
             OpeningBalance = openingBalance;
-
+            Balance = 100;
             RaiseUpdatedEvent();
         }
 

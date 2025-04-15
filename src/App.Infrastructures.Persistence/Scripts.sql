@@ -3,7 +3,7 @@ GO
 
 CREATE TRIGGER Common.TR_BankAccountTransactions_IUD
 ON Common.BankAccountTransactions
-AFTER INSERT, UPDATE, DELETE
+AFTER INSERT, UPDATE
 AS
 BEGIN
 	;WITH Del AS(
@@ -14,7 +14,7 @@ BEGIN
 	)
 	UPDATE BA
 		SET BA.Balance = BA.Balance - Del.Amount
-		FROM Del INNER JOIN Common.BankAccounts BA ON(BA.Id = Del.BankAccountId)
+		FROM Common.BankAccounts BA INNER JOIN Del ON(BA.Id = Del.BankAccountId)
 
 	;WITH Ins AS(
 		SELECT BankAccountId, 
@@ -24,5 +24,6 @@ BEGIN
 	)
 	UPDATE BA
 		SET BA.Balance = BA.Balance + Ins.Amount
-		FROM Ins INNER JOIN Common.BankAccounts BA ON(BA.Id = Ins.BankAccountId)
-END;
+		FROM Common.BankAccounts BA INNER JOIN Ins ON(BA.Id = Ins.BankAccountId)
+END
+GO
