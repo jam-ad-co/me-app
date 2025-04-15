@@ -21,6 +21,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ApplicationRequestContext>();
 
 builder.Services.AddScoped<IPipelineContextFactory, ApplicationPipelineContextFactory>();
 builder.Services.AddScoped<IUnitOfWork, EFCoreUnitOfWork<ApplicationDbContext>>();
@@ -77,6 +78,9 @@ app.Use(async (context, next) =>
 
     // Add X-FinancialPeriodId with a short value to HttpContext.Items
     context.Items["X-FinancialPeriodId"] = (short)1;
+
+    var applicationRequestContext = context.RequestServices.GetRequiredService<ApplicationRequestContext>();
+    applicationRequestContext.FinancialPeriodId = 1;
 
     await next();
 });

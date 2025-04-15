@@ -25,4 +25,9 @@ namespace App.Core.ApplicationsServices
             return context;
         }
     }
+
+    public class ApplicationRequestContext 
+    {
+        public short FinancialPeriodId { get; set; }
+    }
 }

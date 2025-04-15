@@ -139,6 +139,58 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Categories", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactions.BankAccountTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<short>("BankAccountId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("DecreaseAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("IncreaseAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<long>("ReferenceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BankAccountId");
+
+                    b.HasIndex("FinancialPeriodId");
+
+                    b.HasIndex("ReferenceId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_BankAccountTransactions_Type_Reference");
+
+                    b.ToTable("BankAccountTransactions", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.BankAccounts.BankAccount", b =>
                 {
                     b.Property<short>("Id")
@@ -218,6 +270,8 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasIndex("DetailedAccountId");
 
                     b.ToTable("BankAccounts", "Common");
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", b =>
@@ -354,6 +408,21 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactions.BankAccountTransaction", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.BankAccounts.BankAccount", null)
+                        .WithMany()
+                        .HasForeignKey("BankAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.BankAccounts.BankAccount", b =>

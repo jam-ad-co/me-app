@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using Dapper;
 using App.Core.Domain.Accounting.DetailedAccounts;
+using App.Core.Domain.Common.BankAccountTransactions;
 
 namespace App.Infrastructures.Persistence
 {
@@ -21,6 +22,7 @@ namespace App.Infrastructures.Persistence
         }
 
         #region Core
+
         public DbSet<Sequence> Sequences { get; set; }
 
         #endregion
@@ -34,14 +36,16 @@ namespace App.Infrastructures.Persistence
 
         #region Common
 
+        public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
+        public DbSet<BankAccount> BankAccounts { get; set; }
+        public DbSet<BankAccountTransaction> BankAccountTransactions { get; set; }
+
         #endregion
 
         public DbSet<Unit> Units { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Stock> Stocks { get; set; }
-        public DbSet<BankAccount> BankAccounts { get; set; }
-        public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
