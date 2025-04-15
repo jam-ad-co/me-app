@@ -13,7 +13,7 @@ namespace App.Framework.ApplicationServices.Pipes
             _serviceProvider = serviceProvider;
         }
 
-        public override async Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        public override async Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, PipelineContext context, CancellationToken cancellationToken = default)
         {
             var validationResult = new ValidationResult();
 
@@ -32,7 +32,7 @@ namespace App.Framework.ApplicationServices.Pipes
             if (!validationResult.IsValid)
                 throw new ValidationException(validationResult);
 
-            return await Next.InvokeAsync(request, cancellationToken);
+            return await Next.InvokeAsync(request, context, cancellationToken);
         }
     }
 }

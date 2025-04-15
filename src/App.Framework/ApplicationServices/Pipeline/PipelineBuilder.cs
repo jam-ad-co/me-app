@@ -38,11 +38,10 @@ namespace App.Framework.ApplicationServices.Pipeline
             {
                 var pipe = (IPipe)serviceProvider.GetRequiredService(pipes[i]);
                 pipe.Next = firstPipe;
-                pipe.Context = context;
                 firstPipe = pipe;
             }
 
-            var pipeline = new Pipeline<T>(firstPipe);
+            var pipeline = new Pipeline<T>(firstPipe, context);
             return pipeline;
         }
 

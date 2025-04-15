@@ -11,12 +11,12 @@ namespace App.Framework.ApplicationServices.Pipes
         {
             this.unitOfWork = unitOfWork;
         }
-        public override async Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        public override async Task<TResponse> InvokeAsync<TResponse>(IRequest<TResponse> request, PipelineContext context, CancellationToken cancellationToken = default)
         {
             try
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
-                var result = await Next.InvokeAsync(request, cancellationToken);
+                var result = await Next.InvokeAsync(request, context, cancellationToken);
                 await unitOfWork.CommitTransactionAsync(cancellationToken);
 
                 return result;
