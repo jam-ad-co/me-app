@@ -2,7 +2,6 @@
 using App.Core.ApplicationsServices;
 using App.Core.Domain.Units.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 
 namespace App.Core.ApplicationServices.Units.Queries
 {
