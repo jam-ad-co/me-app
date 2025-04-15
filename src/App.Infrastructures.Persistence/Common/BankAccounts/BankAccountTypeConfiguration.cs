@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.BankAccounts;
+﻿using App.Core.Domain.Accounting.DetailedAccounts;
+using App.Core.Domain.Common.BankAccounts;
 using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -59,14 +60,27 @@ namespace App.Infrastructures.Persistence.Common.BankAccounts
             builder.Property(x => x.IsActive)
                 .IsRequired();
 
+            builder.Property(x => x.OpeningBalance)
+                .IsRequired()
+                .HasColumnType("decimal(19,4)");
+
+            builder.Property(x => x.Balance)
+                .IsRequired()
+                .HasColumnType("decimal(19,4)");
+
             builder.Property(x => x.Version)
                 .IsRequired()
                 .IsConcurrencyToken()
                 .HasValueGenerator<NumberVersionValueGenerator>();
 
+            builder.HasOne<DetailedAccount>()
+                .WithMany()
+                .HasForeignKey(x => x.DetailedAccountId);
+
             builder.HasIndex(x => x.Code)
                 .IsUnique()
                 .HasDatabaseName("UIX_BankAccounts_Code");
+
         }
     }
 }

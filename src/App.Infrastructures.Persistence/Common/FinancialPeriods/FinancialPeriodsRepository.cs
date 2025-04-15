@@ -14,7 +14,7 @@ namespace App.Infrastructures.Persistence.Common.FinancialPeriods
 
         public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
         {
-            return await ApplicationDbContext.FinancialPeriods.NextAsync(x => x.Id);
+            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<FinancialPeriod>(cancellationToken);
         }
 
         public async Task<bool> TitleExistsAsync(string title, CancellationToken cancellationToken = default)

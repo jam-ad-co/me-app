@@ -29,12 +29,16 @@ namespace App.Framework.ApplicationServices.Pipes
         {
             var handlerType = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResponse));
             var handleMethod = handlerType.GetMethod("HandleAsync");
+            var contextPropery = handlerType.GetProperty("Context");
+
             return async (serviceProvider, request, cancellationToken) =>
             {
                 var handler = serviceProvider.GetRequiredService(handlerType);
 
                 if (handler == null)
                     throw new InvalidOperationException($"Handler for type '{handlerType.FullName}' not registered.");
+
+                contextPropery.SetValue(handler, Context);
 
                 var result = (Task<TResponse>)handleMethod.Invoke(handler, [request, cancellationToken]);
                 return await result;
@@ -63,6 +67,8 @@ namespace App.Framework.ApplicationServices.Pipes
 
             if (handler == null)
                 throw new InvalidOperationException($"Handler for type '{handlerType.FullName}' not registered.");
+
+            ((dynamic)handler).Context = Context;
 
             var typedHandler = (dynamic)handler;
 

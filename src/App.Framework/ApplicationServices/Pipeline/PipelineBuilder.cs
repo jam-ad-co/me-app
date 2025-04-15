@@ -32,15 +32,30 @@ namespace App.Framework.ApplicationServices.Pipeline
         public Pipeline<T> Build(IServiceProvider serviceProvider)
         {
             IPipe firstPipe = new ShortCircuitPipe();
+            var context = CreatePipelineContext(serviceProvider);
+
             for (int i = pipes.Count -1 ; i >= 0; i--)
             {
                 var pipe = (IPipe)serviceProvider.GetRequiredService(pipes[i]);
                 pipe.Next = firstPipe;
+                pipe.Context = context;
                 firstPipe = pipe;
             }
 
             var pipeline = new Pipeline<T>(firstPipe);
             return pipeline;
+        }
+
+        private PipelineContext CreatePipelineContext(IServiceProvider serviceProvider) 
+        {
+            var factory = serviceProvider.GetService<IPipelineContextFactory>();
+            if (factory == null)
+                return new PipelineContext()
+                {
+                    ServiceProvider = serviceProvider
+                };
+
+            return factory.Create(serviceProvider);
         }
     }
 }

@@ -1,10 +1,7 @@
-﻿using App.Core.ApplicationServices.Common.BankAccounts;
-using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Events;
+﻿using App.Core.ApplicationServices.Common.BankAccounts.Commands;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.Models.BankAccounts;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace App.Presentation.Api.Area.Common.Controllers.v1
 {
@@ -17,7 +14,7 @@ namespace App.Presentation.Api.Area.Common.Controllers.v1
         {
             var command = new CreateBankAccountCommand(request.Code, request.Title, request.BankName,
                 request.BranchName, request.BranchCode, request.Type, request.AccountNumber, request.CardNumber,
-                request.Iban, request.OwnerName, request.IsActive);
+                request.Iban, request.OwnerName, request.IsActive, request.OpeningBalance);
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -29,7 +26,7 @@ namespace App.Presentation.Api.Area.Common.Controllers.v1
         {
             var command = new UpdateBankAccountCommand(id, request.Code, request.Title, request.BankName, request.BranchName,
                 request.BranchCode, request.Type, request.AccountNumber, request.CardNumber, request.Iban, request.OwnerName,
-                request.IsActive, request.Version);
+                request.IsActive, request.OpeningBalance, request.Version);
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -44,55 +41,6 @@ namespace App.Presentation.Api.Area.Common.Controllers.v1
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();
-        }
-    }
-
-
-    public class BankAccountCreatedHandler : IEntityCreatedHandler<BankAccount>
-    {
-        public async Task HandleAsync(EntityCreated<BankAccount> domainEvent, CancellationToken cancellationToken = default)
-        {
-            var bankAccount = domainEvent.Entity;
-            var message = $"***** BankAccount Created: Id={bankAccount.Id}, Code={bankAccount.Code}, Title={bankAccount.Title}";
-            Console.WriteLine(message);
-
-            var json = JsonSerializer.Serialize(domainEvent, new JsonSerializerOptions { WriteIndented = true });
-            Console.WriteLine("JSON:");
-            Console.WriteLine(json);
-
-            await Task.CompletedTask;
-        }
-    }
-
-    public class BankAccountUpdatedHandler : IEntityUpdatedHandler<BankAccount>
-    {
-        public async Task HandleAsync(EntityUpdated<BankAccount> domainEvent, CancellationToken cancellationToken = default)
-        {
-            var bankAccount = domainEvent.Entity;
-            var message = $"***** BankAccount Updated: Id={bankAccount.Id}, Code={bankAccount.Code}, Title={bankAccount.Title}";
-            Console.WriteLine(message);
-
-            var json = JsonSerializer.Serialize(domainEvent, new JsonSerializerOptions { WriteIndented = true });
-            Console.WriteLine("JSON:");
-            Console.WriteLine(json);
-
-            await Task.CompletedTask;
-        }
-    }
-
-    public class BankAccountDeletedHandler : IEntityDeletedHandler<BankAccount>
-    {
-        public async Task HandleAsync(EntityDeleted<BankAccount> domainEvent, CancellationToken cancellationToken = default)
-        {
-            var bankAccount = domainEvent.Entity;
-            var message = $"***** BankAccount Deleted: Id={bankAccount.Id}, Code={bankAccount.Code}, Title={bankAccount.Title}";
-            Console.WriteLine(message);
-
-            var json = JsonSerializer.Serialize(domainEvent, new JsonSerializerOptions { WriteIndented = true });
-            Console.WriteLine("JSON:");
-            Console.WriteLine(json);
-
-            await Task.CompletedTask;
         }
     }
 }

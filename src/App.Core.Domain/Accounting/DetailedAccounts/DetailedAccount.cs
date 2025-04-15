@@ -1,39 +1,39 @@
-﻿//using App.Core.Domain.Accounting.DetailedAccounts.Entites;
-//using App.Core.Domain.Entites;
+﻿using App.Core.Domain.Entites;
 
-//namespace App.Core.Domain.Accounting.DetailedAccounts
-//{
-//    public class DetailedAccount : VersionedApplicationAggregateRoot<DetailedAccount, string>
-//    {
-//        public DetailedAccount(string id, string code, string title, DetailedAccountType type, bool isActive)
-//        {
-//            Id = id;
-//            Code = code;
-//            Title = title;
-//            Type = type;
-//            IsActive = isActive;
+namespace App.Core.Domain.Accounting.DetailedAccounts
+{
+    public class DetailedAccount : ApplicationAggregateRoot<DetailedAccount, int>
+    {
+        public DetailedAccount(int id, string code, string title, DetailedAccountType type, bool isActive, long referenceId)
+        {
+            Id = id;
+            Code = code;
+            Title = title;
+            Type = type;
+            IsActive = isActive;
+            ReferenceId = referenceId;
 
-//            RaiseCreatedEvent();
-//        }
+            RaiseCreatedEvent();
+        }
 
-//        public string Code { get; private set; }
-//        public string Title { get; private set; }
-//        public DetailedAccountType Type { get; private set; }
-//        public bool IsActive { get; private set; }
+        public string Code { get; private set; }
+        public string Title { get; private set; }
+        public DetailedAccountType Type { get; private set; }
+        public bool IsActive { get; private set; }
+        public long ReferenceId { get; private set; }
 
-//        public void Update(string code, string title, DetailedAccountType type, bool isActive)
-//        {
-//            Code = code;
-//            Title = title;
-//            Type = type;
-//            IsActive = isActive;
+        public void Update(string code, string title, bool isActive)
+        {
+            Code = code;
+            Title = title;
+            IsActive = isActive;
 
-//            RaiseUpdatedEvent();
-//        }
+            RaiseUpdatedEvent();
+        }
 
-//        public void Delete()
-//        {
-//            RaiseDeletedEvent();
-//        }
-//    }
-//}
+        public void Delete()
+        {
+            RaiseDeletedEvent();
+        }
+    }
+}

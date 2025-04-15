@@ -13,6 +13,7 @@
         public string Iban { get; set; }
         public string OwnerName { get; set; }
         public bool IsActive { get; set; }
+        public decimal OpeningBalance { get; set; }
         public int Version { get; set; }
     }
 }

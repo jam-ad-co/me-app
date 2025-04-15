@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Accounting.DetailedAccounts
 {
-    public static partial class DomainExceptions
+    public static class DetailedAccountExceptions
     {
         public static FieldConflictExceptions DetailedAccountCodeConflictException() => FieldConflictExceptions.Create("حساب تفصیلی", "کد");
     }

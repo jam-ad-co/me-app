@@ -2,6 +2,7 @@
 {
     public class Schemas
     {
+        public const string Core = nameof(Core);
         public const string Common = nameof(Common);
         public const string Accounting = nameof(Accounting);
     }

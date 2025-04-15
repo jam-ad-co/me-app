@@ -1,7 +1,8 @@
 ﻿using App.Core;
-using App.Core.Domain.Exceptions;
+using App.Core.ApplicationsServices;
 using App.Framework;
 using App.Framework.ApplicationServices;
+using App.Framework.ApplicationServices.Pipeline;
 using App.Framework.ApplicationServices.Pipes;
 using App.Framework.Domain.DomainEvents;
 using App.Framework.Domain.Uow;
@@ -11,6 +12,7 @@ using App.Infrastructures.Persistence;
 using App.Presentation.Api.Middlewares;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +20,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddScoped<IPipelineContextFactory, ApplicationPipelineContextFactory>();
 builder.Services.AddScoped<IUnitOfWork, EFCoreUnitOfWork<ApplicationDbContext>>();
 builder.Services.AddFramework(options =>
 {
@@ -60,7 +64,22 @@ app.UseExceptionHandlerMiddleware();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    // Set a fake ClaimsPrincipal with a sample identity
+    var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.Name, "SampleUser"),
+        new Claim(ClaimTypes.Role, "Admin")
+    };
+    var identity = new ClaimsIdentity(claims, "Custom");
+    context.User = new ClaimsPrincipal(identity);
 
+    // Add X-FinancialPeriodId with a short value to HttpContext.Items
+    context.Items["X-FinancialPeriodId"] = (short)1;
+
+    await next();
+});
 app.MapControllers();
 
 app.Run();

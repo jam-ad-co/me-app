@@ -1,32 +1,24 @@
-﻿using App.Core.Domain.Accounting.DetailedAccounts.Contracts;
-using App.Core.Domain.Accounting.DetailedAccounts.Entites;
+﻿using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Framework.DI;
+using App.Infrastructures.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace App.Infrastructures.Persistence.Accounting.DetailedAccounts
+[ServiceRegistration(serviceType: typeof(IDetailedAccountsRepository), lifetime: ServiceLifetime.Scoped)]
+public class DetailedAccountsRepository : Repository<DetailedAccount, int>, IDetailedAccountsRepository
 {
-    [ServiceRegistration(serviceType: typeof(IDetailedAccountsRepository), lifetime: ServiceLifetime.Scoped)]
-    public class DetailedAccountsRepository : Repository<DetailedAccount, string>, IDetailedAccountsRepository
+    public DetailedAccountsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
     {
-        public DetailedAccountsRepository(ApplicationDbContext applicationDbContext) 
-            : base(applicationDbContext)
-        {
-        }
+    }
 
-        public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
-        {
-            return await DbSet.AnyAsync(x => x.Code == code, cancellationToken);
-        }
+    public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
+    {
+        return await ApplicationDbContext.DetailedAccounts
+            .AnyAsync(x => x.Code == code, cancellationToken);
+    }
 
-        public async Task<bool> CodeExistsAsync(string currentId, string code, CancellationToken cancellationToken = default)
-        {
-            return await DbSet.AnyAsync(x => x.Id != currentId && x.Code == code, cancellationToken);
-        }
-
-        public override Task<string> GenerateNextIdAsync(CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(Ulid.NewUlid().ToString());
-        }
+    public override async Task<int> GenerateNextIdAsync(CancellationToken cancellationToken = default)
+    {
+        return (int)await ApplicationDbContext.GenerateNextSequenceAsync<DetailedAccount>(cancellationToken);
     }
 }

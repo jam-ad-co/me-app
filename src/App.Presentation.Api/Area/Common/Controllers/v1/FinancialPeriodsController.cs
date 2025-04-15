@@ -1,4 +1,4 @@
-﻿using App.Core.ApplicationServices.Common.FinancialPeriods;
+﻿using App.Core.ApplicationServices.Common.FinancialPeriods.Commands;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.Models.FinancialPeriods;
 using Microsoft.AspNetCore.Mvc;

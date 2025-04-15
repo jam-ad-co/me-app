@@ -1,11 +1,12 @@
 ﻿using App.Core.ApplicationServices.Units.DTOs;
+using App.Core.ApplicationsServices;
 using App.Core.Domain.Units.Contracts;
-using App.Framework.ApplicationServices;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 namespace App.Core.ApplicationServices.Units.Queries
 {
-    public class GetAllUnitsQueryHandler : QueryHandler<GetAllUnitsQuery, List<UnitDto>>
+    public class GetAllUnitsQueryHandler : ApplicationQueryHandler<GetAllUnitsQuery, List<UnitDto>>
     {
         private readonly IUnitsRepository unitsRepository;
 

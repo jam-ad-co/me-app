@@ -14,19 +14,13 @@ namespace App.Infrastructures.Persistence.Common.BankAccounts
 
         public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
         {
-            return await ApplicationDbContext.BankAccounts.NextAsync(x => x.Id, cancellationToken);
+            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<BankAccount>(cancellationToken);
         }
 
         public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.BankAccounts
                 .AnyAsync(x => x.Code == code, cancellationToken);
-        }
-
-        public async Task<bool> CodeExistsAsync(string newCode, short currentId, CancellationToken cancellationToken = default)
-        {
-            return await ApplicationDbContext.BankAccounts
-                .AnyAsync(x => x.Code == newCode && x.Id != currentId, cancellationToken);
         }
     }
 }

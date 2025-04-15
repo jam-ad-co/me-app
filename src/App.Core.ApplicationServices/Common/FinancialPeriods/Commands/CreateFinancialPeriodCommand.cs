@@ -2,7 +2,7 @@
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 
-namespace App.Core.ApplicationServices.Common.FinancialPeriods
+namespace App.Core.ApplicationServices.Common.FinancialPeriods.Commands
 {
     public class CreateFinancialPeriodCommand : ICommand<short>
     {

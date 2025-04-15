@@ -21,7 +21,7 @@ namespace App.Core.Domain.Common.BankAccounts
 
         public BankAccount(short id, string code, string title, string bankName, string branchName,
             string branchCode, string type, string accountNumber, string cardNumber, string iban,
-            string ownerName, bool isActive)
+            string ownerName, bool isActive, decimal openingBalance, int detailedAccountId)
         {
             Id = id;
             Code = code;
@@ -35,6 +35,8 @@ namespace App.Core.Domain.Common.BankAccounts
             Iban = iban;
             OwnerName = ownerName;
             IsActive = isActive;
+            OpeningBalance = openingBalance;
+            DetailedAccountId = detailedAccountId;
 
             RaiseCreatedEvent();
         }
@@ -50,10 +52,13 @@ namespace App.Core.Domain.Common.BankAccounts
         public string Iban { get; private set; }
         public string OwnerName { get; private set; }
         public bool IsActive { get; private set; }
+        public decimal OpeningBalance { get; private set; }
+        public decimal Balance { get; private set; }
+        public int DetailedAccountId { get; set; }
 
         public void Update(string code, string title, string bankName, string branchName,
             string branchCode, string type, string accountNumber, string cardNumber,
-            string iban, string ownerName, bool isActive)
+            string iban, string ownerName, bool isActive, decimal openingBalance)
         {
             Code = code;
             Title = title;
@@ -66,6 +71,7 @@ namespace App.Core.Domain.Common.BankAccounts
             Iban = iban;
             OwnerName = ownerName;
             IsActive = isActive;
+            OpeningBalance = openingBalance;
 
             RaiseUpdatedEvent();
         }

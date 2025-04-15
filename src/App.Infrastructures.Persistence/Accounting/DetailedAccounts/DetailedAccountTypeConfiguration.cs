@@ -1,5 +1,4 @@
-﻿using App.Core.Domain.Accounting.DetailedAccounts.Entites;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
+﻿using App.Core.Domain.Accounting.DetailedAccounts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -34,14 +33,16 @@ namespace App.Infrastructures.Persistence.Accounting.DetailedAccounts
             builder.Property(a => a.IsActive)
                 .IsRequired();
 
-            builder.Property(x => x.Version)
-                .IsRequired()
-                .IsConcurrencyToken()
-                .HasValueGenerator<NumberVersionValueGenerator>();
+            builder.Property(a => a.ReferenceId)
+                .IsRequired();
 
             builder.HasIndex(x => new { x.Type, x.Code })
                 .IsUnique()
                 .HasDatabaseName("UIX_DetailedAccounts_Code");
+
+            builder.HasIndex(x => new { x.Type, x.ReferenceId })
+                .IsUnique()
+                .HasDatabaseName("UIX_DetailedAccounts_ReferenceId");
         }
     }
 }

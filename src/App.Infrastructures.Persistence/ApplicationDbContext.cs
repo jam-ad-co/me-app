@@ -1,14 +1,16 @@
 ﻿using App.Core.Domain.Accounting.Accounts.Entities;
-using App.Core.Domain.Accounting.DetailedAccounts.Entites;
 using App.Core.Domain.Categories.Entities;
 using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.SaleTypes.Entities;
 using App.Core.Domain.Stocks.Entites;
+using App.Core.Domain.Core.Sequences;
 using App.Core.Domain.Units.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
+using Dapper;
+using App.Core.Domain.Accounting.DetailedAccounts;
 
 namespace App.Infrastructures.Persistence
 {
@@ -18,10 +20,19 @@ namespace App.Infrastructures.Persistence
         {
         }
 
-        #region accounting
+        #region Core
+        public DbSet<Sequence> Sequences { get; set; }
+
+        #endregion
+
+        #region Accounting
 
         public DbSet<Account> Accounts { get; set; }
         public DbSet<DetailedAccount> DetailedAccounts { get; set; }
+
+        #endregion
+
+        #region Common
 
         #endregion
 
@@ -53,6 +64,36 @@ namespace App.Infrastructures.Persistence
             await Database.ExecuteSqlRawAsync("SELECT @nextValue = (NEXT VALUE FOR ApplicationSequence)", nextValue);
              
             return (long)nextValue.Value;
+        }
+
+        public async Task<long> GenerateNextSequenceAsync<TEntity>(CancellationToken cancellationToken = default)
+            where TEntity : class
+        {
+            var entityType = Model.FindEntityType(typeof(TEntity));
+            var schema = entityType.GetSchema();
+            var tableName = entityType.GetTableName();
+
+            var query = @"
+IF NOT EXISTS (SELECT 1 FROM Core.Sequences WHERE Name = @Name)
+BEGIN
+    INSERT INTO Core.Sequences (Name, CurrentValue)
+    VALUES (@Name, 0)
+END;
+
+UPDATE Core.Sequences
+    SET CurrentValue = CurrentValue + 1
+    OUTPUT INSERTED.CurrentValue
+    WHERE Name = @Name;
+";
+
+            var param = new
+            {
+                Name = $"{schema}.{tableName}"
+            };
+
+            using var connection = new SqlConnection(Database.GetConnectionString());
+            var id = await connection.ExecuteScalarAsync<long>(query, param);
+            return id; 
         }
     }
 }

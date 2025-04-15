@@ -3,13 +3,13 @@ using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 
-namespace App.Core.ApplicationServices.Common.BankAccounts
+namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
     public class UpdateBankAccountCommand : ICommand
     {
         public UpdateBankAccountCommand(short id, string code, string title, string bankName,
             string branchName, string branchCode, string type, string accountNumber, string cardNumber,
-            string iban, string ownerName, bool isActive, int version)
+            string iban, string ownerName, bool isActive, decimal openingBalance, int version)
         {
             Id = id;
             Code = code;
@@ -23,6 +23,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
             Iban = iban;
             OwnerName = ownerName;
             IsActive = isActive;
+            OpeningBalance = openingBalance;
             Version = version;
         }
 
@@ -38,6 +39,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
         public string Iban { get; set; }
         public string OwnerName { get; set; }
         public bool IsActive { get; set; }
+        public decimal OpeningBalance { get; set; }
         public int Version { get; set; }
     }
 
@@ -58,12 +60,15 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
 
             bankAccount.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
-            var codeExists = await bankAccountsRepository.CodeExistsAsync(command.Code, command.Id, cancellationToken);
-            codeExists.IfTrue().Throw(BankAccountExceptions.BankAccountCodeConflictException);
+            if (command.Code != bankAccount.Code) 
+            {
+                var codeExists = await bankAccountsRepository.CodeExistsAsync(command.Code, cancellationToken);
+                codeExists.IfTrue().Throw(BankAccountExceptions.BankAccountCodeConflictException);
+            }
 
             bankAccount.Update(command.Code, command.Title, command.BankName, command.BranchName,
                 command.BranchCode, command.Type, command.AccountNumber, command.CardNumber,
-                command.Iban, command.OwnerName, command.IsActive);
+                command.Iban, command.OwnerName, command.IsActive, command.OpeningBalance);
         }
     }
 }

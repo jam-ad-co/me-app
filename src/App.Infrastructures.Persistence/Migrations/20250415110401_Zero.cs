@@ -17,6 +17,9 @@ namespace App.Infrastructures.Persistence.Migrations
             migrationBuilder.EnsureSchema(
                 name: "Common");
 
+            migrationBuilder.EnsureSchema(
+                name: "Core");
+
             migrationBuilder.CreateSequence(
                 name: "ApplicationSequence");
 
@@ -48,30 +51,6 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "BankAccounts",
-                schema: "Common",
-                columns: table => new
-                {
-                    Id = table.Column<short>(type: "smallint", nullable: false),
-                    Code = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    BankName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    BranchName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    BranchCode = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    AccountNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    CardNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                    Iban = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    OwnerName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Version = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BankAccounts", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Categories",
                 schema: "Common",
                 columns: table => new
@@ -91,12 +70,12 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Accounting",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "varchar(32)", unicode: false, maxLength: 32, nullable: false),
+                    Id = table.Column<int>(type: "int", unicode: false, maxLength: 32, nullable: false),
                     Code = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                     Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Version = table.Column<int>(type: "int", nullable: false)
+                    ReferenceId = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -135,6 +114,19 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Sequences",
+                schema: "Core",
+                columns: table => new
+                {
+                    Name = table.Column<string>(type: "varchar(256)", unicode: false, maxLength: 256, nullable: false),
+                    CurrentValue = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Sequences", x => x.Name);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Stocks",
                 schema: "Common",
                 columns: table => new
@@ -164,6 +156,40 @@ namespace App.Infrastructures.Persistence.Migrations
                     table.PrimaryKey("PK_Units", x => x.Id);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "BankAccounts",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<short>(type: "smallint", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    BankName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    BranchName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    BranchCode = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    AccountNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    CardNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    Iban = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    OwnerName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    OpeningBalance = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Balance = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    DetailedAccountId = table.Column<int>(type: "int", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BankAccounts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BankAccounts_DetailedAccounts_DetailedAccountId",
+                        column: x => x.DetailedAccountId,
+                        principalSchema: "Accounting",
+                        principalTable: "DetailedAccounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Accounts_ParentId",
                 schema: "Accounting",
@@ -185,6 +211,12 @@ namespace App.Infrastructures.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_BankAccounts_DetailedAccountId",
+                schema: "Common",
+                table: "BankAccounts",
+                column: "DetailedAccountId");
+
+            migrationBuilder.CreateIndex(
                 name: "UIX_BankAccounts_Code",
                 schema: "Common",
                 table: "BankAccounts",
@@ -203,6 +235,13 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Accounting",
                 table: "DetailedAccounts",
                 columns: new[] { "Type", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_DetailedAccounts_ReferenceId",
+                schema: "Accounting",
+                table: "DetailedAccounts",
+                columns: new[] { "Type", "ReferenceId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -250,10 +289,6 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common");
 
             migrationBuilder.DropTable(
-                name: "DetailedAccounts",
-                schema: "Accounting");
-
-            migrationBuilder.DropTable(
                 name: "FinancialPeriods",
                 schema: "Common");
 
@@ -262,12 +297,20 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common");
 
             migrationBuilder.DropTable(
+                name: "Sequences",
+                schema: "Core");
+
+            migrationBuilder.DropTable(
                 name: "Stocks",
                 schema: "Common");
 
             migrationBuilder.DropTable(
                 name: "Units",
                 schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "DetailedAccounts",
+                schema: "Accounting");
 
             migrationBuilder.DropSequence(
                 name: "ApplicationSequence");
