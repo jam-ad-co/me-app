@@ -1,5 +1,4 @@
-﻿using App.Core.Domain.Categories.Entities;
-using App.Framework.Domain.Entities;
+﻿using App.Framework.Domain.Entities;
 
 namespace App.Core.Domain.Items.Entities
 {
@@ -18,7 +17,5 @@ namespace App.Core.Domain.Items.Entities
         public IReadOnlyList<ItemBarcode> Barcodes => barcodes;
         public IReadOnlyList<ItemUnit> Units => units;
         public IReadOnlyList<ItemCalim> Claims => claims;
-
-        public Category Category { get; private set; }
     }
 }

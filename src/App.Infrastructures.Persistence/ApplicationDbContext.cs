@@ -1,5 +1,4 @@
 ﻿using App.Core.Domain.Accounting.Accounts.Entities;
-using App.Core.Domain.Categories.Entities;
 using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.SaleTypes.Entities;
@@ -14,6 +13,7 @@ using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.BankAccountTransactions;
 using App.Infrastructures.Persistence.Extensions;
 using App.Framework.EntityFrameworkCore.Extensions;
+using App.Core.Domain.Common.Groups;
 
 namespace App.Infrastructures.Persistence
 {
@@ -36,6 +36,7 @@ namespace App.Infrastructures.Persistence
 
         #region Common
 
+        public DbSet<Group> Groups { get; set; }
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<BankAccountTransaction> BankAccountTransactions { get; set; }
@@ -43,7 +44,6 @@ namespace App.Infrastructures.Persistence
         #endregion
 
         public DbSet<Unit> Units { get; set; }
-        public DbSet<Category> Categories { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Stock> Stocks { get; set; }
 
