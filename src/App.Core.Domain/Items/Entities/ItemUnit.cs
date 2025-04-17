@@ -1,4 +1,4 @@
-﻿using App.Core.Domain.Units.Entities;
+﻿using App.Core.Domain.Common.Units;
 using App.Framework.Domain.Entities;
 
 namespace App.Core.Domain.Items.Entities

@@ -22,29 +22,39 @@ namespace App.Infrastructures.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.HasSequence("ApplicationSequence");
-
-            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>
+            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Account", b =>
                 {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
 
                     b.Property<bool>("CheckNormalBalance")
                         .HasColumnType("bit");
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
 
                     b.Property<int>("Level")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
                     b.Property<int>("NormalBalance")
                         .HasColumnType("int");
 
-                    b.Property<long?>("ParentId")
-                        .HasColumnType("bigint");
+                    b.Property<short?>("ParentId")
+                        .HasColumnType("smallint");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -82,8 +92,8 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -101,42 +111,15 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Type", "Code")
+                    b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("UIX_DetailedAccounts_Code");
 
                     b.HasIndex("Type", "ReferenceId")
                         .IsUnique()
-                        .HasDatabaseName("UIX_DetailedAccounts_ReferenceId");
+                        .HasDatabaseName("UIX_DetailedAccounts_Type_Reference");
 
                     b.ToTable("DetailedAccounts", "Accounting");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Categories.Entities.Category", b =>
-                {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .IsUnicode(true)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Type", "Title")
-                        .IsUnique()
-                        .HasDatabaseName("UIX_Categories_Type_Title");
-
-                    b.ToTable("Categories", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactions.BankAccountTransaction", b =>
@@ -208,8 +191,8 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<string>("BankName")
                         .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("BranchCode")
                         .IsRequired()
@@ -218,8 +201,8 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<string>("BranchName")
                         .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("CardNumber")
                         .HasMaxLength(64)
@@ -227,8 +210,8 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(0)");
@@ -291,8 +274,20 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<short>("Id")
                         .HasColumnType("smallint");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("date");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -351,32 +346,29 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Title")
+                    b.HasIndex("Type", "Title")
                         .IsUnique()
-                        .HasDatabaseName("UIX_Groups_Title");
+                        .HasDatabaseName("UIX_Groups_Tyme_Title");
 
                     b.ToTable("Groups", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Core.Sequences.Sequence", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.SaleTypes.Entities.SaleType", b =>
                 {
-                    b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(256)");
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
 
-                    b.Property<long>("CurrentValue")
-                        .HasColumnType("bigint");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
 
-                    b.HasKey("Name");
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
 
-                    b.ToTable("Sequences", "Core");
-                });
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
 
-            modelBuilder.Entity("App.Core.Domain.SaleTypes.Entities.SaleType", b =>
-                {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -397,40 +389,22 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("SaleTypes", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Stocks.Entites.Stock", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Units.Unit", b =>
                 {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
 
-                    b.Property<string>("Code")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
 
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("bit");
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
 
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .IsUnicode(true)
-                        .HasColumnType("nvarchar(256)");
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
 
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Title")
-                        .IsUnique()
-                        .HasDatabaseName("UIX_Stocks_Code");
-
-                    b.ToTable("Stocks", "Common");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Units.Entities.Unit", b =>
-                {
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -451,9 +425,24 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Units", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>
+            modelBuilder.Entity("App.Core.Domain.Core.Sequences.Sequence", b =>
                 {
-                    b.HasOne("App.Core.Domain.Accounting.Accounts.Entities.Account", "Parent")
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<long>("CurrentValue")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("Sequences", "Core");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Account", b =>
+                {
+                    b.HasOne("App.Core.Domain.Accounting.Accounts.Account", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -485,7 +474,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Entities.Account", b =>
+            modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Account", b =>
                 {
                     b.Navigation("Children");
                 });

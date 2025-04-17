@@ -1,10 +1,6 @@
-﻿using App.Core.Domain.Accounting.Accounts.Entities;
-using App.Core.Domain.Common.BankAccounts;
+﻿using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
-using App.Core.Domain.SaleTypes.Entities;
-using App.Core.Domain.Stocks.Entites;
 using App.Core.Domain.Core.Sequences;
-using App.Core.Domain.Units.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
@@ -14,6 +10,9 @@ using App.Core.Domain.Common.BankAccountTransactions;
 using App.Infrastructures.Persistence.Extensions;
 using App.Framework.EntityFrameworkCore.Extensions;
 using App.Core.Domain.Common.Groups;
+using App.Core.Domain.Accounting.Accounts;
+using App.Core.Domain.Common.SaleTypes.Entities;
+using App.Core.Domain.Common.Units;
 
 namespace App.Infrastructures.Persistence
 {
@@ -36,16 +35,14 @@ namespace App.Infrastructures.Persistence
 
         #region Common
 
-        public DbSet<Group> Groups { get; set; }
-        public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<BankAccountTransaction> BankAccountTransactions { get; set; }
+        public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
+        public DbSet<Group> Groups { get; set; }
+        public DbSet<SaleType> SaleTypes { get; set; }
+        public DbSet<Unit> Units { get; set; }
 
         #endregion
-
-        public DbSet<Unit> Units { get; set; }
-        public DbSet<SaleType> SaleTypes { get; set; }
-        public DbSet<Stock> Stocks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,22 +51,6 @@ namespace App.Infrastructures.Persistence
             modelBuilder.ApplyNumberVersionedEntitiesConfiguration();
             modelBuilder.ApplyAuditableEntitiesConfiguration();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-
-            modelBuilder.HasSequence<long>("ApplicationSequence")
-                .StartsAt(1)
-                .IncrementsBy(1);
-        }
-
-        public async Task<long> GenerateNextIdAsync(CancellationToken cancellationToken = default)
-        {
-            SqlParameter nextValue = new SqlParameter("@nextValue", System.Data.SqlDbType.BigInt)
-            {
-                Direction = System.Data.ParameterDirection.Output
-            };
-
-            await Database.ExecuteSqlRawAsync("SELECT @nextValue = (NEXT VALUE FOR ApplicationSequence)", nextValue);
-             
-            return (long)nextValue.Value;
         }
 
         public async Task<long> GenerateNextSequenceAsync<TEntity>(CancellationToken cancellationToken = default)

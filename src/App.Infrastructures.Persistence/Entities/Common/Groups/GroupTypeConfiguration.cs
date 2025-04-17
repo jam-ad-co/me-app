@@ -25,9 +25,9 @@ namespace App.Infrastructures.Persistence.Entities.Common.Groups
                 .IsRequired()
                 .HasConversion<int>();
 
-            builder.HasIndex(x => x.Title)
+            builder.HasIndex(x => new { x.Type, x.Title })
                 .IsUnique()
-                .HasDatabaseName("UIX_Groups_Title");
+                .HasDatabaseName("UIX_Groups_Tyme_Title");
         }
     }
 }

@@ -4,6 +4,8 @@ namespace App.Core.Domain.Common.BankAccountTransactions
 {
     public class BankAccountTransaction : ApplicationAggregateRoot<BankAccountTransaction, long>
     {
+        public const int DescriptionMaxLength = 1024;
+
         public BankAccountTransaction(long id, short bankAccountId, DateOnly date, string description, decimal increaseAmount, 
             decimal decreaseAmount, BankAccountTransactionType type, long referenceId, short financialPeriodId)
         {

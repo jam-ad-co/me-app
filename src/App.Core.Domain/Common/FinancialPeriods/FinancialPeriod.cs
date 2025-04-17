@@ -2,8 +2,10 @@
 
 namespace App.Core.Domain.Common.FinancialPeriods
 {
-    public class FinancialPeriod : VersionedApplicationAggregateRoot<FinancialPeriod, short>
+    public class FinancialPeriod :  AuditableVersionedApplicationAggregateRoot<FinancialPeriod, short>
     {
+        public const int TitleMaxLength = 256;
+
         private FinancialPeriod()
         {
         }

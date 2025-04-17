@@ -1,5 +1,5 @@
 ﻿using App.Core.ApplicationServices.Accounting.Accounts.DTOs;
-using App.Core.Domain.Accounting.Accounts.Contracts;
+using App.Core.Domain.Accounting.Accounts;
 using App.Framework.ApplicationServices;
 using Microsoft.EntityFrameworkCore;
 

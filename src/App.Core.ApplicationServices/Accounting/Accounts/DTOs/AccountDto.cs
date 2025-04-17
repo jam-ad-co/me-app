@@ -1,12 +1,12 @@
-﻿using App.Core.Domain.Accounting.Accounts.Entities;
+﻿using App.Core.Domain.Accounting.Accounts;
 using App.Core.Domain.DTOs;
 
 namespace App.Core.ApplicationServices.Accounting.Accounts.DTOs
 {
     public class AccountDto
     {
-        public long Id { get; set; }
-        public long? ParentId { get; set; }
+        public short Id { get; set; }
+        public short? ParentId { get; set; }
         public string Code { get; set; }
         public string Title { get; set; }
         public EnumDto<AccountType> Type { get; set; }

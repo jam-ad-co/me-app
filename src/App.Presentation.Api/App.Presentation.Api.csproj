@@ -16,4 +16,8 @@
     <ProjectReference Include="..\App.Infrastructures.Persistence\App.Infrastructures.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+  </ItemGroup>
+
 </Project>

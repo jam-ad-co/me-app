@@ -4,6 +4,9 @@ namespace App.Core.Domain.Accounting.DetailedAccounts
 {
     public class DetailedAccount : ApplicationAggregateRoot<DetailedAccount, int>
     {
+        public const int CodeMaxLength = 32;
+        public const int TitleMaxLength = 256;
+
         public DetailedAccount(int id, string code, string title, DetailedAccountType type, bool isActive, long referenceId)
         {
             Id = id;

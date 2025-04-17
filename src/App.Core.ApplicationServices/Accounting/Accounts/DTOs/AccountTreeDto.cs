@@ -1,4 +1,4 @@
-﻿using App.Core.Domain.Accounting.Accounts.Entities;
+﻿using App.Core.Domain.Accounting.Accounts;
 using App.Core.Domain.DTOs;
 
 namespace App.Core.ApplicationServices.Accounting.Accounts.DTOs

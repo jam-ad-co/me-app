@@ -31,7 +31,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransaction
 
             builder.Property(x => x.Description)
                 .IsRequired()
-                .HasMaxLength(1024);
+                .HasMaxLength(BankAccountTransaction.DescriptionMaxLength);
 
             builder.Property(x => x.IncreaseAmount)
                 .IsRequired()

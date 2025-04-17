@@ -19,7 +19,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.FinancialPeriods
             builder.Property(x => x.Title)
                 .IsRequired()
                 .IsUnicode()
-                .HasMaxLength(256);
+                .HasMaxLength(FinancialPeriod.TitleMaxLength);
 
             builder.Property(x => x.FromDate)
                 .IsRequired()

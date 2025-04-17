@@ -4,10 +4,10 @@ namespace App.Core.Domain.Common.BankAccounts
 {
     public class BankAccount : AuditableVersionedApplicationAggregateRoot<BankAccount, short>
     {
-        public const int CodeMaxLength = 64;
+        public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;
-        public const int BankNameMaxLength = 256;
-        public const int BranchNameMaxLength = 256;
+        public const int BankNameMaxLength = 64;
+        public const int BranchNameMaxLength = 64;
         public const int BranchCodeMaxLength = 64;
         public const int TypeMaxLength = 64;
         public const int AccountNumberMaxLength = 64;
