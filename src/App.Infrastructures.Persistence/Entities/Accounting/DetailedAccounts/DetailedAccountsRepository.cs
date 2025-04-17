@@ -1,6 +1,7 @@
 ﻿using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Framework.DI;
 using App.Infrastructures.Persistence;
+using App.Infrastructures.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

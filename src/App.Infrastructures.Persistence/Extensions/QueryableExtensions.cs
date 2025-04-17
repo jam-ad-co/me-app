@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace App.Infrastructures.Persistence
+namespace App.Infrastructures.Persistence.Extensions
 {
     public static class QueryableExtensions
     {
@@ -9,7 +9,7 @@ namespace App.Infrastructures.Persistence
             where T : class
         {
             short max = 0;
-            if(source.Any())
+            if (source.Any())
                 max = await source.MaxAsync(selector, cancellationToken);
 
             return (short)(max + 1);

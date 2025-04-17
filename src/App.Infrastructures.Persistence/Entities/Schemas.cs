@@ -1,4 +1,4 @@
-﻿namespace App.Infrastructures.Persistence
+﻿namespace App.Infrastructures.Persistence.Entities
 {
     public class Schemas
     {
