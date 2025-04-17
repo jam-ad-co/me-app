@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Core.Sequences
+namespace App.Infrastructures.Persistence.Entities.Core.Sequences
 {
     public class SequenceTypeConfiguration : IEntityTypeConfiguration<Sequence>
     {

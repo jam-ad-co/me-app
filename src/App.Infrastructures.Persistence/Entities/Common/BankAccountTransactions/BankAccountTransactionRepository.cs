@@ -3,7 +3,7 @@ using App.Framework.DI;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace App.Infrastructures.Persistence.Common.BankAccountTransactions
+namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransactions
 {
     [ServiceRegistration(serviceType: typeof(IBankAccountTransactionRepository), lifetime: ServiceLifetime.Scoped)]
     public class BankAccountTransactionRepository : Repository<BankAccountTransaction, long>, IBankAccountTransactionRepository

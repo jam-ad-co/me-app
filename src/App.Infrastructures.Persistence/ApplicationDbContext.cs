@@ -12,6 +12,8 @@ using System.Reflection;
 using Dapper;
 using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.BankAccountTransactions;
+using App.Infrastructures.Persistence.Extensions;
+using App.Framework.EntityFrameworkCore.Extensions;
 
 namespace App.Infrastructures.Persistence
 {
@@ -22,9 +24,7 @@ namespace App.Infrastructures.Persistence
         }
 
         #region Core
-
         public DbSet<Sequence> Sequences { get; set; }
-
         #endregion
 
         #region Accounting
@@ -51,11 +51,13 @@ namespace App.Infrastructures.Persistence
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.ApplyNumberVersionedEntitiesConfiguration();
+            modelBuilder.ApplyAuditableEntitiesConfiguration();
+            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
             modelBuilder.HasSequence<long>("ApplicationSequence")
                 .StartsAt(1)
                 .IncrementsBy(1);
-
-            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
 
         public async Task<long> GenerateNextIdAsync(CancellationToken cancellationToken = default)

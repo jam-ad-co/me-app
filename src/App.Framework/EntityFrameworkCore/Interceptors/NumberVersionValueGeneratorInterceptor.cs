@@ -1,5 +1,5 @@
 ﻿using App.Framework.Domain.Entities;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace App.Framework.EntityFrameworkCore.Interceptors
@@ -23,10 +23,11 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
             foreach (var entry in eventData.Context.ChangeTracker.Entries<IHaveNumberVersion>())
             {
                 var property = entry.Property(nameof(IHaveNumberVersion.Version));
-                if (property != null)
-                {
-                    property.CurrentValue = new NumberVersionValueGenerator().Next(entry);
-                }
+
+                if (entry.State == EntityState.Added)
+                    property.CurrentValue = 1;
+                else if(entry.State == EntityState.Modified)
+                    property.CurrentValue = entry.Entity.Version + 1;
             }
         }
     }

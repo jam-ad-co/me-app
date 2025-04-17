@@ -9,6 +9,7 @@ using App.Framework.Domain.Uow;
 using App.Framework.EntityFrameworkCore.Interceptors;
 using App.Framework.EntityFrameworkCore.Uow;
 using App.Infrastructures.Persistence;
+using App.Infrastructures.Persistence.Interceptors;
 using App.Presentation.Api.Middlewares;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -40,12 +41,14 @@ builder.Services.AddFramework(options =>
 
 builder.Services.AddScoped<IDomainEventPublisher, InMemoryDomainEventPublisher>();
 builder.Services.AddScoped<TransactionalDomainEventPublisherInterceptor>();
+builder.Services.AddScoped<NumberVersionValueGeneratorInterceptor>();
+builder.Services.AddScoped<AuditSaveChangesInterceptor>();
 builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
-    var interseptor = sp.GetRequiredService<TransactionalDomainEventPublisherInterceptor>();
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default"))
-        .AddInterceptors(interseptor)
-        .AddInterceptors(new NumberVersionValueGeneratorInterceptor());
+        .AddInterceptors(sp.GetRequiredService<TransactionalDomainEventPublisherInterceptor>())
+        .AddInterceptors(sp.GetRequiredService<NumberVersionValueGeneratorInterceptor>())
+        .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>());
 });
 
 #endregion
@@ -81,6 +84,7 @@ app.Use(async (context, next) =>
 
     var applicationRequestContext = context.RequestServices.GetRequiredService<ApplicationRequestContext>();
     applicationRequestContext.FinancialPeriodId = 1;
+    applicationRequestContext.UserId = 1;
 
     await next();
 });

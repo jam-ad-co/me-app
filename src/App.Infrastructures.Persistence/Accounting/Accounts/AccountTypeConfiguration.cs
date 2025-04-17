@@ -1,7 +1,6 @@
 ﻿using App.Core.Domain.Accounting.Accounts.Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
 
 namespace App.Infrastructures.Persistence.Accounting.Accounts
 {
@@ -41,11 +40,6 @@ namespace App.Infrastructures.Persistence.Accounting.Accounts
 
             builder.Property(a => a.ParentId)
                 .IsRequired(false);
-
-            builder.Property(x => x.Version)
-                .IsRequired()
-                .IsConcurrencyToken()
-                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasIndex(x => x.Title)
                 .IsUnique()

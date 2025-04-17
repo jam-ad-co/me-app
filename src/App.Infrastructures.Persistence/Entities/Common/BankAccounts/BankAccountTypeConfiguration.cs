@@ -1,11 +1,10 @@
 ﻿using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.BankAccounts;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Common.BankAccounts
+namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
 {
     internal class BankAccountTypeConfiguration : IEntityTypeConfiguration<BankAccount>
     {
@@ -69,11 +68,6 @@ namespace App.Infrastructures.Persistence.Common.BankAccounts
                 .IsRequired()
                 .HasColumnType("decimal(19,4)")
                 .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
-
-            builder.Property(x => x.Version)
-                .IsRequired()
-                .IsConcurrencyToken()
-                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasOne<DetailedAccount>()
                 .WithMany()

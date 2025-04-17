@@ -1,9 +1,8 @@
 ﻿using App.Core.Domain.Common.FinancialPeriods;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Common.FinancialPeriods
+namespace App.Infrastructures.Persistence.Entities.Common.FinancialPeriods
 {
     internal class FinancialPeriodTypeConfiguration : IEntityTypeConfiguration<FinancialPeriod>
     {
@@ -38,11 +37,6 @@ namespace App.Infrastructures.Persistence.Common.FinancialPeriods
 
             builder.Property(x => x.Status)
                 .IsRequired();
-
-            builder.Property(x => x.Version)
-                .IsRequired()
-                .IsConcurrencyToken()
-                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasIndex(x => x.Title)
                 .IsUnique()

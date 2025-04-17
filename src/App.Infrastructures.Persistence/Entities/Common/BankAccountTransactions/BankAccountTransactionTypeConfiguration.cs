@@ -4,7 +4,7 @@ using App.Core.Domain.Common.FinancialPeriods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Common.BankAccountTransactions
+namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransactions
 {
     internal class BankAccountTransactionTypeConfiguration : IEntityTypeConfiguration<BankAccountTransaction>
     {

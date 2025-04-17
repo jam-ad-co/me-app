@@ -29,5 +29,6 @@ namespace App.Core.ApplicationsServices
     public class ApplicationRequestContext 
     {
         public short FinancialPeriodId { get; set; }
+        public short UserId { get; set; }
     }
 }

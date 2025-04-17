@@ -189,6 +189,8 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasDatabaseName("UIX_BankAccountTransactions_Type_Reference");
 
                     b.ToTable("BankAccountTransactions", "Common");
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.BankAccounts.BankAccount", b =>
@@ -228,6 +230,12 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
                     b.Property<int>("DetailedAccountId")
                         .HasColumnType("int");
 
@@ -238,6 +246,12 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
 
                     b.Property<decimal>("OpeningBalance")
                         .HasColumnType("decimal(19,4)");
@@ -270,8 +284,6 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasIndex("DetailedAccountId");
 
                     b.ToTable("BankAccounts", "Common");
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", b =>

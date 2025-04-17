@@ -1,5 +1,4 @@
 ﻿using App.Core.Domain.Stocks.Entites;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,11 +20,6 @@ namespace App.Infrastructures.Persistence.Stocks
                 .IsRequired()
                 .IsUnicode()
                 .HasMaxLength(256);
-
-            builder.Property(x => x.Version)
-                .IsRequired()
-                .IsConcurrencyToken()
-                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasIndex(x => x.Title)
                 .IsUnique()

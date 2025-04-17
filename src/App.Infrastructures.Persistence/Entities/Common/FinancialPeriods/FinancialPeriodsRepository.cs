@@ -3,7 +3,7 @@ using App.Framework.DI;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace App.Infrastructures.Persistence.Common.FinancialPeriods
+namespace App.Infrastructures.Persistence.Entities.Common.FinancialPeriods
 {
     [ServiceRegistration(serviceType: typeof(IFinancialPeriodsRepository), lifetime: ServiceLifetime.Scoped)]
     public class FinancialPeriodsRepository : Repository<FinancialPeriod, short>, IFinancialPeriodsRepository

@@ -15,26 +15,20 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
 
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
-            var finalResult = base.SavingChanges(eventData, result);
-
             var domainEvents = extractDomainEvents(eventData);
             foreach (var domainEvent in domainEvents) 
                 domainEventPublisher.Publish(domainEvent);
 
-            return finalResult;
+            return base.SavingChanges(eventData, result);
         }
 
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
-            var finalResult = await base.SavingChangesAsync(eventData, result, cancellationToken);
-
             var domainEvents = extractDomainEvents(eventData);
             foreach (var domainEvent in domainEvents)
-            {
                 await domainEventPublisher.PublishAsync(domainEvent, cancellationToken);
-            }
 
-            return finalResult;
+            return await base.SavingChangesAsync(eventData, result, cancellationToken);
         }
 
         private List<IDomainEvent> extractDomainEvents(DbContextEventData eventData)

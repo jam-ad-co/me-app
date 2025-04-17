@@ -1,5 +1,4 @@
 ﻿using App.Core.Domain.Categories.Entities;
-using App.Framework.EntityFrameworkCore.ValueGenerators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,11 +23,6 @@ namespace App.Infrastructures.Persistence.Categories
 
             builder.Property(x => x.Type)
                 .IsRequired();
-
-            builder.Property(x => x.Version)
-                .IsRequired()
-                .IsConcurrencyToken()
-                .HasValueGenerator<NumberVersionValueGenerator>();
 
             builder.HasIndex(x => new { x.Type, x.Title })
                 .IsUnique()
