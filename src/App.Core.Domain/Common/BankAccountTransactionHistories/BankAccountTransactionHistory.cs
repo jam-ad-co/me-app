@@ -1,13 +1,17 @@
 ﻿using App.Core.Domain.Entites;
 
-namespace App.Core.Domain.Common.BankAccountTransactions
+namespace App.Core.Domain.Common.BankAccountTransactionHistories
 {
-    public class BankAccountTransaction : ApplicationAggregateRoot<BankAccountTransaction, long>
+    public class BankAccountTransactionHistory : ApplicationAggregateRoot<BankAccountTransactionHistory, long>
     {
         public const int DescriptionMaxLength = 1024;
 
-        public BankAccountTransaction(long id, short bankAccountId, DateOnly date, string description, decimal increaseAmount, 
-            decimal decreaseAmount, BankAccountTransactionType type, long referenceId, short financialPeriodId)
+        private BankAccountTransactionHistory() 
+        {
+        }
+
+        public BankAccountTransactionHistory(long id, short bankAccountId, DateOnly date, string description, decimal increaseAmount, 
+            decimal decreaseAmount, BankAccountTransactionHistoryType type, long referenceId, short financialPeriodId)
         {
             Id = id;
             BankAccountId = bankAccountId;
@@ -29,7 +33,7 @@ namespace App.Core.Domain.Common.BankAccountTransactions
         public string Description { get; private set; }
         public decimal IncreaseAmount { get; private set; }
         public decimal DecreaseAmount { get; private set; }
-        public BankAccountTransactionType Type { get; private set; }
+        public BankAccountTransactionHistoryType Type { get; private set; }
         public long ReferenceId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public DateTime CreatedAt { get; private set; }

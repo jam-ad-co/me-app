@@ -1,13 +1,13 @@
-﻿using App.Core.Domain.Common.BankAccountTransactions;
+﻿using App.Core.Domain.Common.BankAccountTransactionHistories;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 
-namespace App.Core.ApplicationServices.Common.BankAccountTransactions.Commands
+namespace App.Core.ApplicationServices.Common.BankAccountTransactionHistories.Commands
 {
-    public class UpdateBankAccountTransactionCommand : ICommand
+    public class UpdateBankAccountTransactionHistoryCommand : ICommand
     {
-        public UpdateBankAccountTransactionCommand(long id, short bankAccountId, DateOnly date, string description,
+        public UpdateBankAccountTransactionHistoryCommand(long id, short bankAccountId, DateOnly date, string description,
             decimal increaseAmount, decimal decreaseAmount)
         {
             Id = id;
@@ -26,16 +26,16 @@ namespace App.Core.ApplicationServices.Common.BankAccountTransactions.Commands
         public decimal DecreaseAmount { get; set; }
     }
 
-    public class UpdateBankAccountTransactionCommandHandler : CommandHandler<UpdateBankAccountTransactionCommand>
+    public class UpdateBankAccountTransactionHistoryCommandHandler : CommandHandler<UpdateBankAccountTransactionHistoryCommand>
     {
-        private readonly IBankAccountTransactionRepository transactionRepository;
+        private readonly IBankAccountTransactionHistoryRepository transactionRepository;
 
-        public UpdateBankAccountTransactionCommandHandler(IBankAccountTransactionRepository transactionRepository)
+        public UpdateBankAccountTransactionHistoryCommandHandler(IBankAccountTransactionHistoryRepository transactionRepository)
         {
             this.transactionRepository = transactionRepository;
         }
 
-        public override async Task HandleAsync(UpdateBankAccountTransactionCommand command, CancellationToken cancellationToken = default)
+        public override async Task HandleAsync(UpdateBankAccountTransactionHistoryCommand command, CancellationToken cancellationToken = default)
         {
             var transaction = await transactionRepository.GetAsync(command.Id, cancellationToken);
 

@@ -6,6 +6,10 @@ namespace App.Core.Domain.Common.Units
     {
         public const int TitleMaxLength = 256;
 
+        private Unit() 
+        {
+        }
+
         public Unit(short id, string title)
         {
             Id = id;

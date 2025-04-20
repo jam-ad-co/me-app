@@ -2,6 +2,7 @@
 {
     public enum DetailedAccountType
     {
+        Party = 1,
         BankAccount = 3
     }
 }

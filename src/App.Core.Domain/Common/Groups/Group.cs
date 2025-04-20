@@ -6,6 +6,10 @@ namespace App.Core.Domain.Common.Groups
     {
         public const int TitleMaxLength = 256;
 
+        private Group()
+        {
+        }   
+
         public Group(short id, string title, GroupType type)
         {
             Id = id;

@@ -1,9 +1,9 @@
 ﻿using App.Core.ApplicationServices.Accounting.DetailedAccounts.Command;
-using App.Core.ApplicationServices.Common.BankAccountTransactions.Commands;
+using App.Core.ApplicationServices.Common.BankAccountTransactionHistories.Commands;
 using App.Core.ApplicationsServices;
 using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.BankAccountTransactions;
+using App.Core.Domain.Common.BankAccountTransactionHistories;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.Events;
 using App.Framework.ApplicationServices;
@@ -45,8 +45,8 @@ public class CreatedEventHandler : IEntityCreatedHandler<BankAccount>
 
         var financialPeriod = await financialPeriodsRepository.GetAsync(applicationRequestContext.FinancialPeriodId, cancellationToken);
 
-        var command = new CreateBankAccountTransactionCommand(bankAccount.Id, financialPeriod.FromDate, "موجودی اولیه",
-            bankAccount.OpeningBalance, 0, BankAccountTransactionType.Opening, bankAccount.Id, financialPeriod.Id);
+        var command = new CreateBankAccountTransactionHistoryCommand(bankAccount.Id, financialPeriod.FromDate, "موجودی اولیه",
+            bankAccount.OpeningBalance, 0, BankAccountTransactionHistoryType.Opening, bankAccount.Id, financialPeriod.Id);
 
         await commandPipeline.SendAsync(command, cancellationToken);
     }

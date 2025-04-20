@@ -1,16 +1,16 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.BankAccountTransactions;
+using App.Core.Domain.Common.BankAccountTransactionHistories;
 using App.Core.Domain.Common.FinancialPeriods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransactions
+namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransactionHistories
 {
-    internal class BankAccountTransactionTypeConfiguration : IEntityTypeConfiguration<BankAccountTransaction>
+    internal class BankAccountTransactionHistoryTypeConfiguration : IEntityTypeConfiguration<BankAccountTransactionHistory>
     {
-        public void Configure(EntityTypeBuilder<BankAccountTransaction> builder)
+        public void Configure(EntityTypeBuilder<BankAccountTransactionHistory> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.BankAccountTransactions), Schemas.Common,
+            builder.ToTable(nameof(ApplicationDbContext.BankAccountTransactionHistories), Schemas.Common,
                 tb => tb.UseSqlOutputClause(false));
 
             builder.HasKey(x => x.Id);
@@ -31,7 +31,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransaction
 
             builder.Property(x => x.Description)
                 .IsRequired()
-                .HasMaxLength(BankAccountTransaction.DescriptionMaxLength);
+                .HasMaxLength(BankAccountTransactionHistory.DescriptionMaxLength);
 
             builder.Property(x => x.IncreaseAmount)
                 .IsRequired()
@@ -70,8 +70,10 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransaction
 
             builder.HasIndex(x => new { x.ReferenceId, x.Type })
                 .IsUnique()
-                .HasDatabaseName("UIX_BankAccountTransactions_Type_Reference");
+                .HasDatabaseName("UIX_BankAccountTransactionHistories_Type_Reference");
+
+            builder.HasIndex(x => new { x.FinancialPeriodId, x.BankAccountId, x.Date })
+                 .HasDatabaseName("IX_BankAccountTransactionHistories_FinancialPeriodId_BankAccount_Date");
         }
     }
-
 }

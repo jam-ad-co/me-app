@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250417185650_Zero")]
+    [Migration("20250420204742_Zero")]
     partial class Zero
     {
         /// <inheritdoc />
@@ -125,7 +125,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("DetailedAccounts", "Accounting");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactions.BankAccountTransaction", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactionHistories.BankAccountTransactionHistory", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
@@ -168,13 +168,14 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasIndex("BankAccountId");
 
-                    b.HasIndex("FinancialPeriodId");
-
                     b.HasIndex("ReferenceId", "Type")
                         .IsUnique()
-                        .HasDatabaseName("UIX_BankAccountTransactions_Type_Reference");
+                        .HasDatabaseName("UIX_BankAccountTransactionHistories_Type_Reference");
 
-                    b.ToTable("BankAccountTransactions", "Common");
+                    b.HasIndex("FinancialPeriodId", "BankAccountId", "Date")
+                        .HasDatabaseName("IX_BankAccountTransactionHistories_FinancialPeriodId_BankAccount_Date");
+
+                    b.ToTable("BankAccountTransactionHistories", "Common");
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
@@ -356,6 +357,188 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Groups", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("DetailedAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("EconomicCode")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<short?>("GroupId")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("NationalIdentityCode")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Parties_Code");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("Parties", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyBalanceSnapshot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalCredits")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalDebits")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartyId", "FinancialPeriodId")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_PartyBalanceSnapshots_Party_FinancialPeriod");
+
+                    b.ToTable("PartyBalanceSnapshots", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyOpeningBalance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Credit")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("Debit")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsFeedFromClosingOperation")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartyId", "FinancialPeriodId")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_PartyOpeningBalances_Party_FinancialPeriod");
+
+                    b.ToTable("PartyOpeningBalances", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.PartyTransactionHistories.PartyTransactionHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<decimal>("Credit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Debit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ReferenceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartyId");
+
+                    b.HasIndex("Type", "ReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_PartyTransactionHistories_Type_ReferenceId");
+
+                    b.HasIndex("FinancialPeriodId", "PartyId", "Date")
+                        .HasDatabaseName("IX_PartyTransactionHistories_FinancialPeriod_Party_Date");
+
+                    b.ToTable("PartyTransactionHistories", "Common");
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.SaleTypes.Entities.SaleType", b =>
                 {
                     b.Property<short>("Id")
@@ -453,7 +636,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactions.BankAccountTransaction", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.BankAccountTransactionHistories.BankAccountTransactionHistory", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.BankAccounts.BankAccount", null)
                         .WithMany()
@@ -477,9 +660,51 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyBalanceSnapshot", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Parties.Party", null)
+                        .WithMany("BalanceSnaptshots")
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyOpeningBalance", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Parties.Party", null)
+                        .WithMany("OpeningBalances")
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.PartyTransactionHistories.PartyTransactionHistory", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Parties.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Account", b =>
                 {
                     b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
+                {
+                    b.Navigation("BalanceSnaptshots");
+
+                    b.Navigation("OpeningBalances");
                 });
 #pragma warning restore 612, 618
         }

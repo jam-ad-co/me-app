@@ -21,5 +21,7 @@ namespace App.Framework.Exceptions
             StatusCode = DefaultStatusCode;
             ErrorCode = DefaultErrorCode;
         }
+
+        public static ConflictException Create(string message) => new ConflictException(message);
     }
 }

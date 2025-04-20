@@ -6,6 +6,10 @@ namespace App.Core.Domain.Common.SaleTypes.Entities
     {
         public const int TitleMaxLength = 256;
 
+        private SaleType()
+        {
+        }
+
         public SaleType(short id, string title)
         {
             Id = id;

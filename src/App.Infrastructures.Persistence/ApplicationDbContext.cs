@@ -6,13 +6,15 @@ using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using Dapper;
 using App.Core.Domain.Accounting.DetailedAccounts;
-using App.Core.Domain.Common.BankAccountTransactions;
+using App.Core.Domain.Common.BankAccountTransactionHistories;
 using App.Infrastructures.Persistence.Extensions;
 using App.Framework.EntityFrameworkCore.Extensions;
 using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Accounting.Accounts;
 using App.Core.Domain.Common.SaleTypes.Entities;
 using App.Core.Domain.Common.Units;
+using App.Core.Domain.Common.Parties;
+using App.Core.Domain.Common.PartyTransactionHistories;
 
 namespace App.Infrastructures.Persistence
 {
@@ -36,9 +38,13 @@ namespace App.Infrastructures.Persistence
         #region Common
 
         public DbSet<BankAccount> BankAccounts { get; set; }
-        public DbSet<BankAccountTransaction> BankAccountTransactions { get; set; }
+        public DbSet<BankAccountTransactionHistory> BankAccountTransactionHistories { get; set; }
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
+        public DbSet<Party> Parties { get; set; }
+        public DbSet<PartyOpeningBalance> PartyOpeningBalances { get; set; }
+        public DbSet<PartyBalanceSnapshot> PartyBalanceSnapshots { get; set; }
+        public DbSet<PartyTransactionHistory> PartyTransactionHistories { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Unit> Units { get; set; }
 
