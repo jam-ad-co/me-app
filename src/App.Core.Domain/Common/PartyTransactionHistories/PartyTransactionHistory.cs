@@ -45,6 +45,9 @@ namespace App.Core.Domain.Common.PartyTransactionHistories
 
         public void Update(short partyId, DateOnly date, string description, decimal debit, decimal credit)
         {
+            if (credit != 0 && debit != 0)
+                throw BusinessException.Create("بدهکار و بستانکار همزمان نمی تواند مقدار داشته باشد.");
+
             PartyId = partyId;
             Date = date;
             Description = description;

@@ -1,6 +1,5 @@
 ﻿using App.Core.ApplicationServices.Accounting.DetailedAccounts.Command;
 using App.Core.ApplicationServices.Common.PartyTransactionHistories.Commands;
-using App.Core.ApplicationsServices;
 using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.Common.Parties;
@@ -14,15 +13,12 @@ namespace App.Presentation.Api.Consumers.Common.Parties
     {
         private readonly CommandPipeline commandPipeline;
         private readonly IFinancialPeriodsRepository financialPeriodsRepository;
-        private readonly ApplicationRequestContext applicationRequestContext;
 
         public CreatedEventHandler(CommandPipeline commandPipeline,
-            IFinancialPeriodsRepository financialPeriodsRepository,
-            ApplicationRequestContext applicationRequestContext)
+            IFinancialPeriodsRepository financialPeriodsRepository)
         {
             this.commandPipeline = commandPipeline;
             this.financialPeriodsRepository = financialPeriodsRepository;
-            this.applicationRequestContext = applicationRequestContext;
         }
 
         public async Task HandleAsync(EntityCreated<Party> domainEvent, CancellationToken cancellationToken = default)

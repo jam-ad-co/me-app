@@ -2,6 +2,7 @@
 using App.Core.Domain.Common.PartyTransactionHistories;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
+using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.PartyTransactionHistories
 {
@@ -62,6 +63,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.PartyTransactionHistor
                 .WithMany()
                 .HasForeignKey(x => x.PartyId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne<FinancialPeriod>()
+                .WithMany()
+                .HasForeignKey(x => x.FinancialPeriodId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => new { x.Type, x.ReferenceId })
                 .IsUnique()

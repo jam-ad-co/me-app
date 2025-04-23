@@ -1,5 +1,6 @@
 ﻿DROP TRIGGER IF EXISTS Common.TR_BankAccountTransactionHistories_IUD
 DROP TRIGGER IF EXISTS Common.TR_PartyTransactionHistories_IUD
+DROP TRIGGER IF EXISTS Common.TR_CashBoxTransactionHistories_IUD
 GO
 
 CREATE TRIGGER Common.TR_BankAccountTransactionHistories_IUD
@@ -59,5 +60,38 @@ BEGIN
 		SET PBS.TotalCredits = PBS.TotalCredits + Ins.Credit,
 		    PBS.TotalDebits = PBS.TotalDebits + Ins.Debit
 		FROM Common.PartyBalanceSnapshots PBS INNER JOIN Ins ON(PBS.FinancialPeriodId = Ins.FinancialPeriodId AND PBS.PartyId = Ins.PartyId)
+END
+GO
+
+CREATE TRIGGER Common.TR_CashBoxTransactionHistories_IUD
+ON Common.CashBoxTransactionHistories
+AFTER INSERT, UPDATE
+AS
+BEGIN
+	;WITH Del AS(
+		SELECT CashBoxId, 
+			   FinancialPeriodId,
+			   SUM(Credit) Credit,
+			   SUM(Debit) Debit
+			FROM DELETED
+			GROUP BY CashBoxId, FinancialPeriodId
+	)
+	UPDATE PBS
+		SET PBS.TotalCredits = PBS.TotalCredits - Del.Credit,
+		    PBS.TotalDebits = PBS.TotalDebits - Del.Debit
+		FROM Common.CashBoxBalanceSnapshots PBS INNER JOIN Del ON(PBS.FinancialPeriodId = Del.FinancialPeriodId AND PBS.CashBoxId = Del.CashBoxId)
+
+	;WITH Ins AS(
+		SELECT CashBoxId, 
+			   FinancialPeriodId,
+			   SUM(Credit) Credit,
+			   SUM(Debit) Debit
+			FROM INSERTED
+			GROUP BY CashBoxId, FinancialPeriodId
+	)
+	UPDATE PBS
+		SET PBS.TotalCredits = PBS.TotalCredits + Ins.Credit,
+		    PBS.TotalDebits = PBS.TotalDebits + Ins.Debit
+		FROM Common.CashBoxBalanceSnapshots PBS INNER JOIN Ins ON(PBS.FinancialPeriodId = Ins.FinancialPeriodId AND PBS.CashBoxId = Ins.CashBoxId)
 END
 GO

@@ -15,6 +15,8 @@ using App.Core.Domain.Common.SaleTypes.Entities;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.PartyTransactionHistories;
+using App.Core.Domain.Common.CashBoxes;
+using App.Core.Domain.Common.CashBoxTransactionHistories;
 
 namespace App.Infrastructures.Persistence
 {
@@ -39,6 +41,10 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<BankAccountTransactionHistory> BankAccountTransactionHistories { get; set; }
+        public DbSet<CashBox> CashBoxes { get; set; }
+        public DbSet<CashBoxOpeningBalance> CashBoxOpeningBalances { get; set; }
+        public DbSet<CashBoxBalanceSnapshot> CashBoxBalanceSnapshots { get; set; }
+        public DbSet<CashBoxTransactionHistory> CashBoxTransactionHistories { get; set; }   
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Party> Parties { get; set; }

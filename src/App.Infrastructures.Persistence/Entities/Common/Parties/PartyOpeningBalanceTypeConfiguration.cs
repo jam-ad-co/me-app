@@ -1,6 +1,7 @@
 ﻿using App.Core.Domain.Common.Parties;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
+using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
@@ -24,14 +25,18 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
 
             builder.Property(x => x.Debit)
                 .IsRequired()
-                .HasColumnType("decimal(19, 4)");
+                .HasPrecision(19, 4);
 
             builder.Property(x => x.Credit)
                 .IsRequired()
-                .HasColumnType("decimal(19, 4)");
+                .HasPrecision(19, 4);
 
             builder.Property(x => x.IsFeedFromClosingOperation)
                 .IsRequired();
+
+            builder.HasOne<FinancialPeriod>()
+                .WithMany()
+                .HasForeignKey(x => x.FinancialPeriodId);
 
             builder.HasIndex(x => new { x.PartyId, x.FinancialPeriodId })
                 .IsUnique()

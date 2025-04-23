@@ -52,6 +52,28 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "CashBoxes",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<short>(type: "smallint", nullable: false),
+                    Code = table.Column<string>(type: "varchar(32)", unicode: false, maxLength: 32, nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    OpeningDate = table.Column<DateTime>(type: "date", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    DetailedAccountId = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CashBoxes", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "DetailedAccounts",
                 schema: "Accounting",
                 columns: table => new
@@ -196,6 +218,105 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "CashBoxBalanceSnapshots",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CashBoxId = table.Column<short>(type: "smallint", nullable: false),
+                    FinancialPeriodId = table.Column<short>(type: "smallint", nullable: false),
+                    TotalDebits = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
+                    TotalCredits = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CashBoxBalanceSnapshots", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CashBoxBalanceSnapshots_CashBoxes_CashBoxId",
+                        column: x => x.CashBoxId,
+                        principalSchema: "Common",
+                        principalTable: "CashBoxes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CashBoxBalanceSnapshots_FinancialPeriods_FinancialPeriodId",
+                        column: x => x.FinancialPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FinancialPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CashBoxOpeningBalances",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<short>(type: "smallint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CashBoxId = table.Column<short>(type: "smallint", nullable: false),
+                    FinancialPeriodId = table.Column<short>(type: "smallint", nullable: false),
+                    OpeningBalance = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
+                    IsFeedFromClosingOperation = table.Column<bool>(type: "bit", nullable: false),
+                    OpeningDate = table.Column<DateTime>(type: "date", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CashBoxOpeningBalances", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CashBoxOpeningBalances_CashBoxes_CashBoxId",
+                        column: x => x.CashBoxId,
+                        principalSchema: "Common",
+                        principalTable: "CashBoxes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CashBoxOpeningBalances_FinancialPeriods_FinancialPeriodId",
+                        column: x => x.FinancialPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FinancialPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CashBoxTransactionHistories",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false),
+                    CashBoxId = table.Column<short>(type: "smallint", nullable: false),
+                    Date = table.Column<DateTime>(type: "date", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
+                    Debit = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
+                    Credit = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
+                    Type = table.Column<byte>(type: "tinyint", nullable: false),
+                    ReferenceId = table.Column<long>(type: "bigint", nullable: false),
+                    FinancialPeriodId = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CashBoxTransactionHistories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CashBoxTransactionHistories_CashBoxes_CashBoxId",
+                        column: x => x.CashBoxId,
+                        principalSchema: "Common",
+                        principalTable: "CashBoxes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CashBoxTransactionHistories_FinancialPeriods_FinancialPeriodId",
+                        column: x => x.FinancialPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FinancialPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Parties",
                 schema: "Common",
                 columns: table => new
@@ -238,7 +359,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
                     IncreaseAmount = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
                     DecreaseAmount = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<byte>(type: "tinyint", nullable: false),
                     ReferenceId = table.Column<long>(type: "bigint", nullable: false),
                     FinancialPeriodId = table.Column<short>(type: "smallint", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
@@ -272,12 +393,19 @@ namespace App.Infrastructures.Persistence.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PartyId = table.Column<int>(type: "int", nullable: false),
                     FinancialPeriodId = table.Column<short>(type: "smallint", nullable: false),
-                    TotalDebits = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
-                    TotalCredits = table.Column<decimal>(type: "decimal(19,4)", nullable: false)
+                    TotalDebits = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
+                    TotalCredits = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PartyBalanceSnapshots", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PartyBalanceSnapshots_FinancialPeriods_FinancialPeriodId",
+                        column: x => x.FinancialPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FinancialPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_PartyBalanceSnapshots_Parties_PartyId",
                         column: x => x.PartyId,
@@ -296,13 +424,20 @@ namespace App.Infrastructures.Persistence.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PartyId = table.Column<int>(type: "int", nullable: false),
                     FinancialPeriodId = table.Column<short>(type: "smallint", nullable: false),
-                    Debit = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
-                    Credit = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Debit = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
+                    Credit = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
                     IsFeedFromClosingOperation = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PartyOpeningBalances", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PartyOpeningBalances_FinancialPeriods_FinancialPeriodId",
+                        column: x => x.FinancialPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FinancialPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_PartyOpeningBalances_Parties_PartyId",
                         column: x => x.PartyId,
@@ -332,6 +467,13 @@ namespace App.Infrastructures.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PartyTransactionHistories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PartyTransactionHistories_FinancialPeriods_FinancialPeriodId",
+                        column: x => x.FinancialPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FinancialPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_PartyTransactionHistories_Parties_PartyId",
                         column: x => x.PartyId,
@@ -394,6 +536,63 @@ namespace App.Infrastructures.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_CashBoxBalanceSnapshots_CashBoxId",
+                schema: "Common",
+                table: "CashBoxBalanceSnapshots",
+                column: "CashBoxId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CashBoxBalanceSnapshots_FinancialPeriodId",
+                schema: "Common",
+                table: "CashBoxBalanceSnapshots",
+                column: "FinancialPeriodId");
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_CashBoxes_Code",
+                schema: "Common",
+                table: "CashBoxes",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_CashBoxes_Title",
+                schema: "Common",
+                table: "CashBoxes",
+                column: "Title",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CashBoxOpeningBalances_CashBoxId",
+                schema: "Common",
+                table: "CashBoxOpeningBalances",
+                column: "CashBoxId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CashBoxOpeningBalances_FinancialPeriodId",
+                schema: "Common",
+                table: "CashBoxOpeningBalances",
+                column: "FinancialPeriodId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CashBoxTransactionHistories_CashBoxId",
+                schema: "Common",
+                table: "CashBoxTransactionHistories",
+                column: "CashBoxId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CashBoxTransactionHistories_FinancialPeriodId_CashBox_Date",
+                schema: "Common",
+                table: "CashBoxTransactionHistories",
+                columns: new[] { "FinancialPeriodId", "CashBoxId", "Date" });
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_CashBoxTransactionHistories_Type_Reference",
+                schema: "Common",
+                table: "CashBoxTransactionHistories",
+                columns: new[] { "ReferenceId", "Type" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "UIX_DetailedAccounts_Code",
                 schema: "Accounting",
                 table: "DetailedAccounts",
@@ -435,11 +634,23 @@ namespace App.Infrastructures.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_PartyBalanceSnapshots_FinancialPeriodId",
+                schema: "Common",
+                table: "PartyBalanceSnapshots",
+                column: "FinancialPeriodId");
+
+            migrationBuilder.CreateIndex(
                 name: "UIX_PartyBalanceSnapshots_Party_FinancialPeriod",
                 schema: "Common",
                 table: "PartyBalanceSnapshots",
                 columns: new[] { "PartyId", "FinancialPeriodId" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PartyOpeningBalances_FinancialPeriodId",
+                schema: "Common",
+                table: "PartyOpeningBalances",
+                column: "FinancialPeriodId");
 
             migrationBuilder.CreateIndex(
                 name: "UIX_PartyOpeningBalances_Party_FinancialPeriod",
@@ -494,6 +705,18 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common");
 
             migrationBuilder.DropTable(
+                name: "CashBoxBalanceSnapshots",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "CashBoxOpeningBalances",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "CashBoxTransactionHistories",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
                 name: "PartyBalanceSnapshots",
                 schema: "Common");
 
@@ -519,6 +742,10 @@ namespace App.Infrastructures.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "BankAccounts",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "CashBoxes",
                 schema: "Common");
 
             migrationBuilder.DropTable(

@@ -42,7 +42,8 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccountTransaction
                 .HasPrecision(19, 4);
 
             builder.Property(x => x.Type)
-                .IsRequired();
+                .IsRequired()
+                .HasConversion<byte>();
 
             builder.Property(x => x.ReferenceId)
                 .IsRequired();
