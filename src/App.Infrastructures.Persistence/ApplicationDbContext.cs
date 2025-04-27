@@ -17,6 +17,7 @@ using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.PartyTransactionHistories;
 using App.Core.Domain.Common.CashBoxes;
 using App.Core.Domain.Common.CashBoxTransactionHistories;
+using App.Core.Domain.Common.Stocks;
 
 namespace App.Infrastructures.Persistence
 {
@@ -52,6 +53,7 @@ namespace App.Infrastructures.Persistence
         public DbSet<PartyBalanceSnapshot> PartyBalanceSnapshots { get; set; }
         public DbSet<PartyTransactionHistory> PartyTransactionHistories { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
+        public DbSet<Stock> Stocks { get; set; }
         public DbSet<Unit> Units { get; set; }
 
         #endregion
