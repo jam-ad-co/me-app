@@ -48,12 +48,12 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
             builder.Property(x => x.DetailedAccountId)
                 .IsRequired();
 
-            builder.HasMany(x => x.OpeningBalances)
+            builder.HasMany(x => x.Openings)
                 .WithOne()
                 .HasForeignKey(x => x.PartyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasMany(x => x.BalanceSnaptshots)
+            builder.HasMany(x => x.Summaries)
                 .WithOne()
                 .HasForeignKey(x => x.PartyId)
                 .OnDelete(DeleteBehavior.Cascade);

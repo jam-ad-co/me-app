@@ -39,12 +39,12 @@ namespace App.Presentation.Api.Consumers.Common.CashBoxes
         {
             var cashBox = domainEvent.Entity;
 
-            var openingBalanace = cashBox.OpeningBalances.FirstOrDefault(x => x.IsFeedFromClosingOperation == false);
+            var openingBalanace = cashBox.Openings.FirstOrDefault(x => x.IsFeedFromClosingOperation == false);
             if (openingBalanace is null)
                 return;
 
             var command = new CreateCashBoxTransactionHistoryCommand(cashBox.Id, openingBalanace.OpeningDate, "موجودی اول دوره",
-                openingBalanace.OpeningBalance, 0, CashBoxTransactionHistoryType.Opening, cashBox.Id, openingBalanace.FinancialPeriodId);
+                openingBalanace.OpeningBalance, 0, CashBoxTransactionType.Opening, cashBox.Id, openingBalanace.FinancialPeriodId);
 
             await commandPipeline.SendAsync(command, cancellationToken);
         }

@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace App.Infrastructures.Persistence.Entities.Common.CashBoxes
 {
-    internal class CashBoxOpeningBalanceTypeConfiguration : IEntityTypeConfiguration<CashBoxOpeningBalance>
+    internal class CashBoxOpeningBalanceTypeConfiguration : IEntityTypeConfiguration<CashBoxOpening>
     {
-        public void Configure(EntityTypeBuilder<CashBoxOpeningBalance> builder)
+        public void Configure(EntityTypeBuilder<CashBoxOpening> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.CashBoxOpeningBalances), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.CashBoxOpenings), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

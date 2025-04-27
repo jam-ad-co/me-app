@@ -16,7 +16,7 @@ namespace App.Core.Domain.Common.Banks
         public const int OwnerNameMaxLength = 256;
 
         private List<BankOpening> openings = [];
-        private List<BankSummery> summeries= [];
+        private List<BankSummary> summaries= [];
 
         private Bank()
         {
@@ -44,8 +44,8 @@ namespace App.Core.Domain.Common.Banks
             var opening = new BankOpening(Id, financialPeriodId, openingBalance, false, openingDate);
             openings.Add(opening);
 
-            var summery = new BankSummery(Id, financialPeriodId);
-            summeries.Add(summery);
+            var summery = new BankSummary(Id, financialPeriodId);
+            summaries.Add(summery);
 
             RaiseCreatedEvent();
         }
@@ -64,7 +64,7 @@ namespace App.Core.Domain.Common.Banks
         public int DetailedAccountId { get; set; }
 
         public IReadOnlyList<BankOpening> Openings => openings;
-        public IReadOnlyList<BankSummery> Summeries => summeries;
+        public IReadOnlyList<BankSummary> Summaries => summaries;
 
         public void Update(string code, string title, string bankName, string branchName,
             string branchCode, string type, string accountNumber, string cardNumber,

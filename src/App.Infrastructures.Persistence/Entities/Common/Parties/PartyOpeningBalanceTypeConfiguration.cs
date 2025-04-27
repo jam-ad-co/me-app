@@ -5,11 +5,11 @@ using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
-    internal class PartyOpeningBalanceTypeConfiguration : IEntityTypeConfiguration<PartyOpeningBalance>
+    internal class PartyOpeningBalanceTypeConfiguration : IEntityTypeConfiguration<PartyOpening>
     {
-        public void Configure(EntityTypeBuilder<PartyOpeningBalance> builder)
+        public void Configure(EntityTypeBuilder<PartyOpening> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.PartyOpeningBalances), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.PartyOpenings), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

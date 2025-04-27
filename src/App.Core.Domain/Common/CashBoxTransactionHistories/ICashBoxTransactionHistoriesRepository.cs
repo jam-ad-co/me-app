@@ -2,7 +2,7 @@
 {
     public interface ICashBoxTransactionHistoriesRepository : IRepository<CashBoxTransactionHistory, long>
     {
-        Task<bool> ReferenceExistsAsync(CashBoxTransactionHistoryType type, long referenceId, CancellationToken cancellationToken = default);
-        Task<CashBoxTransactionHistory> GetByReferenceAsync(CashBoxTransactionHistoryType type, long referenceId, CancellationToken cancellationToken = default);
+        Task<bool> ReferenceExistsAsync(CashBoxTransactionType type, long referenceId, CancellationToken cancellationToken = default);
+        Task<CashBoxTransactionHistory> GetByReferenceAsync(CashBoxTransactionType type, long referenceId, CancellationToken cancellationToken = default);
     }
 }

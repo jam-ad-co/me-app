@@ -5,11 +5,11 @@ using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
-    internal class PartyBalanceSnapshotTypeConfiguration : IEntityTypeConfiguration<PartyBalanceSnapshot>
+    internal class PartyBalanceSnapshotTypeConfiguration : IEntityTypeConfiguration<PartySummary>
     {
-        public void Configure(EntityTypeBuilder<PartyBalanceSnapshot> builder)
+        public void Configure(EntityTypeBuilder<PartySummary> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.PartyBalanceSnapshots), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.PartySummaries), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

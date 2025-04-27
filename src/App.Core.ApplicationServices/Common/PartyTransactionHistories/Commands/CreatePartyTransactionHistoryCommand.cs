@@ -7,7 +7,7 @@ namespace App.Core.ApplicationServices.Common.PartyTransactionHistories.Commands
     public class CreatePartyTransactionHistoryCommand : ICommand<long>
     {
         public CreatePartyTransactionHistoryCommand(int partyId, DateOnly date, string description, decimal debit,
-            decimal credit, PartyTransactionHistoryType type, long referenceId, short financialPeriodId)
+            decimal credit, PartyTransactionType type, long referenceId, short financialPeriodId)
         {
             PartyId = partyId;
             Date = date;
@@ -24,7 +24,7 @@ namespace App.Core.ApplicationServices.Common.PartyTransactionHistories.Commands
         public string Description { get; set; }
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
-        public PartyTransactionHistoryType Type { get; set; }
+        public PartyTransactionType Type { get; set; }
         public long ReferenceId { get; set; }
         public short FinancialPeriodId { get; set; }
     }

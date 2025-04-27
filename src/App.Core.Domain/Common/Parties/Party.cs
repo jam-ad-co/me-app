@@ -9,8 +9,8 @@ namespace App.Core.Domain.Common.Parties
         public const int NationalIdentityCodeMaxLength = 32;
         public const int EconomicCodeMaxLength = 32;
 
-        private List<PartyOpeningBalance> openingBalances = [];
-        private List<PartyBalanceSnapshot> balanceSnaptshots = [];
+        private List<PartyOpening> openings = [];
+        private List<PartySummary> summaries = [];
 
         private Party()
         {
@@ -29,11 +29,11 @@ namespace App.Core.Domain.Common.Parties
             IsActive = isActive;
             DetailedAccountId = detailedAccountId;
 
-            var opening = new PartyOpeningBalance(Id, financialPeriodId, openingBalanceStatus, openingBalance, false);
-            openingBalances.Add(opening);
+            var opening = new PartyOpening(Id, financialPeriodId, openingBalanceStatus, openingBalance, false);
+            openings.Add(opening);
 
-            var snapshot = new PartyBalanceSnapshot(Id, financialPeriodId);
-            balanceSnaptshots.Add(snapshot);
+            var snapshot = new PartySummary(Id, financialPeriodId);
+            summaries.Add(snapshot);
 
             RaiseCreatedEvent();
         }
@@ -47,8 +47,8 @@ namespace App.Core.Domain.Common.Parties
         public bool IsActive { get; private set; }
         public int DetailedAccountId { get; private set; }
 
-        public IReadOnlyList<PartyOpeningBalance> OpeningBalances => openingBalances;
-        public IReadOnlyList<PartyBalanceSnapshot> BalanceSnaptshots => balanceSnaptshots;
+        public IReadOnlyList<PartyOpening> Openings => openings;
+        public IReadOnlyList<PartySummary> Summaries => summaries;
 
         public void Update(string displayName, string code, short? groupId, PartyType type, 
             string nationalIdentityCode, string economicCode, bool isActive)

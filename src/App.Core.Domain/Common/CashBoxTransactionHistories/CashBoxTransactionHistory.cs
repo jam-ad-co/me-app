@@ -12,7 +12,7 @@ namespace App.Core.Domain.Common.CashBoxTransactionHistories
         }
 
         public CashBoxTransactionHistory(long id, short cashBoxId, DateOnly date, string description, decimal debit, decimal credit, 
-            CashBoxTransactionHistoryType type, long referenceId, short financialPeriodId)
+            CashBoxTransactionType type, long referenceId, short financialPeriodId)
         {
             if (credit != 0 && debit != 0)
                 throw BusinessException.Create("بدهکار و بستانکار همزمان نمی تواند مقدار داشته باشد.");
@@ -45,7 +45,7 @@ namespace App.Core.Domain.Common.CashBoxTransactionHistories
         /// کاهش موجودی صندوق
         /// </summary>
         public decimal Credit { get; private set; }
-        public CashBoxTransactionHistoryType Type { get; private set; }
+        public CashBoxTransactionType Type { get; private set; }
         public long ReferenceId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public DateTime CreatedAt { get; private set; }

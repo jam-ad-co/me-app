@@ -17,13 +17,13 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashBoxTransactionHost
             return await ApplicationDbContext.GenerateNextSequenceAsync<CashBoxTransactionHistory>(cancellationToken);
         }
 
-        public async Task<bool> ReferenceExistsAsync(CashBoxTransactionHistoryType type, long referenceId, CancellationToken cancellationToken = default)
+        public async Task<bool> ReferenceExistsAsync(CashBoxTransactionType type, long referenceId, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.CashBoxTransactionHistories
                 .AnyAsync(x => x.Type == type && x.ReferenceId == referenceId, cancellationToken);
         }
 
-        public async Task<CashBoxTransactionHistory> GetByReferenceAsync(CashBoxTransactionHistoryType type, long referenceId, CancellationToken cancellationToken = default)
+        public async Task<CashBoxTransactionHistory> GetByReferenceAsync(CashBoxTransactionType type, long referenceId, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.CashBoxTransactionHistories
                 .FirstOrDefaultAsync(x => x.Type == type && x.ReferenceId == referenceId, cancellationToken);

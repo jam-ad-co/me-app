@@ -19,7 +19,7 @@ BEGIN
 	UPDATE BS
 		SET BS.TotalCredits = BS.TotalCredits - Del.Credit,
 		    BS.TotalDebits = BS.TotalDebits - Del.Debit
-		FROM Common.BankSummeries BS INNER JOIN Del ON(BS.FinancialPeriodId = Del.FinancialPeriodId AND BS.BankId = Del.BankId)
+		FROM Common.BankSummaries BS INNER JOIN Del ON(BS.FinancialPeriodId = Del.FinancialPeriodId AND BS.BankId = Del.BankId)
 
 	;WITH Ins AS(
 		SELECT BankId, 
@@ -32,7 +32,7 @@ BEGIN
 	UPDATE BS
 		SET BS.TotalCredits = BS.TotalCredits + Ins.Credit,
 		    BS.TotalDebits = BS.TotalDebits + Ins.Debit
-		FROM Common.BankSummeries BS INNER JOIN Ins ON(BS.FinancialPeriodId = Ins.FinancialPeriodId AND BS.BankId = Ins.BankId)
+		FROM Common.BankSummaries BS INNER JOIN Ins ON(BS.FinancialPeriodId = Ins.FinancialPeriodId AND BS.BankId = Ins.BankId)
 END
 GO
 
@@ -49,10 +49,10 @@ BEGIN
 			FROM DELETED
 			GROUP BY PartyId, FinancialPeriodId
 	)
-	UPDATE PBS
-		SET PBS.TotalCredits = PBS.TotalCredits - Del.Credit,
-		    PBS.TotalDebits = PBS.TotalDebits - Del.Debit
-		FROM Common.PartyBalanceSnapshots PBS INNER JOIN Del ON(PBS.FinancialPeriodId = Del.FinancialPeriodId AND PBS.PartyId = Del.PartyId)
+	UPDATE PS
+		SET PS.TotalCredits = PS.TotalCredits - Del.Credit,
+		    PS.TotalDebits = PS.TotalDebits - Del.Debit
+		FROM Common.PartySummaries PS INNER JOIN Del ON(PS.FinancialPeriodId = Del.FinancialPeriodId AND PS.PartyId = Del.PartyId)
 
 	;WITH Ins AS(
 		SELECT PartyId, 
@@ -62,10 +62,10 @@ BEGIN
 			FROM INSERTED
 			GROUP BY PartyId, FinancialPeriodId
 	)
-	UPDATE PBS
-		SET PBS.TotalCredits = PBS.TotalCredits + Ins.Credit,
-		    PBS.TotalDebits = PBS.TotalDebits + Ins.Debit
-		FROM Common.PartyBalanceSnapshots PBS INNER JOIN Ins ON(PBS.FinancialPeriodId = Ins.FinancialPeriodId AND PBS.PartyId = Ins.PartyId)
+	UPDATE PS
+		SET PS.TotalCredits = PS.TotalCredits + Ins.Credit,
+		    PS.TotalDebits = PS.TotalDebits + Ins.Debit
+		FROM Common.PartySummaries PS INNER JOIN Ins ON(PS.FinancialPeriodId = Ins.FinancialPeriodId AND PS.PartyId = Ins.PartyId)
 END
 GO
 
@@ -82,10 +82,10 @@ BEGIN
 			FROM DELETED
 			GROUP BY CashBoxId, FinancialPeriodId
 	)
-	UPDATE PBS
-		SET PBS.TotalCredits = PBS.TotalCredits - Del.Credit,
-		    PBS.TotalDebits = PBS.TotalDebits - Del.Debit
-		FROM Common.CashBoxBalanceSnapshots PBS INNER JOIN Del ON(PBS.FinancialPeriodId = Del.FinancialPeriodId AND PBS.CashBoxId = Del.CashBoxId)
+	UPDATE CBS
+		SET CBS.TotalCredits = CBS.TotalCredits - Del.Credit,
+		    CBS.TotalDebits = CBS.TotalDebits - Del.Debit
+		FROM Common.CashBoxSummaries CBS INNER JOIN Del ON(CBS.FinancialPeriodId = Del.FinancialPeriodId AND CBS.CashBoxId = Del.CashBoxId)
 
 	;WITH Ins AS(
 		SELECT CashBoxId, 
@@ -95,9 +95,9 @@ BEGIN
 			FROM INSERTED
 			GROUP BY CashBoxId, FinancialPeriodId
 	)
-	UPDATE PBS
-		SET PBS.TotalCredits = PBS.TotalCredits + Ins.Credit,
-		    PBS.TotalDebits = PBS.TotalDebits + Ins.Debit
-		FROM Common.CashBoxBalanceSnapshots PBS INNER JOIN Ins ON(PBS.FinancialPeriodId = Ins.FinancialPeriodId AND PBS.CashBoxId = Ins.CashBoxId)
+	UPDATE CBS
+		SET CBS.TotalCredits = CBS.TotalCredits + Ins.Credit,
+		    CBS.TotalDebits = CBS.TotalDebits + Ins.Debit
+		FROM Common.CashBoxSummaries CBS INNER JOIN Ins ON(CBS.FinancialPeriodId = Ins.FinancialPeriodId AND CBS.CashBoxId = Ins.CashBoxId)
 END
 GO

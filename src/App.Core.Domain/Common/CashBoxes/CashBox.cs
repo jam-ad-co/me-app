@@ -7,8 +7,8 @@ namespace App.Core.Domain.Common.CashBoxes
         public const int CodeMaxLength = 32;
         public const int DisplayNameMaxLength = 256;
 
-        private List<CashBoxOpeningBalance> openingBalances = [];
-        private List<CashBoxBalanceSnapshot> balanceSnaptshots = [];
+        private List<CashBoxOpening> openings = [];
+        private List<CashBoxSummary> summaries = [];
 
         private CashBox()
         {
@@ -24,11 +24,11 @@ namespace App.Core.Domain.Common.CashBoxes
             DetailedAccountId = detailedAccountId;
             OpeningDate = openingDate;
 
-            var opening = new CashBoxOpeningBalance(Id, financialPeriodId, openingBalance, openingDate, false);
-            openingBalances.Add(opening);
+            var opening = new CashBoxOpening(Id, financialPeriodId, openingBalance, openingDate, false);
+            openings.Add(opening);
 
-            var snapshot = new CashBoxBalanceSnapshot(Id, financialPeriodId);
-            balanceSnaptshots.Add(snapshot);
+            var snapshot = new CashBoxSummary(Id, financialPeriodId);
+            summaries.Add(snapshot);
 
             RaiseCreatedEvent();
         }
@@ -39,8 +39,8 @@ namespace App.Core.Domain.Common.CashBoxes
         public DateOnly OpeningDate { get; private set; }
         public bool IsActive { get; private set; }
         public int DetailedAccountId { get; private set; }
-        public IReadOnlyList<CashBoxOpeningBalance> OpeningBalances => openingBalances;
-        public IReadOnlyList<CashBoxBalanceSnapshot> BalanceSnaptshots => balanceSnaptshots;
+        public IReadOnlyList<CashBoxOpening> Openings => openings;
+        public IReadOnlyList<CashBoxSummary> Summaries => summaries;
 
         public void Update(string code, string title, bool isActive)
         {

@@ -1,26 +1,25 @@
 ﻿using App.Framework.Domain.Entities;
 
-namespace App.Core.Domain.Common.Parties
+namespace App.Core.Domain.Common.CashBoxes
 {
-    public class PartyBalanceSnapshot : Entity<int>
+    public class CashBoxSummary : Entity<int>
     {
-        private PartyBalanceSnapshot() 
+        private CashBoxSummary()
         {
         }
 
-        public PartyBalanceSnapshot(int partyId, short financialPeriodId)
+        public CashBoxSummary(short cashBoxId, short financialPeriodId)
         {
-            PartyId = partyId;
+            CashBoxId = cashBoxId;
             FinancialPeriodId = financialPeriodId;
             TotalDebits = 0;
             TotalCredits = 0;
         }
 
-        public int PartyId { get; private set; }
+        public short CashBoxId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal TotalDebits { get; private set; }
         public decimal TotalCredits { get; private set; }
         public decimal CurrentBalance => TotalDebits - TotalCredits;
-        public PartyBalanceStatus CurrentBalanceStatus => CurrentBalance.GetPartyBalanceStatusFromBalance();
     }
 }

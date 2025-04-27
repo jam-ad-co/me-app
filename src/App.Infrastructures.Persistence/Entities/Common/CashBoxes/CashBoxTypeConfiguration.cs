@@ -33,12 +33,12 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashBoxes
                     date => date.ToDateTime(TimeOnly.MinValue),
                     dateTime => DateOnly.FromDateTime(dateTime));
 
-            builder.HasMany(x => x.OpeningBalances)
+            builder.HasMany(x => x.Openings)
                 .WithOne()
                 .HasForeignKey(x => x.CashBoxId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasMany(x => x.BalanceSnaptshots)
+            builder.HasMany(x => x.Summaries)
                 .WithOne()
                 .HasForeignKey(x => x.CashBoxId)
                 .OnDelete(DeleteBehavior.Cascade);

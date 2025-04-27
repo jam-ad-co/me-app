@@ -41,14 +41,14 @@ namespace App.Presentation.Api.Consumers.Common.Parties
         {
             var party = domainEvent.Entity;
 
-            var openingBalanace = party.OpeningBalances.FirstOrDefault(x => x.IsFeedFromClosingOperation == false);
+            var openingBalanace = party.Openings.FirstOrDefault(x => x.IsFeedFromClosingOperation == false);
             if (openingBalanace is null)
                 return;
 
             var financialPeriod = await financialPeriodsRepository.GetAsync(openingBalanace.FinancialPeriodId, cancellationToken);
 
             var command = new CreatePartyTransactionHistoryCommand(party.Id, financialPeriod.FromDate, "وضعیت اول دوره", 
-                openingBalanace.Debit, openingBalanace.Credit, PartyTransactionHistoryType.Opening, party.Id, financialPeriod.Id);
+                openingBalanace.Debit, openingBalanace.Credit, PartyTransactionType.Opening, party.Id, financialPeriod.Id);
 
             await commandPipeline.SendAsync(command, cancellationToken);
         }

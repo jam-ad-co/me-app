@@ -1,22 +1,22 @@
 ﻿using App.Framework.Domain.Entities;
 
-namespace App.Core.Domain.Common.CashBoxes
+namespace App.Core.Domain.Common.Banks
 {
-    public class CashBoxBalanceSnapshot : Entity<int>
+    public class BankSummary : Entity<short> 
     {
-        private CashBoxBalanceSnapshot()
+        private BankSummary() 
         {
         }
 
-        public CashBoxBalanceSnapshot(short cashBoxId, short financialPeriodId)
+        public BankSummary(short bankId, short financialPeriodId)
         {
-            CashBoxId = cashBoxId;
+            BankId = bankId;
             FinancialPeriodId = financialPeriodId;
             TotalDebits = 0;
             TotalCredits = 0;
         }
 
-        public short CashBoxId { get; private set; }
+        public short BankId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal TotalDebits { get; private set; }
         public decimal TotalCredits { get; private set; }

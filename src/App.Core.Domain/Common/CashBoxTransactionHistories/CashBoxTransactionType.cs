@@ -1,6 +1,6 @@
 ﻿namespace App.Core.Domain.Common.CashBoxTransactionHistories
 {
-    public enum CashBoxTransactionHistoryType 
+    public enum CashBoxTransactionType 
     {
         Opening = 1
     }

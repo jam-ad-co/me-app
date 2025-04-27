@@ -1,6 +1,6 @@
 ﻿namespace App.Core.Domain.Common.PartyTransactionHistories
 {
-    public enum PartyTransactionHistoryType 
+    public enum PartyTransactionType 
     {
         Opening = 1
     }

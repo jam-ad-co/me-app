@@ -7,7 +7,7 @@ namespace App.Core.ApplicationServices.Common.CreateCashBoxTransactionHistories.
     public class CreateCashBoxTransactionHistoryCommand : ICommand<long>
     {
         public CreateCashBoxTransactionHistoryCommand(short cashBoxId, DateOnly date, string description, decimal debit, decimal credit,
-            CashBoxTransactionHistoryType type, long referenceId, short financialPeriodId)
+            CashBoxTransactionType type, long referenceId, short financialPeriodId)
         {
             CashBoxId = cashBoxId;
             Date = date;
@@ -24,7 +24,7 @@ namespace App.Core.ApplicationServices.Common.CreateCashBoxTransactionHistories.
         public string Description { get; set; }
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
-        public CashBoxTransactionHistoryType Type { get; set; }
+        public CashBoxTransactionType Type { get; set; }
         public long ReferenceId { get; set; }
         public short FinancialPeriodId { get; set; }
     }

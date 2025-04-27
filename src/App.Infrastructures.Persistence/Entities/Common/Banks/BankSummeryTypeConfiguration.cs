@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Banks
 {
-    internal class BankSummeryTypeConfiguration : IEntityTypeConfiguration<BankSummery>
+    internal class BankSummeryTypeConfiguration : IEntityTypeConfiguration<BankSummary>
     {
-        public void Configure(EntityTypeBuilder<BankSummery> builder)
+        public void Configure(EntityTypeBuilder<BankSummary> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.BankSummeries), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.BankSummaries), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

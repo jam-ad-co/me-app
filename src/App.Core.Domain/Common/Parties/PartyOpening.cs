@@ -2,13 +2,13 @@
 
 namespace App.Core.Domain.Common.Parties
 {
-    public class PartyOpeningBalance : Entity<int>
+    public class PartyOpening : Entity<int>
     {
-        private PartyOpeningBalance() 
+        private PartyOpening() 
         {
         }
 
-        public PartyOpeningBalance(int partyId, short financialPeriodId, decimal debit, decimal credit, bool isFeedFromClosingOperation)
+        public PartyOpening(int partyId, short financialPeriodId, decimal debit, decimal credit, bool isFeedFromClosingOperation)
         {
             PartyId = partyId;
             FinancialPeriodId = financialPeriodId;
@@ -17,7 +17,7 @@ namespace App.Core.Domain.Common.Parties
             IsFeedFromClosingOperation = isFeedFromClosingOperation;
         }
 
-        public PartyOpeningBalance(int partyId, short financialPeriodId, PartyBalanceStatus status, decimal balance, bool isFeedFromClosingOperation)
+        public PartyOpening(int partyId, short financialPeriodId, PartyBalanceStatus status, decimal balance, bool isFeedFromClosingOperation)
         {
             PartyId = partyId;
             FinancialPeriodId = financialPeriodId;

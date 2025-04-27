@@ -301,7 +301,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("BankOpenings", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.Banks.BankSummery", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Banks.BankSummary", b =>
                 {
                     b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
@@ -329,7 +329,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasIndex("FinancialPeriodId");
 
-                    b.ToTable("BankSummeries", "Common");
+                    b.ToTable("BankSummaries", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.CashBoxTransactionHistories.CashBoxTransactionHistory", b =>
@@ -442,38 +442,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("CashBoxes", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxBalanceSnapshot", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<short>("CashBoxId")
-                        .HasColumnType("smallint");
-
-                    b.Property<short>("FinancialPeriodId")
-                        .HasColumnType("smallint");
-
-                    b.Property<decimal>("TotalCredits")
-                        .HasPrecision(19, 4)
-                        .HasColumnType("decimal(19,4)");
-
-                    b.Property<decimal>("TotalDebits")
-                        .HasPrecision(19, 4)
-                        .HasColumnType("decimal(19,4)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CashBoxId");
-
-                    b.HasIndex("FinancialPeriodId");
-
-                    b.ToTable("CashBoxBalanceSnapshots", "Common");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxOpeningBalance", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxOpening", b =>
                 {
                     b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
@@ -503,7 +472,38 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasIndex("FinancialPeriodId");
 
-                    b.ToTable("CashBoxOpeningBalances", "Common");
+                    b.ToTable("CashBoxOpenings", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxSummary", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<short>("CashBoxId")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("TotalCredits")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<decimal>("TotalDebits")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashBoxId");
+
+                    b.HasIndex("FinancialPeriodId");
+
+                    b.ToTable("CashBoxSummaries", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", b =>
@@ -656,40 +656,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Parties", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyBalanceSnapshot", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<short>("FinancialPeriodId")
-                        .HasColumnType("smallint");
-
-                    b.Property<int>("PartyId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("TotalCredits")
-                        .HasPrecision(19, 4)
-                        .HasColumnType("decimal(19,4)");
-
-                    b.Property<decimal>("TotalDebits")
-                        .HasPrecision(19, 4)
-                        .HasColumnType("decimal(19,4)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FinancialPeriodId");
-
-                    b.HasIndex("PartyId", "FinancialPeriodId")
-                        .IsUnique()
-                        .HasDatabaseName("UIX_PartyBalanceSnapshots_Party_FinancialPeriod");
-
-                    b.ToTable("PartyBalanceSnapshots", "Common");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyOpeningBalance", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyOpening", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -722,7 +689,40 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UIX_PartyOpeningBalances_Party_FinancialPeriod");
 
-                    b.ToTable("PartyOpeningBalances", "Common");
+                    b.ToTable("PartyOpenings", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartySummary", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalCredits")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<decimal>("TotalDebits")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialPeriodId");
+
+                    b.HasIndex("PartyId", "FinancialPeriodId")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_PartyBalanceSnapshots_Party_FinancialPeriod");
+
+                    b.ToTable("PartySummaries", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.PartyTransactionHistories.PartyTransactionHistory", b =>
@@ -965,10 +965,10 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.Banks.BankSummery", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Banks.BankSummary", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.Banks.Bank", null)
-                        .WithMany("Summeries")
+                        .WithMany("Summaries")
                         .HasForeignKey("BankId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -995,10 +995,10 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxBalanceSnapshot", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxOpening", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.CashBoxes.CashBox", null)
-                        .WithMany("BalanceSnaptshots")
+                        .WithMany("Openings")
                         .HasForeignKey("CashBoxId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1010,10 +1010,10 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxOpeningBalance", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBoxSummary", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.CashBoxes.CashBox", null)
-                        .WithMany("OpeningBalances")
+                        .WithMany("Summaries")
                         .HasForeignKey("CashBoxId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1033,7 +1033,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyBalanceSnapshot", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyOpening", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", null)
                         .WithMany()
@@ -1042,13 +1042,13 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("App.Core.Domain.Common.Parties.Party", null)
-                        .WithMany("BalanceSnaptshots")
+                        .WithMany("Openings")
                         .HasForeignKey("PartyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartyOpeningBalance", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.PartySummary", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", null)
                         .WithMany()
@@ -1057,7 +1057,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("App.Core.Domain.Common.Parties.Party", null)
-                        .WithMany("OpeningBalances")
+                        .WithMany("Summaries")
                         .HasForeignKey("PartyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1087,21 +1087,21 @@ namespace App.Infrastructures.Persistence.Migrations
                 {
                     b.Navigation("Openings");
 
-                    b.Navigation("Summeries");
+                    b.Navigation("Summaries");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.CashBoxes.CashBox", b =>
                 {
-                    b.Navigation("BalanceSnaptshots");
+                    b.Navigation("Openings");
 
-                    b.Navigation("OpeningBalances");
+                    b.Navigation("Summaries");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
                 {
-                    b.Navigation("BalanceSnaptshots");
+                    b.Navigation("Openings");
 
-                    b.Navigation("OpeningBalances");
+                    b.Navigation("Summaries");
                 });
 #pragma warning restore 612, 618
         }

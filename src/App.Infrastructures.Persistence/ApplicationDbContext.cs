@@ -42,17 +42,17 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<Bank> Banks { get; set; }
         public DbSet<BankOpening> BankOpenings { get; set; }
-        public DbSet<BankSummery> BankSummeries { get; set; }
+        public DbSet<BankSummary> BankSummaries { get; set; }
         public DbSet<BankTransactionHistory> BankTransactionHistories { get; set; }
         public DbSet<CashBox> CashBoxes { get; set; }
-        public DbSet<CashBoxOpeningBalance> CashBoxOpeningBalances { get; set; }
-        public DbSet<CashBoxBalanceSnapshot> CashBoxBalanceSnapshots { get; set; }
+        public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
+        public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
         public DbSet<CashBoxTransactionHistory> CashBoxTransactionHistories { get; set; }   
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Party> Parties { get; set; }
-        public DbSet<PartyOpeningBalance> PartyOpeningBalances { get; set; }
-        public DbSet<PartyBalanceSnapshot> PartyBalanceSnapshots { get; set; }
+        public DbSet<PartyOpening> PartyOpenings { get; set; }
+        public DbSet<PartySummary> PartySummaries { get; set; }
         public DbSet<PartyTransactionHistory> PartyTransactionHistories { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Stock> Stocks { get; set; }

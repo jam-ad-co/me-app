@@ -17,13 +17,13 @@ namespace App.Infrastructures.Persistence.Entities.Common.PartyTransactionHistor
             return await ApplicationDbContext.GenerateNextSequenceAsync<PartyTransactionHistory>(cancellationToken);
         }
 
-        public async Task<bool> ReferenceExistsAsync(PartyTransactionHistoryType type, long referenceId, CancellationToken cancellationToken = default)
+        public async Task<bool> ReferenceExistsAsync(PartyTransactionType type, long referenceId, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.PartyTransactionHistories
                 .AnyAsync(x => x.Type == type && x.ReferenceId == referenceId, cancellationToken);
         }
 
-        public async Task<PartyTransactionHistory> GetByReferenceAsync(PartyTransactionHistoryType type, long referenceId, CancellationToken cancellationToken = default)
+        public async Task<PartyTransactionHistory> GetByReferenceAsync(PartyTransactionType type, long referenceId, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.PartyTransactionHistories
                 .FirstOrDefaultAsync(x => x.Type == type && x.ReferenceId == referenceId, cancellationToken);

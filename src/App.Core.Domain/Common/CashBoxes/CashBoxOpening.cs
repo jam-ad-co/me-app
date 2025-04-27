@@ -2,13 +2,13 @@
 
 namespace App.Core.Domain.Common.CashBoxes
 {
-    public class CashBoxOpeningBalance : Entity<short>
+    public class CashBoxOpening : Entity<short>
     {
-        private CashBoxOpeningBalance()
+        private CashBoxOpening()
         {
         }
 
-        public CashBoxOpeningBalance(short cashBoxId, short financialPeriodId, decimal openingBalance, DateOnly openingDate, bool isFeedFromClosingOperation)
+        public CashBoxOpening(short cashBoxId, short financialPeriodId, decimal openingBalance, DateOnly openingDate, bool isFeedFromClosingOperation)
         {
             CashBoxId = cashBoxId;
             FinancialPeriodId = financialPeriodId;
