@@ -1,6 +1,4 @@
-﻿using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.CashBoxTransactionHistories;
-using App.Core.Domain.Common.PartyTransactionHistories;
+﻿using App.Core.Domain.Common.CashBoxTransactionHistories;
 using App.Framework.DI;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

@@ -14,7 +14,8 @@ namespace App.Core.Domain.Common.CashBoxes
         {
         }
 
-        public CashBox(short id, string code, string title, bool isActive, int detailedAccountId, short financialPeriodId, decimal openingBalance, DateOnly openingDate)
+        public CashBox(short id, string code, string title, bool isActive, int detailedAccountId, 
+            short financialPeriodId, decimal openingBalance, DateOnly openingDate)
         {
             Id = id;
             Code = code;

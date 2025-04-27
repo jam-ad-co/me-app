@@ -1,12 +1,10 @@
-﻿using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.FinancialPeriods;
+﻿using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.Core.Sequences;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using Dapper;
 using App.Core.Domain.Accounting.DetailedAccounts;
-using App.Core.Domain.Common.BankAccountTransactionHistories;
 using App.Infrastructures.Persistence.Extensions;
 using App.Framework.EntityFrameworkCore.Extensions;
 using App.Core.Domain.Common.Groups;
@@ -18,6 +16,8 @@ using App.Core.Domain.Common.PartyTransactionHistories;
 using App.Core.Domain.Common.CashBoxes;
 using App.Core.Domain.Common.CashBoxTransactionHistories;
 using App.Core.Domain.Common.Stocks;
+using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.BankTransactionHistories;
 
 namespace App.Infrastructures.Persistence
 {
@@ -40,8 +40,10 @@ namespace App.Infrastructures.Persistence
 
         #region Common
 
-        public DbSet<BankAccount> BankAccounts { get; set; }
-        public DbSet<BankAccountTransactionHistory> BankAccountTransactionHistories { get; set; }
+        public DbSet<Bank> Banks { get; set; }
+        public DbSet<BankOpening> BankOpenings { get; set; }
+        public DbSet<BankSummery> BankSummeries { get; set; }
+        public DbSet<BankTransactionHistory> BankTransactionHistories { get; set; }
         public DbSet<CashBox> CashBoxes { get; set; }
         public DbSet<CashBoxOpeningBalance> CashBoxOpeningBalances { get; set; }
         public DbSet<CashBoxBalanceSnapshot> CashBoxBalanceSnapshots { get; set; }

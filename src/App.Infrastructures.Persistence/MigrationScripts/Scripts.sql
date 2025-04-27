@@ -1,32 +1,38 @@
-﻿DROP TRIGGER IF EXISTS Common.TR_BankAccountTransactionHistories_IUD
+﻿DROP TRIGGER IF EXISTS Common.TR_BankTransactionHistories_IUD
 DROP TRIGGER IF EXISTS Common.TR_PartyTransactionHistories_IUD
 DROP TRIGGER IF EXISTS Common.TR_CashBoxTransactionHistories_IUD
 GO
 
-CREATE TRIGGER Common.TR_BankAccountTransactionHistories_IUD
-ON Common.BankAccountTransactionHistories
+CREATE TRIGGER Common.TR_BankTransactionHistories_IUD
+ON Common.BankTransactionHistories
 AFTER INSERT, UPDATE
 AS
 BEGIN
 	;WITH Del AS(
-		SELECT BankAccountId, 
-			   SUM(IncreaseAmount) - SUM(DecreaseAmount) Amount
+		SELECT BankId, 
+			   FinancialPeriodId,
+			   SUM(Credit) Credit,
+			   SUM(Debit) Debit
 			FROM DELETED
-			GROUP BY BankAccountId	
+			GROUP BY BankId, FinancialPeriodId
 	)
-	UPDATE BA
-		SET BA.Balance = BA.Balance - Del.Amount
-		FROM Common.BankAccounts BA INNER JOIN Del ON(BA.Id = Del.BankAccountId)
+	UPDATE BS
+		SET BS.TotalCredits = BS.TotalCredits - Del.Credit,
+		    BS.TotalDebits = BS.TotalDebits - Del.Debit
+		FROM Common.BankSummeries BS INNER JOIN Del ON(BS.FinancialPeriodId = Del.FinancialPeriodId AND BS.BankId = Del.BankId)
 
 	;WITH Ins AS(
-		SELECT BankAccountId, 
-			   SUM(IncreaseAmount) - SUM(DecreaseAmount) Amount
+		SELECT BankId, 
+			   FinancialPeriodId,
+			   SUM(Credit) Credit,
+			   SUM(Debit) Debit
 			FROM INSERTED
-			GROUP BY BankAccountId	
+			GROUP BY BankId, FinancialPeriodId
 	)
-	UPDATE BA
-		SET BA.Balance = BA.Balance + Ins.Amount
-		FROM Common.BankAccounts BA INNER JOIN Ins ON(BA.Id = Ins.BankAccountId)
+	UPDATE BS
+		SET BS.TotalCredits = BS.TotalCredits + Ins.Credit,
+		    BS.TotalDebits = BS.TotalDebits + Ins.Debit
+		FROM Common.BankSummeries BS INNER JOIN Ins ON(BS.FinancialPeriodId = Ins.FinancialPeriodId AND BS.BankId = Ins.BankId)
 END
 GO
 

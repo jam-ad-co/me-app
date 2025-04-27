@@ -1,6 +1,4 @@
-﻿using App.Core.Domain.Common.PartyTransactionHistories;
-
-namespace App.Core.Domain.Common.CashBoxTransactionHistories
+﻿namespace App.Core.Domain.Common.CashBoxTransactionHistories
 {
     public interface ICashBoxTransactionHistoriesRepository : IRepository<CashBoxTransactionHistory, long>
     {
