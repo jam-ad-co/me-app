@@ -44,5 +44,4 @@ namespace App.Presentation.Api.Area.Common.Controllers.v1
             return ApiResponse.NoContent();
         }
     }
-
 }

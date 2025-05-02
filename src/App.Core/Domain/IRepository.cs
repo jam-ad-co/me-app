@@ -8,8 +8,8 @@ namespace App.Core.Domain
         Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default);
         IQueryable<TEntity> GetAll();
         Task<TEntity> GetAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
-        Task AddAsync(TEntity bank, CancellationToken cancellationToken = default);
-        Task UpdateAsync(TEntity bank, CancellationToken cancellationToken = default);
-        Task RemoveAsync(TEntity bank, CancellationToken cancellationToken = default);
+        Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default);
     }
 }

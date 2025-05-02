@@ -1,5 +1,4 @@
 ﻿using App.Framework.Domain.Entities;
-using System.Collections;
 
 namespace App.Framework.Validation.Throw
 {
@@ -70,6 +69,25 @@ namespace App.Framework.Validation.Throw
             where T : IHaveNumberVersion
         {
             if (value.Version != version)
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+    }
+
+    public static partial class StringValidators
+    {
+        public static ValidationResult IsNullOrWhiteSpace(this string value, string message = null)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+
+        public static ValidationResult IsNullOrEmpty(this string value, string message = null)
+        {
+            if (string.IsNullOrEmpty(value))
                 return ValidationResult.Failure(message);
 
             return ValidationResult.Success();

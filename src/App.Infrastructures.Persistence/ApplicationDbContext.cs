@@ -18,6 +18,7 @@ using App.Core.Domain.Common.CashBoxTransactionHistories;
 using App.Core.Domain.Common.Stocks;
 using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Common.BankTransactionHistories;
+using App.Core.Domain.Common.Items;
 
 namespace App.Infrastructures.Persistence
 {
@@ -50,6 +51,9 @@ namespace App.Infrastructures.Persistence
         public DbSet<CashBoxTransactionHistory> CashBoxTransactionHistories { get; set; }   
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
+        public DbSet<Item> Items { get; set; }
+        public DbSet<ItemCode> ItemCodes { get; set; }
+        public DbSet<ItemUnit> ItemUnits { get; set; }
         public DbSet<Party> Parties { get; set; }
         public DbSet<PartyOpening> PartyOpenings { get; set; }
         public DbSet<PartySummary> PartySummaries { get; set; }
