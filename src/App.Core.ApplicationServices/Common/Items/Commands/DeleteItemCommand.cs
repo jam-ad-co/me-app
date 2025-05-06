@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.Items;
+﻿using App.Core.ApplicationsServices;
+using App.Core.Domain.Common.Items;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -15,7 +16,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public int Id { get; set; }
     }
 
-    public class DeleteItemCommandHandler : CommandHandler<DeleteItemCommand>
+    public class DeleteItemCommandHandler : ApplicationCommandHandler<DeleteItemCommand>
     {
         private readonly IItemsRepository itemsRepository;
 

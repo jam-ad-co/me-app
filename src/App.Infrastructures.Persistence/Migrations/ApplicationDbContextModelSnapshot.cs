@@ -590,6 +590,97 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Groups", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("DefaultDutyPercent")
+                        .HasColumnType("decimal(5, 2)");
+
+                    b.Property<short?>("DefaultStockId")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("DefaultTaxPercent")
+                        .HasColumnType("decimal(5, 2)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<short?>("GroupId")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsExemptFromPurchaseTaxesAndDuties")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsExemptFromSalesTaxesAndDuties")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("MaximumStockLevel")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal?>("MinimumStockLevel")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("PrimaryUnitId")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Items_Code");
+
+                    b.HasIndex("DefaultStockId");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("PrimaryUnitId");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Items_Title");
+
+                    b.ToTable("Items", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
                 {
                     b.Property<int>("Id")
@@ -1023,6 +1114,127 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("FinancialPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Stocks.Stock", null)
+                        .WithMany()
+                        .HasForeignKey("DefaultStockId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Items_Stocks_DefaultStockId");
+
+                    b.HasOne("App.Core.Domain.Common.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Items_Groups_GroupId");
+
+                    b.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("PrimaryUnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Items_Units_PrimaryUnitId");
+
+                    b.OwnsMany("App.Core.Domain.Common.Items.ItemCode", "Codes", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Code")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(32)");
+
+                            b1.Property<bool>("IsPrimary")
+                                .HasColumnType("bit");
+
+                            b1.Property<int>("ItemId")
+                                .HasColumnType("int");
+
+                            b1.Property<short?>("UnitId")
+                                .HasColumnType("smallint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("Code")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_ItemCodes_Code");
+
+                            b1.HasIndex("UnitId");
+
+                            b1.HasIndex("ItemId", "IsPrimary")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_ItemCodes_ItemId_IsPrimary");
+
+                            b1.ToTable("ItemCodes", "Common");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ItemId")
+                                .HasConstraintName("FK_ItemCodes_ItemId");
+
+                            b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                                .WithMany()
+                                .HasForeignKey("UnitId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .HasConstraintName("FK_ItemCodes_UnitId");
+                        });
+
+                    b.OwnsMany("App.Core.Domain.Common.Items.ItemUnit", "Units", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<decimal>("ConversionRate")
+                                .HasColumnType("decimal(19,4)");
+
+                            b1.Property<bool>("IsPrimary")
+                                .HasColumnType("bit");
+
+                            b1.Property<int>("ItemId")
+                                .HasColumnType("int");
+
+                            b1.Property<short>("UnitId")
+                                .HasColumnType("smallint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ItemId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_ItemUnits_ItemId_Primary")
+                                .HasFilter("[IsPrimary] = 1");
+
+                            b1.HasIndex("UnitId");
+
+                            b1.HasIndex("ItemId", "UnitId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_ItemUnits_ItemId_UnitId");
+
+                            b1.ToTable("ItemUnits", "Common");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ItemId")
+                                .HasConstraintName("FK_ItemUnits_ItemId");
+
+                            b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                                .WithMany()
+                                .HasForeignKey("UnitId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_ItemUnits_UnitId");
+                        });
+
+                    b.Navigation("Codes");
+
+                    b.Navigation("Units");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>

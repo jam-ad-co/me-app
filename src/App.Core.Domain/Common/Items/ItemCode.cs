@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Items
 {
-    public class ItemCode : IEntity
+    public class ItemCode : Entity<int>
     {
         private ItemCode() 
         {
@@ -25,6 +25,11 @@ namespace App.Core.Domain.Common.Items
         {
             Code = code;
             UnitId = unitId;
+            IsPrimary = isPrimary;
+        }
+
+        public void Update(bool isPrimary) 
+        {
             IsPrimary = isPrimary;
         }
     }

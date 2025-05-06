@@ -12,10 +12,24 @@ namespace App.Presentation.Api.Area.Common.Models.Items
         public decimal DefaultDutyPercent { get; set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }
         public bool IsExemptFromSalesTaxesAndDuties { get; set; }
+        public decimal? MinimumStockLevel { get; set; }
+        public decimal? MaximumStockLevel { get; set; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
         public short? DefaultStockId { get; set; }
-        public List<(string code, short? unitId)> ExtraCodes { get; set; }
-        public List<(short unitId, decimal conversionRate)> ExtraUnits { get; set; }
+        public List<ExtraCode> ExtraCodes { get; set; }
+        public List<ExtraUnit> ExtraUnits { get; set; }
+
+        public class ExtraCode
+        {
+            public string Code { get; set; }
+            public short? UnitId { get; set; }
+        }
+
+        public class ExtraUnit
+        {
+            public short UnitId { get; set; }
+            public decimal ConversionRate { get; set; }
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿using App.Core.Domain;
+﻿using App.Core.ApplicationsServices;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Units;
 using App.Framework.ApplicationServices;
@@ -9,7 +9,8 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
     {
         public CreateItemCommand(string code, string title, ItemType type, short primaryUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties,
-            bool isExemptFromSalesTaxesAndDuties, string description, bool isActive, short? defaultStockId,
+            bool isExemptFromSalesTaxesAndDuties, decimal? minimumStockLevel, decimal? maximumStockLevel,
+            string description, bool isActive, short? defaultStockId,
             List<(string code, short? unitId)> extraCodes, List<(short unitId, decimal conversionRate)> extraUnits)
         {
             Code = code;
@@ -20,6 +21,8 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
             IsExemptFromSalesTaxesAndDuties = isExemptFromSalesTaxesAndDuties;
+            MinimumStockLevel = minimumStockLevel;
+            MaximumStockLevel = maximumStockLevel;
             Description = description;
             IsActive = isActive;
             DefaultStockId = defaultStockId;
@@ -35,6 +38,8 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public decimal DefaultDutyPercent { get; set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }
         public bool IsExemptFromSalesTaxesAndDuties { get; set; }
+        public decimal? MinimumStockLevel { get; }
+        public decimal? MaximumStockLevel { get; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
         public short? DefaultStockId { get; set; }
@@ -42,12 +47,12 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public List<(short unitId, decimal conversionRate)> ExtraUnits { get; set; }
     }
 
-    public class CreateItemCommandHandler : CommandHandler<CreateItemCommand, int>
+    public class CreateItemCommandHandler : ApplicationCommandHandler<CreateItemCommand, int>
     {
-        private readonly IRepository<Item, int> itemsRepository;
+        private readonly IItemsRepository itemsRepository;
         private readonly IUnitsRepository unitsRepository;
 
-        public CreateItemCommandHandler(IRepository<Item, int> itemsRepository, IUnitsRepository unitsRepository)
+        public CreateItemCommandHandler(IItemsRepository itemsRepository, IUnitsRepository unitsRepository)
         {
             this.itemsRepository = itemsRepository;
             this.unitsRepository = unitsRepository;
@@ -61,9 +66,11 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             // TODO: check units exists
 
             var id = await itemsRepository.GenerateNextIdAsync(cancellationToken);
+
             var item = new Item(id, command.Code, command.Title, command.Type, command.PrimaryUnitId, command.DefaultTaxPercent,
                 command.DefaultDutyPercent, command.IsExemptFromPurchaseTaxesAndDuties, command.IsExemptFromSalesTaxesAndDuties, 
-                command.Description, command.IsActive, command.DefaultStockId, command.ExtraCodes, command.ExtraUnits);
+                command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultStockId, 
+                command.ExtraCodes, command.ExtraUnits);
 
             await itemsRepository.AddAsync(item, cancellationToken);
 

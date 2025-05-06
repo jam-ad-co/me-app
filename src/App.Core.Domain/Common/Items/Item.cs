@@ -12,9 +12,14 @@ namespace App.Core.Domain.Common.Items
         private List<ItemCode> codes = [];
         private List<ItemUnit> units = [];
 
+        private Item() 
+        {
+        }
+
         public Item(int id, string code, string title, ItemType type, short primaryUnitId,
-            decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties,
-            bool isExemptFromSalesTaxesAndDuties, string description, bool isActive, short? defaultStockId,
+            decimal defaultTaxPercent, decimal defaultDutyPercent, 
+            bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId,
             List<(string code, short? unitId)> extraCodes, List<(short unitId, decimal conversionRate)> extraUnits)
         {
             extraCodes.RemoveDuplicatesBy(x => x.code);
@@ -29,6 +34,8 @@ namespace App.Core.Domain.Common.Items
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
             IsExemptFromSalesTaxesAndDuties = isExemptFromSalesTaxesAndDuties;
+            MinimumStockLevel = minimumStockLevel;
+            MaximumStockLevel = maximumStockLevel;
             Description = description;
             IsActive = isActive;
             DefaultStockId = type == ItemType.Service ? null : defaultStockId;
@@ -74,17 +81,26 @@ namespace App.Core.Domain.Common.Items
 
        
         public void Update(string code, string title, short primaryUnitId,
-            decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties,
-            bool isExemptFromSalesTaxesAndDuties, string description, bool isActive, short? defaultStockId,
+            decimal defaultTaxPercent, decimal defaultDutyPercent, 
+            bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId,
             List<(string code, short? unitId)> extraCodes, List<(short unitId, decimal conversionRate)> extraUnits)
         {
-            extraCodes.RemoveDuplicatesBy(x => x.code);
-            extraUnits.RemoveDuplicatesBy(x => x.unitId);
+            extraCodes.RemoveDuplicatesBy(x => x.code);            
 
             if (Code != code) 
             {
-                var primaryCode = codes.FirstOrDefault(x => x.Code == Code);
-                primaryCode.Update(code, primaryUnitId, true);
+                
+                var newPrimaryCode = codes.FirstOrDefault(x => x.Code == code);
+                var oldPrimaryCode = codes.FirstOrDefault(x => x.Code == Code);
+                
+                if (newPrimaryCode is not null)
+                    codes.Remove(newPrimaryCode);
+
+                if (oldPrimaryCode is not null)
+                    codes.Remove(oldPrimaryCode);
+
+                codes.Add(new(Id, code, primaryUnitId, true));
             }
 
             codes.RemoveWhere(c => c.IsPrimary == false && !extraCodes.Any(ec => c.Code == ec.code));
@@ -101,10 +117,20 @@ namespace App.Core.Domain.Common.Items
                     oldCode.Update(extraCode.code, extraCode.unitId, false);
             }
 
+            extraUnits.RemoveDuplicatesBy(x => x.unitId);
+
             if (PrimaryUnitId != primaryUnitId) 
             {
-                var primaryUnit = units.FirstOrDefault(x => x.UnitId == primaryUnitId);
-                primaryUnit.Update(primaryUnitId, 1, true);
+                var oldPrimaryUnit = units.FirstOrDefault(x => x.UnitId == PrimaryUnitId);
+                var newPrimaryUnit = units.FirstOrDefault(x => x.UnitId == primaryUnitId);
+
+                if(oldPrimaryUnit is not null)
+                    units.Remove(oldPrimaryUnit);
+
+                if (newPrimaryUnit is not null)
+                    units.Remove(newPrimaryUnit);
+
+                units.Add(new(Id, primaryUnitId, 1, true));
             }
 
             units.RemoveWhere(u => u.IsPrimary == false && !extraUnits.Any(eu => eu.unitId == u.UnitId));
@@ -128,6 +154,8 @@ namespace App.Core.Domain.Common.Items
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
             IsExemptFromSalesTaxesAndDuties = isExemptFromSalesTaxesAndDuties;
+            MinimumStockLevel = minimumStockLevel;
+            MaximumStockLevel = maximumStockLevel;
             Description = description;
             IsActive = isActive;
             DefaultStockId = Type == ItemType.Service ? null : defaultStockId;

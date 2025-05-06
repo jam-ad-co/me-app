@@ -12,21 +12,12 @@ namespace App.Presentation.Api.Area.Common.Controllers.v1
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CreateItemRequest request, CancellationToken cancellationToken)
         {
-            var command = new CreateItemCommand(
-                request.Code,
-                request.Title,
-                request.Type,
-                request.PrimaryUnitId,
-                request.DefaultTaxPercent,
-                request.DefaultDutyPercent,
-                request.IsExemptFromPurchaseTaxesAndDuties,
-                request.IsExemptFromSalesTaxesAndDuties,
-                request.Description,
-                request.IsActive,
-                request.DefaultStockId,
-                request.ExtraCodes,
-                request.ExtraUnits
-            );
+            var command = new CreateItemCommand(request.Code, request.Title, request.Type, request.PrimaryUnitId, request.DefaultTaxPercent,
+                request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
+                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultStockId, 
+                request.ExtraCodes.Select(x => (x.Code, x.UnitId)).ToList(), 
+                request.ExtraUnits.Select(x => (x.UnitId, x.ConversionRate)).ToList());
+
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);
@@ -35,22 +26,13 @@ namespace App.Presentation.Api.Area.Common.Controllers.v1
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdateItemRequest request, CancellationToken cancellationToken)
         {
-            var command = new UpdateItemCommand(
-                id,
-                request.Code,
-                request.Title,
-                request.PrimaryUnitId,
-                request.DefaultTaxPercent,
-                request.DefaultDutyPercent,
-                request.IsExemptFromPurchaseTaxesAndDuties,
-                request.IsExemptFromSalesTaxesAndDuties,
-                request.Description,
-                request.IsActive,
-                request.DefaultStockId,
-                request.ExtraCodes,
-                request.ExtraUnits,
-                request.Version
-            );
+            var command = new UpdateItemCommand(id, request.Code, request.Title, request.PrimaryUnitId, request.DefaultTaxPercent,
+                request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
+                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultStockId,
+                request.ExtraCodes.Select(x => (x.Code, x.UnitId)).ToList(),
+                request.ExtraUnits.Select(x => (x.UnitId, x.ConversionRate)).ToList(),
+                request.Version);
+
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

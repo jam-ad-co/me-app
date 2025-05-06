@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.Items;
+﻿using App.Core.ApplicationsServices;
+using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Units;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
@@ -8,9 +9,9 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 {
     public class UpdateItemCommand : ICommand
     {
-        public UpdateItemCommand(int id, string code, string title, short primaryUnitId,
-            decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties,
-            bool isExemptFromSalesTaxesAndDuties, string description, bool isActive, short? defaultStockId,
+        public UpdateItemCommand(int id, string code, string title, short primaryUnitId, decimal defaultTaxPercent, decimal defaultDutyPercent, 
+            bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties,
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId,
             List<(string code, short? unitId)> extraCodes, List<(short unitId, decimal conversionRate)> extraUnits, int version)
         {
             Id = id;
@@ -21,6 +22,8 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
             IsExemptFromSalesTaxesAndDuties = isExemptFromSalesTaxesAndDuties;
+            MinimumStockLevel = minimumStockLevel;
+            MaximumStockLevel = maximumStockLevel;
             Description = description;
             IsActive = isActive;
             DefaultStockId = defaultStockId;
@@ -37,6 +40,8 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public decimal DefaultDutyPercent { get; set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }
         public bool IsExemptFromSalesTaxesAndDuties { get; set; }
+        public decimal? MinimumStockLevel { get; }
+        public decimal? MaximumStockLevel { get; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
         public short? DefaultStockId { get; set; }
@@ -45,7 +50,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public int Version { get; set; }
     }
 
-    public class UpdateItemCommandHandler : CommandHandler<UpdateItemCommand>
+    public class UpdateItemCommandHandler : ApplicationCommandHandler<UpdateItemCommand>
     {
         private readonly IItemsRepository itemsRepository;
         private readonly IUnitsRepository unitsRepository;
@@ -70,7 +75,8 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
             item.Update(command.Code, command.Title, command.PrimaryUnitId, command.DefaultTaxPercent,
                 command.DefaultDutyPercent, command.IsExemptFromPurchaseTaxesAndDuties, command.IsExemptFromSalesTaxesAndDuties,
-                command.Description, command.IsActive, command.DefaultStockId, command.ExtraCodes, command.ExtraUnits);
+                command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, 
+                command.DefaultStockId, command.ExtraCodes, command.ExtraUnits);
 
             await itemsRepository.UpdateAsync(item, cancellationToken);
         }

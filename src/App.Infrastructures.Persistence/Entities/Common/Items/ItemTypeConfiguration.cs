@@ -104,9 +104,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
             {
                 code.ToTable(nameof(ApplicationDbContext.ItemCodes), Schemas.Common);
 
-                code.WithOwner().HasForeignKey("ItemId");
+                code.WithOwner()
+                    .HasForeignKey("ItemId")
+                    .HasConstraintName("FK_ItemCodes_ItemId");
 
-                code.HasKey(x => new { x.ItemId, x.Code });
+                code.HasKey(x => x.Id);
 
                 code.Property(x => x.Code)
                     .IsRequired()
@@ -125,6 +127,14 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
                     .IsRequired(false)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ItemCodes_UnitId");
+
+                code.HasIndex(x => x.Code)
+                    .IsUnique()
+                    .HasDatabaseName("UIX_ItemCodes_Code");
+
+                code.HasIndex(x => new { x.ItemId, x.IsPrimary } )
+                    .IsUnique()
+                    .HasDatabaseName("UIX_ItemCodes_ItemId_IsPrimary");
             });
 
             builder.OwnsMany(x => x.Units, unit =>
@@ -132,9 +142,10 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
                 unit.ToTable(nameof(ApplicationDbContext.ItemUnits), Schemas.Common);
 
                 unit.WithOwner()
-                    .HasForeignKey(x => x.ItemId);
+                    .HasForeignKey(x => x.ItemId)
+                    .HasConstraintName("FK_ItemUnits_ItemId");
 
-                unit.HasKey(x => new { x.ItemId, x.UnitId });
+                unit.HasKey(x => x.Id);
 
                 unit.Property(x => x.UnitId)
                     .IsRequired();
@@ -152,6 +163,15 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
                     .IsRequired()
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ItemUnits_UnitId");
+
+                unit.HasIndex(x => new { x.ItemId, x.UnitId })
+                    .IsUnique()
+                    .HasDatabaseName("UIX_ItemUnits_ItemId_UnitId");
+
+                unit.HasIndex(x => x.ItemId)
+                    .IsUnique()
+                    .HasFilter("[IsPrimary] = 1")
+                    .HasDatabaseName("UIX_ItemUnits_ItemId_Primary");
             });
         }
     }
