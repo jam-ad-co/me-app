@@ -4,7 +4,7 @@ namespace App.Core.Domain.Common.Units
 {
     public static class UnitExceptions
     {
-        public static FieldConflictExceptions UnitTitleConflictException()
-            => FieldConflictExceptions.Create("واحد اندازه‌گیری", "عنوان");
+        public static FieldConflictException UnitTitleConflictException()
+            => FieldConflictException.Create("واحد اندازه‌گیری", "عنوان");
     }
 }

@@ -1,0 +1,51 @@
+﻿using App.Core.Domain.Entites;
+using App.Framework.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+
+namespace App.Core.Domain.Core.Identity
+{
+    public class User : IdentityUser<int>, IHaveNumberVersion, IAuditableEntity
+    {
+        public string DisplayName { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsDeleted { get; set; }
+        public int Version { get; set; }
+        public short CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public short ModifiedBy { get; set; }
+        public DateTime ModifiedAt { get; set; }
+    }
+
+    public class UserClaim : IdentityUserClaim<int> 
+    {
+    }
+
+    public class Role : IdentityRole<int>, IHaveNumberVersion, IAuditableEntity 
+    {
+        public bool IsActive { get; set; }
+        public int Version { get; set; }
+        public short CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public short ModifiedBy { get; set; }
+        public DateTime ModifiedAt { get; set; }
+    }
+
+    public class RoleClaim : IdentityRoleClaim<int> 
+    {
+    }
+
+    public class UserRole : IdentityUserRole<int> 
+    {
+    }
+
+    public class UserLogin : IdentityUserLogin<int> 
+    {
+    }
+
+    public class UserToken : IdentityUserToken<int> 
+    {
+        public DateTime ExpiresAt { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+}

@@ -20,6 +20,10 @@ namespace App.Presentation.Api.Middlewares
             {
                 await _next(httpContext);
             }
+            catch (BadRequestException ex) 
+            {
+                await HandleBadRequestExceptionAsync(httpContext, ex);
+            }
             catch (UserFriendlyException ex)
             {
                 await HandleUserFrienlyExceptionAsync(httpContext, ex);
@@ -33,6 +37,12 @@ namespace App.Presentation.Api.Middlewares
         private async Task HandleUserFrienlyExceptionAsync(HttpContext context, UserFriendlyException exception)
         {
             var response = ApiResponse.Error(exception.Message, exception.ErrorCode);
+            await WriteResponse(context, exception.StatusCode, response);
+        }
+
+        private async Task HandleBadRequestExceptionAsync(HttpContext context, BadRequestException exception)
+        {
+            var response = ApiResponse.Error(exception.Message, exception.ErrorCode, exception.ValidationResult);
             await WriteResponse(context, exception.StatusCode, response);
         }
 

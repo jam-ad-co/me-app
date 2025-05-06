@@ -10,10 +10,10 @@ namespace App.Core.Domain.Accounting.Accounts
         public static BusinessException SubsidiaryAccountCannotHaveChildrenException() 
             => BusinessException.Create("حساب معین نمی تواند زیرمجموعه داشته باشد.");
 
-        public static FieldConflictExceptions AccountCodeConflictException() 
-            => FieldConflictExceptions.Create("حساب", "کد");
+        public static FieldConflictException AccountCodeConflictException() 
+            => FieldConflictException.Create("حساب", "کد");
 
-        public static FieldConflictExceptions AccountTitleConflictException() 
-            => FieldConflictExceptions.Create("حساب", "عنوان");
+        public static FieldConflictException AccountTitleConflictException() 
+            => FieldConflictException.Create("حساب", "عنوان");
     }
 }

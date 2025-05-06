@@ -15,7 +15,7 @@ namespace App.Core
             { DefaultMessages.Keys.Errors.UnprocessableEntity, "اطلاعات وارد شده صحیح نیست." },
             { DefaultMessages.Keys.Errors.Conflict, "اطلاعات مشابه وجود دارد." },
             { DefaultMessages.Keys.Errors.Concurrency, "اطلاعات توسط کاربر دیگری تغییر کرده است. دوباره تلاش کنید." },
-            { FieldConflictExceptions.MessageKey, "{0} دیگری با همین {1} وجود دارد." },
+            { FieldConflictException.MessageKey, "{0} دیگری با همین {1} وجود دارد." },
         };
     }
 }

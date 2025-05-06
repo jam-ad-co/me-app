@@ -4,7 +4,7 @@ namespace App.Core.Domain.Common.Parties
 {
     public static class PartyExceptions
     {
-        public static FieldConflictExceptions PartyCodeConflictException() =>
-            FieldConflictExceptions.Create("طرف حساب", "کد");
+        public static FieldConflictException PartyCodeConflictException() =>
+            FieldConflictException.Create("طرف حساب", "کد");
     }
 }

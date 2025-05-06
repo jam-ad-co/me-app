@@ -1,5 +1,6 @@
 ﻿using App.Core;
 using App.Core.ApplicationsServices;
+using App.Core.Domain.Core.Identity;
 using App.Framework;
 using App.Framework.ApplicationServices;
 using App.Framework.ApplicationServices.Pipeline;
@@ -9,11 +10,16 @@ using App.Framework.Domain.Uow;
 using App.Framework.EntityFrameworkCore.Interceptors;
 using App.Framework.EntityFrameworkCore.Uow;
 using App.Infrastructures.Persistence;
+using App.Infrastructures.Persistence.Entities.Core.Identity;
 using App.Infrastructures.Persistence.Interceptors;
 using App.Presentation.Api.Middlewares;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +57,50 @@ builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
         .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>());
 });
 
+
+builder.Services.AddIdentity<User, Role>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 6;
+
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
+
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddErrorDescriber<PersianIdentityErrorDescriber>()
+.AddDefaultTokenProviders();
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false;
+    options.SaveToken = true;
+
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"])
+        ),
+        ClockSkew = TimeSpan.Zero
+    };
+});
 #endregion
 
 var app = builder.Build();

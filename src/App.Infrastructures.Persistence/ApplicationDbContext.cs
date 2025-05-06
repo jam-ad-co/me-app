@@ -19,10 +19,12 @@ using App.Core.Domain.Common.Stocks;
 using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Common.BankTransactionHistories;
 using App.Core.Domain.Common.Items;
+using App.Core.Domain.Core.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace App.Infrastructures.Persistence
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<User, Role, int, UserClaim, UserRole, UserLogin, RoleClaim, UserToken>
     {
         public ApplicationDbContext(DbContextOptions options) : base(options)
         {

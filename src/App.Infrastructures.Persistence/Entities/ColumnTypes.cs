@@ -5,5 +5,6 @@
         public const string Money = "decimal(19, 4)";
         public const string Inventory = "decimal(19, 4)";
         public const string Percent = "decimal(5, 2)";
+        public const string DateTime = "datetime2(0)";
     }
 }

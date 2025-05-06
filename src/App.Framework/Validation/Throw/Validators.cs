@@ -12,6 +12,13 @@ namespace App.Framework.Validation.Throw
 
             return ValidationResult.Success();
         }
+        public static ValidationResult IfNotNull<TValue>(this TValue value, string message = null)
+        {
+            if (value is not null)
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
     }
 
     public static partial class Validators

@@ -6,7 +6,7 @@ namespace App.Framework.Exceptions
     public class BadRequestException : UserFriendlyException
     {
         private const string MessageKey = DefaultMessages.Keys.Errors.BadRequest;
-        private const int DefaultStatusCode = StatusCodes.Status401Unauthorized;
+        private const int DefaultStatusCode = StatusCodes.Status400BadRequest;
         private const string DefaultErrorCode = "bad_request";
 
         public BadRequestException(ValidationResult validationResult = null)

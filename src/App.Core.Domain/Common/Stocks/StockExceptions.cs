@@ -4,9 +4,9 @@ namespace App.Core.Domain.Common.Stocks
 {
     public static class StockExceptions
     {
-        public static FieldConflictExceptions StockCodeConflictException() => FieldConflictExceptions.Create("انبار", "کد");
+        public static FieldConflictException StockCodeConflictException() => FieldConflictException.Create("انبار", "کد");
 
-        public static FieldConflictExceptions StockTitleConflictException() => FieldConflictExceptions.Create("انبار", "عنوان");
+        public static FieldConflictException StockTitleConflictException() => FieldConflictException.Create("انبار", "عنوان");
     }
 
 }

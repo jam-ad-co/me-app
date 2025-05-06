@@ -4,10 +4,10 @@ namespace App.Core.Domain.Common.Items
 {
     public static class ItemExceptions
     {
-        public static FieldConflictExceptions ItemTitleConflictException() =>
-            FieldConflictExceptions.Create("کالا", "عنوان");
+        public static FieldConflictException ItemTitleConflictException() =>
+            FieldConflictException.Create("کالا", "عنوان");
 
-        public static FieldConflictExceptions ItemCodeConflictException(string code) =>
-            FieldConflictExceptions.Create("کالا", $"({code}) کد");
+        public static FieldConflictException ItemCodeConflictException(string code) =>
+            FieldConflictException.Create("کالا", $"({code}) کد");
     }
 }
