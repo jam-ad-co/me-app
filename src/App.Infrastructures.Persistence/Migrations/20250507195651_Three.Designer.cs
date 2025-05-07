@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250506200957_Three")]
+    [Migration("20250507195651_Three")]
     partial class Three
     {
         /// <inheritdoc />
@@ -1208,6 +1208,43 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("UserLogins", "Core");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Core.Identity.UserRefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_UserRefreshTokens_Token");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserRefreshTokens", "Core");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Core.Identity.UserRole", b =>
                 {
                     b.Property<int>("UserId")
@@ -1233,15 +1270,6 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2(0)");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime2(0)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
 
                     b.Property<string>("Value")
                         .HasColumnType("nvarchar(max)");
@@ -1574,6 +1602,16 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Core.Identity.UserRefreshToken", b =>
+                {
+                    b.HasOne("App.Core.Domain.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_UserRefreshTokens_UserId");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.UserRole", b =>

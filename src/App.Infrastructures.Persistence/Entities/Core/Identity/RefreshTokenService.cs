@@ -2,7 +2,6 @@
 using App.Framework.DI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System.Security.Cryptography;
 
 namespace App.Infrastructures.Persistence.Entities.Core.Identity
 {
@@ -11,44 +10,35 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         private readonly ApplicationDbContext context;
         private readonly IConfiguration configuration;
+        private readonly IUserRefreshTokensRepository userRefreshTokensRepository;
 
-        public RefreshTokenService(ApplicationDbContext context, IConfiguration configuration)
+        public RefreshTokenService(ApplicationDbContext context, 
+            IConfiguration configuration, 
+            IUserRefreshTokensRepository userRefreshTokensRepository)
         {
             this.context = context;
             this.configuration = configuration;
+            this.userRefreshTokensRepository = userRefreshTokensRepository;
         }
 
         public async Task<(string Token, DateTime ExpiresAt)> GenerateAndStoreAsync(User user)
         {
-            var refreshToken = GenerateRefreshToken();
-            var expiresAt = DateTime.UtcNow.AddDays(int.Parse(configuration["Jwt:RefreshTokenExpiresInDays"])); 
+            var refreshToken = userRefreshTokensRepository.GenerateToken();
+            var expiresAt = DateTime.UtcNow.AddDays(int.Parse(configuration["Jwt:RefreshTokenExpiresInDays"]));
 
-            var refreshTokenEntity = new UserToken
+            var refreshTokenEntity = new UserRefreshToken
             {
-                LoginProvider = "password",
-                Name = "refresh_token",
                 UserId = user.Id,
-                Value = refreshToken,
+                Token = refreshToken,
                 ExpiresAt = expiresAt,
                 CreatedAt = DateTime.UtcNow,
                 IsActive = true
             };
 
-            context.UserTokens.Add(refreshTokenEntity);
+            await context.UserRefreshTokens.AddAsync(refreshTokenEntity);
             await context.SaveChangesAsync();
 
             return (refreshToken, expiresAt);
-        }
-
-        private string GenerateRefreshToken()
-        {
-            var randomBytes = new byte[32];
-            using (var rng = RandomNumberGenerator.Create())
-            {
-                rng.GetBytes(randomBytes);
-            }
-
-            return Convert.ToBase64String(randomBytes);
         }
     }
 

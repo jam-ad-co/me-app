@@ -44,6 +44,12 @@ namespace App.Core.Domain.Core.Identity
 
     public class UserToken : IdentityUserToken<int> 
     {
+    }
+
+    public class UserRefreshToken : Entity<int>
+    {
+        public int UserId { get; set; }
+        public string Token { get; set; }
         public DateTime ExpiresAt { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }

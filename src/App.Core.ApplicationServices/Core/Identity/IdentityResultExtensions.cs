@@ -20,9 +20,9 @@ namespace App.Core.ApplicationServices.Core.Identity
                 return;
 
             if (string.IsNullOrEmpty(message))
-                throw new BadRequestException(result.ToValidationResult());
+                throw BadRequestException.Create(result.ToValidationResult());
             else
-                throw new BadRequestException(message, result.ToValidationResult());
+                throw BadRequestException.Create(message, result.ToValidationResult());
         }
     }
 }

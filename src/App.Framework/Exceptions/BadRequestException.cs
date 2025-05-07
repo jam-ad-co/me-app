@@ -26,5 +26,8 @@ namespace App.Framework.Exceptions
         }
 
         public ValidationResult ValidationResult { get; private set; }
+
+        public static BadRequestException Create(string message, ValidationResult validationResult = null) => new(message, validationResult);
+        public static BadRequestException Create(ValidationResult validationResult = null) => new(validationResult);
     }
 }

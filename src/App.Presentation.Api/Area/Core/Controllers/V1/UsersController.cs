@@ -19,15 +19,5 @@ namespace App.Presentation.Api.Area.Core.Controllers.V1
 
             return ApiResponse.Ok(result);
         }
-
-        [HttpPost("login")]
-        public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request, CancellationToken cancellationToken)
-        {
-            var command = new LoginUserCommand(request.UserName, request.Password);
-
-            var result = await CommandPipeline.SendAsync(command, cancellationToken);
-
-            return ApiResponse.Ok(result);
-        }
     }
 }

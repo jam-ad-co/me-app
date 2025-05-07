@@ -31,7 +31,10 @@ namespace App.Infrastructures.Persistence
         }
 
         #region Core
+
         public DbSet<Sequence> Sequences { get; set; }
+        public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+
         #endregion
 
         #region Accounting
