@@ -32,5 +32,11 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
             return await applicationDbContext.UserRefreshTokens
                 .FirstOrDefaultAsync(x => x.Token == refreshToken);
         }
+
+        public async Task AddAsync(UserRefreshToken entity, CancellationToken cancellationToken = default) 
+        {
+            await applicationDbContext.UserRefreshTokens
+                .AddAsync(entity);
+        }
     }
 }

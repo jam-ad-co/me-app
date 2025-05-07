@@ -2,7 +2,8 @@
 {
     public interface IUserRefreshTokensRepository
     {
-        Task<UserRefreshToken> GetRefreshTokenByTokenAsync(string refreshToken, CancellationToken cancellationToken);
         string GenerateToken();
+        Task<UserRefreshToken> GetRefreshTokenByTokenAsync(string refreshToken, CancellationToken cancellationToken);
+        Task AddAsync(UserRefreshToken entity, CancellationToken cancellationToken = default);
     }
 }

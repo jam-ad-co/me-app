@@ -9,18 +9,21 @@ using System.Text;
 
 namespace App.Infrastructures.Persistence.Entities.Core.Identity
 {
-    [ServiceRegistration(serviceType: typeof(IJwtTokenGenerator), lifetime: ServiceLifetime.Singleton)]
-    public class JwtTokenGenerator : IJwtTokenGenerator
+    [ServiceRegistration(serviceType: typeof(ITokenProvider), lifetime: ServiceLifetime.Scoped)]
+    public class TokenProvider : ITokenProvider
     {
         private readonly IConfiguration configuration;
+        private readonly IUserRefreshTokensRepository userRefreshTokensRepository;
         private readonly SigningCredentials signingCredentials;
         private readonly string issuer;
         private readonly string audience;
         private readonly int expiryDurationInMinutes;
 
-        public JwtTokenGenerator(IConfiguration configuration)
+        public TokenProvider(IConfiguration configuration, 
+            IUserRefreshTokensRepository userRefreshTokensRepository)
         {
             this.configuration = configuration;
+            this.userRefreshTokensRepository = userRefreshTokensRepository;
             issuer = configuration["Jwt:Issuer"];
             audience = configuration["Jwt:Audience"];
             expiryDurationInMinutes = Convert.ToInt32(configuration["Jwt:TokenExpiresInMinutes"]);
@@ -58,6 +61,25 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
             var token = tokenHandler.WriteToken(securityToken);
 
             return (token, expirationTime);
+        }
+
+        public async Task<UserRefreshToken> GenerateRefreshTokenAsync(User user, CancellationToken cancellationToken)
+        {
+            var refreshToken = userRefreshTokensRepository.GenerateToken();
+            var expiresAt = DateTime.UtcNow.AddDays(int.Parse(configuration["Jwt:RefreshTokenExpiresInDays"]));
+
+            var refreshTokenEntity = new UserRefreshToken
+            {
+                UserId = user.Id,
+                Token = refreshToken,
+                ExpiresAt = expiresAt,
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            await userRefreshTokensRepository.AddAsync(refreshTokenEntity, cancellationToken);
+
+            return refreshTokenEntity;
         }
     }
 }

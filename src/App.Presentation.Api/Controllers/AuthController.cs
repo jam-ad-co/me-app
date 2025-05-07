@@ -1,7 +1,6 @@
 ﻿using App.Core.ApplicationServices.Core.Identity.Commands;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Controllers
@@ -10,7 +9,6 @@ namespace App.Presentation.Api.Controllers
     public class AuthController : ApplicationController
     {
         [HttpPost("login")]
-        [AllowAnonymous]
         public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request, CancellationToken cancellationToken)
         {
             var command = new LoginUserCommand(request.UserName, request.Password);

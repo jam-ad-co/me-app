@@ -21,24 +21,21 @@ namespace App.Core.ApplicationServices.Core.Identity.Commands
     {
         private readonly UserManager<User> userManager;
         private readonly SignInManager<User> signInManager;
+        private readonly ITokenProvider tokenProvider;
         private readonly IUserRefreshTokensRepository userTokensRepository;
         private readonly IUsersRepository usersRepository;
-        private readonly IJwtTokenGenerator tokenGenerator;
-        private readonly IRefreshTokenService refreshTokenService;
 
         public RefreshTokenCommandHandler(IUserRefreshTokensRepository userTokensRepository,
             IUsersRepository usersRepository,
             UserManager<User> userManager,
             SignInManager<User> signInManager,
-            IJwtTokenGenerator tokenGenerator,
-            IRefreshTokenService refreshTokenService)
+            ITokenProvider tokenProvider)
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
+            this.tokenProvider = tokenProvider;
             this.userTokensRepository = userTokensRepository;
             this.usersRepository = usersRepository;
-            this.tokenGenerator = tokenGenerator;
-            this.refreshTokenService = refreshTokenService;
         }
 
         public override async Task<LoginUserResultDto> HandleAsync(RefreshTokenCommand command, CancellationToken cancellationToken = default)
@@ -61,13 +58,13 @@ namespace App.Core.ApplicationServices.Core.Identity.Commands
                 "users.create",
                 "users.delete"
             };
-            var jwt = tokenGenerator.GenerateJwtToken(user, permissions);
-            var refreshToken = await refreshTokenService.GenerateAndStoreAsync(user);
+            var jwt = tokenProvider.GenerateJwtToken(user, permissions);
+            var refreshToken = await tokenProvider.GenerateRefreshTokenAsync(user, cancellationToken);
 
             return new LoginUserResultDto
             {
-                Token = jwt.Token,
-                TokenExpiresAt = jwt.ExpiresAt,
+                AccessToken = jwt.Token,
+                AccessTokenExpiresAt = jwt.ExpiresAt,
 
                 RefreshToken = refreshToken.Token,
                 RefreshTokenExpiresAt = token.ExpiresAt
