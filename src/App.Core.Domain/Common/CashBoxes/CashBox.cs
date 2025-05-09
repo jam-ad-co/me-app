@@ -46,6 +46,7 @@ namespace App.Core.Domain.Common.CashBoxes
         {
             Code = code;
             Title = title;
+            IsActive = isActive;
 
             RaiseUpdatedEvent();
         }

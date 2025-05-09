@@ -21,6 +21,7 @@ using App.Core.Domain.Common.BankTransactionHistories;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Core.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using App.Core.Domain.Common.CostCenters;
 
 namespace App.Infrastructures.Persistence
 {
@@ -53,7 +54,8 @@ namespace App.Infrastructures.Persistence
         public DbSet<CashBox> CashBoxes { get; set; }
         public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
         public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
-        public DbSet<CashBoxTransactionHistory> CashBoxTransactionHistories { get; set; }   
+        public DbSet<CashBoxTransactionHistory> CashBoxTransactionHistories { get; set; }
+        public DbSet<CostCenter> CostCenters { get; set; }
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Item> Items { get; set; }
