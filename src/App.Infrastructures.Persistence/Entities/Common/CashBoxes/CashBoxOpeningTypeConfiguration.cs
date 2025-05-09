@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace App.Infrastructures.Persistence.Entities.Common.CashBoxes
 {
-    internal class CashBoxOpeningBalanceTypeConfiguration : IEntityTypeConfiguration<CashBoxOpening>
+    internal class CashBoxOpeningTypeConfiguration : IEntityTypeConfiguration<CashBoxOpening>
     {
         public void Configure(EntityTypeBuilder<CashBoxOpening> builder)
         {

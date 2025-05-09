@@ -5,7 +5,7 @@ using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
-    internal class PartyOpeningBalanceTypeConfiguration : IEntityTypeConfiguration<PartyOpening>
+    internal class PartyOpeningTypeConfiguration : IEntityTypeConfiguration<PartyOpening>
     {
         public void Configure(EntityTypeBuilder<PartyOpening> builder)
         {

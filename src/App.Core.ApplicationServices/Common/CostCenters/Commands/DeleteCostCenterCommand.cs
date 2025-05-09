@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.CostCenters;
+﻿using App.Core.ApplicationsServices;
+using App.Core.Domain.Common.CostCenters;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -15,7 +16,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
         public short Id { get; set; }
     }
 
-    public class DeleteCostCenterCommandHandler : CommandHandler<DeleteCostCenterCommand>
+    public class DeleteCostCenterCommandHandler : ApplicationCommandHandler<DeleteCostCenterCommand>
     {
         private readonly ICostCentersRepository costCentersRepository;
 

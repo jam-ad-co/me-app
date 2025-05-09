@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.CashBoxes;
+﻿using App.Core.ApplicationsServices;
+using App.Core.Domain.Common.CashBoxes;
 using App.Core.Domain.Common.CostCenters;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
@@ -24,7 +25,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
         public int Version { get; set; }
     }
 
-    public class UpdateCostCenterCommandHandler : CommandHandler<UpdateCostCenterCommand>
+    public class UpdateCostCenterCommandHandler : ApplicationCommandHandler<UpdateCostCenterCommand>
     {
         private readonly ICostCentersRepository costCentersRepository;
 

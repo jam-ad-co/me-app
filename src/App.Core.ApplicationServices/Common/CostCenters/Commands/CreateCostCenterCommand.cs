@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Accounting.DetailedAccounts;
+﻿using App.Core.ApplicationsServices;
+using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.CostCenters;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
@@ -19,7 +20,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
         public bool IsActive { get; set; }
     }
 
-    public class CreateCostCenterCommandHandler : CommandHandler<CreateCostCenterCommand, short>
+    public class CreateCostCenterCommandHandler : ApplicationCommandHandler<CreateCostCenterCommand, short>
     {
         private readonly ICostCentersRepository costCentersRepository;
         private readonly IDetailedAccountsRepository detailedAccountsRepository;

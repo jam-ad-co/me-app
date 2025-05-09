@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace App.Infrastructures.Persistence.Entities.Common.CashBoxes
 {
-    internal class CashBoxBalanceSnapshotTypeConfiguration : IEntityTypeConfiguration<CashBoxSummary>
+    internal class CashBoxSummaryTypeConfiguration : IEntityTypeConfiguration<CashBoxSummary>
     {
         public void Configure(EntityTypeBuilder<CashBoxSummary> builder)
         {

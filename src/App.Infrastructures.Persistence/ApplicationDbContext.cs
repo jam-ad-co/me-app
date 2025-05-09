@@ -22,6 +22,7 @@ using App.Core.Domain.Common.Items;
 using App.Core.Domain.Core.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using App.Core.Domain.Common.CostCenters;
+using App.Core.Domain.Common.Poses;
 
 namespace App.Infrastructures.Persistence
 {
@@ -65,6 +66,9 @@ namespace App.Infrastructures.Persistence
         public DbSet<PartyOpening> PartyOpenings { get; set; }
         public DbSet<PartySummary> PartySummaries { get; set; }
         public DbSet<PartyTransactionHistory> PartyTransactionHistories { get; set; }
+        public DbSet<Pos> Poses { get; set; }
+        public DbSet<PosOpening> PosOpenings { get; set; }
+        public DbSet<PosSummery> PosSummaries { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<Unit> Units { get; set; }

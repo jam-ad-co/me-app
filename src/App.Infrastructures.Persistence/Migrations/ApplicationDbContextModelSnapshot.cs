@@ -923,6 +923,124 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("BankId")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("DetailedAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("TerminalNumber")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BankId");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Poses_Code");
+
+                    b.HasIndex("TerminalNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Poses_TerminalNumber");
+
+                    b.ToTable("Poses", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.PosOpening", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsFeedFromClosingOperation")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<DateTime>("OpeningDate")
+                        .HasColumnType("date");
+
+                    b.Property<short>("PosId")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialPeriodId");
+
+                    b.HasIndex("PosId");
+
+                    b.ToTable("PosOpenings", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.PosSummery", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("PosId")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("TotalCredits")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalDebits")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialPeriodId");
+
+                    b.HasIndex("PosId");
+
+                    b.ToTable("PosSummaries", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.SaleTypes.Entities.SaleType", b =>
                 {
                     b.Property<short>("Id")
@@ -1626,6 +1744,48 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Banks.Bank", null)
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Poses_BankId");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.PosOpening", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Domain.Common.Poses.Pos", null)
+                        .WithMany("Openings")
+                        .HasForeignKey("PosId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_PosOpenings_PosId");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.PosSummery", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.FinancialPeriods.FinancialPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Domain.Common.Poses.Pos", null)
+                        .WithMany("Summaries")
+                        .HasForeignKey("PosId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_PosSummaries_PosId");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>
                 {
                     b.HasOne("App.Core.Domain.Core.Identity.Role", null)
@@ -1707,6 +1867,13 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
+                {
+                    b.Navigation("Openings");
+
+                    b.Navigation("Summaries");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
                 {
                     b.Navigation("Openings");
 

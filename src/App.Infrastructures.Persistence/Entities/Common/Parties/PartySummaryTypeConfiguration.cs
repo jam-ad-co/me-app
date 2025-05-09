@@ -5,7 +5,7 @@ using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
-    internal class PartyBalanceSnapshotTypeConfiguration : IEntityTypeConfiguration<PartySummary>
+    internal class PartySummaryTypeConfiguration : IEntityTypeConfiguration<PartySummary>
     {
         public void Configure(EntityTypeBuilder<PartySummary> builder)
         {
