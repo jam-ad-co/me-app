@@ -13,13 +13,22 @@ namespace App.Framework.EntityFrameworkCore.Interceptors
             this.domainEventPublisher = domainEventPublisher;
         }
 
-        public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+        public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
         {
             var domainEvents = extractDomainEvents(eventData);
-            foreach (var domainEvent in domainEvents) 
+            foreach (var domainEvent in domainEvents)
                 domainEventPublisher.Publish(domainEvent);
 
-            return base.SavingChanges(eventData, result);
+            return base.SavedChanges(eventData, result);
+        }
+
+        public override async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
+        {
+            var domainEvents = extractDomainEvents(eventData);
+            foreach (var domainEvent in domainEvents)
+                await domainEventPublisher.PublishAsync(domainEvent, cancellationToken);
+
+            return await base.SavedChangesAsync(eventData, result, cancellationToken);
         }
 
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)

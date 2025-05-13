@@ -23,6 +23,9 @@ using App.Core.Domain.Core.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using App.Core.Domain.Common.CostCenters;
 using App.Core.Domain.Common.Poses;
+using App.Core.Domain.Treasury.ContextualAccountMappings;
+using App.Core.Domain.Treasury.PredefinedAccountMappings;
+using App.Core.Domain.Treasury.Receipts;
 
 namespace App.Infrastructures.Persistence
 {
@@ -72,6 +75,14 @@ namespace App.Infrastructures.Persistence
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<Unit> Units { get; set; }
+
+        #endregion
+
+        #region Treasury
+
+        public DbSet<ContextualAccountMapping> ContextualAccountMappings { get; set; }
+        public DbSet<PredefinedAccountMapping> PredefinedAccountMappings { get; set; }
+        public DbSet<Receipt> Receipts { get; set; }
 
         #endregion
 
