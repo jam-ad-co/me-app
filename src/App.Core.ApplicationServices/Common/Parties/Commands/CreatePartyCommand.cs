@@ -52,6 +52,7 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
             var id = await partiesRepository.GenerateNextIdAsync(cancellationToken);
             var detailedAccountId = await detailedAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            id = detailedAccountId;
 
             var party = new Party(id, command.DisplayName, command.Code, command.GroupId, command.Type, command.NationalIdentityCode,
                 command.EconomicCode, command.IsActive, detailedAccountId, FinancialPeriodId, command.OpeningBalanceStatus, command.OpeningBalance);

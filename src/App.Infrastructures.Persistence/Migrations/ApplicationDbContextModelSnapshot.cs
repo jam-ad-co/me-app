@@ -1461,10 +1461,63 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Sequences", "Core");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Receive", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ContextualAccountMappingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("DetailedAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<short>("FinantialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SubsidiaryAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("TransactionDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Receives");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Treasury.ContextualAccountMappings.ContextualAccountMapping", b =>
                 {
                     b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(0)");
@@ -1502,7 +1555,10 @@ namespace App.Infrastructures.Persistence.Migrations
             modelBuilder.Entity("App.Core.Domain.Treasury.PredefinedAccountMappings.PredefinedAccountMapping", b =>
                 {
                     b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(0)");

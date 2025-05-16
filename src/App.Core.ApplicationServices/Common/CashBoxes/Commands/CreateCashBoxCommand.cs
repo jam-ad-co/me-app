@@ -45,6 +45,7 @@ namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
 
             var id = await cashBoxesRepository.GenerateNextIdAsync(cancellationToken);
             var detailedAccountId = await detailedAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            id = (short)detailedAccountId; 
             var cashBox = new CashBox(id, command.Code, command.Title, command.IsActive, detailedAccountId, FinancialPeriodId, command.OpeningBalance, command.OpeningDate);
 
             await cashBoxesRepository.AddAsync(cashBox, cancellationToken);

@@ -56,6 +56,7 @@ namespace App.Core.ApplicationServices.Common.Poses
             var financialPeriod = await financialPeriodsRepository.GetAsync(FinancialPeriodId, cancellationToken);
             var id = await posesRepository.GenerateNextIdAsync(cancellationToken);
             var detailedAccountId = await detailedAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            id = (short)detailedAccountId;
 
             var pos = new Pos(id, command.Code, command.TerminalNumber, command.IsActive, command.BankId, detailedAccountId, financialPeriod);
 

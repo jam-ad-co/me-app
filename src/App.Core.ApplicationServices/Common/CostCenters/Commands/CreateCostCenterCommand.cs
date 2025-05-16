@@ -42,6 +42,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
 
             var id = await costCentersRepository.GenerateNextIdAsync(cancellationToken);
             var detailedAccountId = await detailedAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            id = (short)detailedAccountId;
             var costCenter = new CostCenter(id, command.Code, command.Title, command.IsActive, detailedAccountId);
 
             await costCentersRepository.AddAsync(costCenter, cancellationToken);

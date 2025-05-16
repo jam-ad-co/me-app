@@ -2,6 +2,7 @@
 {
     public enum PartyTransactionType 
     {
-        Opening = 1
+        Opening = 1,
+        Receipt = 2,
     }
 }

@@ -64,6 +64,7 @@ namespace App.Core.ApplicationServices.Common.Banks
 
             var id = await banksRepository.GenerateNextIdAsync(cancellationToken);
             var detailedAccountId = await detailedAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            id = (short)detailedAccountId;
 
             var bank = new Bank(id, command.Code, command.Title, command.BankName, command.BranchName,
                 command.BranchCode, command.Type, command.AccountNumber, command.CardNumber,

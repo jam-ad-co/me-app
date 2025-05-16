@@ -26,6 +26,7 @@ using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.ContextualAccountMappings;
 using App.Core.Domain.Treasury.PredefinedAccountMappings;
 using App.Core.Domain.Treasury.Receipts;
+using App.Core.Domain;
 
 namespace App.Infrastructures.Persistence
 {
@@ -85,6 +86,8 @@ namespace App.Infrastructures.Persistence
         public DbSet<Receipt> Receipts { get; set; }
 
         #endregion
+
+        public DbSet<Receive> Receives { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
