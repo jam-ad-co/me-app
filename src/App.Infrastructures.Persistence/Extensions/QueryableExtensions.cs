@@ -14,5 +14,19 @@ namespace App.Infrastructures.Persistence.Extensions
 
             return (short)(max + 1);
         }
+
+        public static void RemoveRangeWhere<TEntity>(this DbSet<TEntity> dbSet, Expression<Func<TEntity, bool>> predicate)
+            where TEntity : class
+        {
+            var entities = dbSet.Where(predicate).ToList();
+            dbSet.RemoveRange(entities);
+        }
+
+        public static async Task RemoveRangeWhereAsync<TEntity>(this DbSet<TEntity> dbSet, Expression<Func<TEntity, bool>> predicate)
+            where TEntity : class
+        {
+            var entities = await dbSet.Where(predicate).ToListAsync();
+            dbSet.RemoveRange(entities);
+        }
     }
 }

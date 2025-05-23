@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250513112354_Eight")]
-    partial class Eight
+    [Migration("20250523140011_One")]
+    partial class One
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1129,6 +1129,74 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Stocks", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.TransactionHistories.TransactionHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Credit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Debit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("DetailedAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DocumentDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("DocumentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("DocumentNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DocumentType")
+                        .HasColumnType("int");
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TransactionHistories");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.TransactionSummaries.TransactionSummary", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("DetailedAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("FinancialPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("TotalCredits")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalDebits")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DetailedAccountSummaries");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.Units.Unit", b =>
                 {
                     b.Property<short>("Id")
@@ -1464,48 +1532,13 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Sequences", "Core");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.ContextualAccountMappings.ContextualAccountMapping", b =>
+            modelBuilder.Entity("App.Core.Domain.Treasury.Operations.Operation", b =>
                 {
                     b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("smallint");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2(0)");
-
-                    b.Property<short>("CreatedBy")
-                        .HasColumnType("smallint");
-
-                    b.Property<int>("DetailedAccountType")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("ModifiedAt")
-                        .HasColumnType("datetime2(0)");
-
-                    b.Property<short>("ModifiedBy")
-                        .HasColumnType("smallint");
-
-                    b.Property<short>("SubsidiaryAccountId")
-                        .HasColumnType("smallint");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ContextualAccountMappings", "Treasury");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Treasury.PredefinedAccountMappings.PredefinedAccountMapping", b =>
-                {
-                    b.Property<short>("Id")
-                        .HasColumnType("smallint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(0)");
@@ -1543,7 +1576,48 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PredefinedAccountMappings", "Treasury");
+                    b.ToTable("Operations");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Treasury.Reasons.Reason", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("DetailedAccountType")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("SubsidiaryAccountId")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Reasons");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.Receipt", b =>
@@ -1557,8 +1631,14 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<short>("CreatedBy")
                         .HasColumnType("smallint");
 
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DetailedAccountId")
+                        .HasColumnType("int");
 
                     b.Property<short>("FinancialPeriodId")
                         .HasColumnType("smallint");
@@ -1572,17 +1652,17 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<long>("Number")
                         .HasColumnType("bigint");
 
+                    b.Property<short>("ReasonId")
+                        .HasColumnType("smallint");
+
                     b.Property<string>("SecondaryNumber")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<short>("SubsidiaryAccountId")
+                        .HasColumnType("smallint");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateOnly>("TransactionDate")
-                        .HasColumnType("date");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -1591,6 +1671,45 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Receipts", "Treasury");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptBank", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BankId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<short>("OperationId")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("ReceiptId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<short>("SubsidiaryAccountId")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiptId");
+
+                    b.ToTable("ReceiptBank");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptCash", b =>
@@ -1604,29 +1723,20 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<short>("ContextualAccountMappingId")
-                        .HasColumnType("smallint");
-
-                    b.Property<short>("ContextualDetailedAccountId")
-                        .HasColumnType("smallint");
-
-                    b.Property<short>("ContextualSubsidiaryAccountId")
-                        .HasColumnType("smallint");
+                    b.Property<int>("CashBoxId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<short>("PredefinedAccountMappingId")
-                        .HasColumnType("smallint");
-
-                    b.Property<short>("PredefinedDetailedAccountId")
-                        .HasColumnType("smallint");
-
-                    b.Property<short>("PredefinedSubsidiaryAccountId")
+                    b.Property<short>("OperationId")
                         .HasColumnType("smallint");
 
                     b.Property<long>("ReceiptId")
                         .HasColumnType("bigint");
+
+                    b.Property<short>("SubsidiaryAccountId")
+                        .HasColumnType("smallint");
 
                     b.HasKey("Id");
 
@@ -2021,6 +2131,15 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptBank", b =>
+                {
+                    b.HasOne("App.Core.Domain.Treasury.Receipts.Receipt", null)
+                        .WithMany("Banks")
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptCash", b =>
                 {
                     b.HasOne("App.Core.Domain.Treasury.Receipts.Receipt", null)
@@ -2065,6 +2184,8 @@ namespace App.Infrastructures.Persistence.Migrations
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.Receipt", b =>
                 {
+                    b.Navigation("Banks");
+
                     b.Navigation("Cashes");
                 });
 #pragma warning restore 612, 618

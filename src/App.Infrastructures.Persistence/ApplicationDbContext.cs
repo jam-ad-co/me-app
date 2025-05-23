@@ -23,10 +23,12 @@ using App.Core.Domain.Core.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using App.Core.Domain.Common.CostCenters;
 using App.Core.Domain.Common.Poses;
-using App.Core.Domain.Treasury.ContextualAccountMappings;
-using App.Core.Domain.Treasury.PredefinedAccountMappings;
 using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain;
+using App.Core.Domain.Common.TransactionHistories;
+using App.Core.Domain.Common.TransactionSummaries;
+using App.Core.Domain.Treasury.Operations;
+using App.Core.Domain.Treasury.Reasons;
 
 namespace App.Infrastructures.Persistence
 {
@@ -77,17 +79,20 @@ namespace App.Infrastructures.Persistence
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<Unit> Units { get; set; }
 
+        public DbSet<TransactionHistory> TransactionHistories { get; set; }
+        public DbSet<TransactionSummary> DetailedAccountSummaries { get; set; }
+
         #endregion
 
         #region Treasury
 
-        public DbSet<ContextualAccountMapping> ContextualAccountMappings { get; set; }
-        public DbSet<PredefinedAccountMapping> PredefinedAccountMappings { get; set; }
+        public DbSet<Operation> Operations { get; set; }
+        public DbSet<Reason> Reasons { get; set; }
+        //public DbSet<ContextualAccountMapping> ContextualAccountMappings { get; set; }
+        //public DbSet<PredefinedAccountMapping> PredefinedAccountMappings { get; set; }
         public DbSet<Receipt> Receipts { get; set; }
 
         #endregion
-
-        public DbSet<Receive> Receives { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -96,6 +101,8 @@ namespace App.Infrastructures.Persistence
             modelBuilder.ApplyNumberVersionedEntitiesConfiguration();
             modelBuilder.ApplyAuditableEntitiesConfiguration();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            modelBuilder.Entity<TransactionHistory>().Property(x => x.Id).ValueGeneratedNever();
         }
 
         public async Task<long> GenerateNextSequenceAsync<TEntity>(CancellationToken cancellationToken = default)
