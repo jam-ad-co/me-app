@@ -104,6 +104,15 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
                     receipt.AddBankItem(operation.Id, operation.SubsidiaryAccountId, item.BankId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
                 }
 
+                foreach (var item in request.Poses)
+                {
+                    var operation = await context.Operations.FirstOrDefaultAsync(x => x.Id == item.OperationId);
+                    var operationIsNotValid = operation is null || !operation.IsActive;
+                    operationIsNotValid.IfTrue().Throw(BadRequestException.Create("عملیات انتخاب شده معتبر نیست."));
+
+                    receipt.AddPosItem(operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
+                }
+
                 receipt.FinalizeCreation();
 
                 await context.Receipts.AddAsync(receipt, cancellationToken);
@@ -190,6 +199,30 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
                     }
                 }
 
+                foreach (var item in request.Poses)
+                {
+                    var operation = await context.Operations.FirstOrDefaultAsync(x => x.Id == item.OperationId);
+                    var operationIsNotValid = operation is null || !operation.IsActive;
+                    operationIsNotValid.IfTrue().Throw(BadRequestException.Create("عملیات انتخاب شده معتبر نیست."));
+
+                    switch (item.ChangeType)
+                    {
+                        case Api.Models.ChangeType.Unchanged:
+                            break;
+                        case Api.Models.ChangeType.Added:
+                            receipt.AddPosItem(operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
+                            break;
+                        case Api.Models.ChangeType.Updated:
+                            var updatedItem = receipt.Poses.FirstOrDefault(x => x.Id == item.Id);
+                            receipt.UpdatePosItem(updatedItem, operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
+                            break;
+                        case Api.Models.ChangeType.Deleted:
+                            var deletedItem = receipt.Poses.FirstOrDefault(x => x.Id == item.Id);
+                            receipt.DeletePosItem(deletedItem);
+                            break;
+                    }
+                }
+
                 receipt.FinalizeUpdate();
 
                 context.Receipts.Update(receipt);
@@ -263,6 +296,16 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
                 var historyId = await context.GenerateNextSequenceAsync<TransactionHistory>(cancellationToken);
 
                 var history = new TransactionHistory(historyId, item.BankId, DocumentType.Receipt, receipt.Id, receipt.Number,
+                    item.Description, receipt.Date, item.Amount, 0, receipt.FinancialPeriodId);
+
+                await context.TransactionHistories.AddAsync(history, cancellationToken);
+            }
+
+            foreach (var item in receipt.Poses)
+            {
+                var historyId = await context.GenerateNextSequenceAsync<TransactionHistory>(cancellationToken);
+
+                var history = new TransactionHistory(historyId, item.PosId, DocumentType.Receipt, receipt.Id, receipt.Number,
                     item.Description, receipt.Date, item.Amount, 0, receipt.FinancialPeriodId);
 
                 await context.TransactionHistories.AddAsync(history, cancellationToken);

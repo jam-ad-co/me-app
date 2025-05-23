@@ -40,6 +40,7 @@ namespace App.Presentation.Api.Area.Treasury.V1.Models.Receipts
         public string Description { get; set; }
         public List<CasheItem> Cashes { get; set; }
         public List<BankItem> Banks { get; set; }
+        public List<PosItem> Poses { get; set; }
         public int Version { get; set; }
 
         public class CasheItem
@@ -57,6 +58,18 @@ namespace App.Presentation.Api.Area.Treasury.V1.Models.Receipts
             public long Id { get; set; }
             public short OperationId { get; set; }
             public int BankId { get; set; }
+            public DateOnly Date { get; set; }
+            public string ReferenceNumber { get; set; }
+            public decimal Amount { get; set; }
+            public string Description { get; set; }
+            public ChangeType ChangeType { get; set; }
+        }
+
+        public class PosItem
+        {
+            public long Id { get; set; }
+            public short OperationId { get; set; }
+            public int PosId { get; set; }
             public DateOnly Date { get; set; }
             public string ReferenceNumber { get; set; }
             public decimal Amount { get; set; }

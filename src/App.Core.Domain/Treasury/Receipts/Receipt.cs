@@ -97,6 +97,7 @@ namespace App.Core.Domain.Treasury.Receipts
         public const int DescriptionMaxLength = 1024;
         private List<ReceiptCash> cashes = [];
         private List<ReceiptBank> banks = [];
+        private List<ReceiptPos> poses = [];
 
         public Receipt(long id, long number, string secondaryNumber, DateOnly date, short financialPeriodId, 
             short reasonId, short subsidiaryAccountId, int detailedAccountId, string description)
@@ -129,6 +130,7 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public IReadOnlyList<ReceiptCash> Cashes => cashes;
         public IReadOnlyList<ReceiptBank> Banks => banks;
+        public IReadOnlyList<ReceiptPos> Poses => poses;
 
         public void Update(long number, string secondaryNumber, DateOnly date, short reasonId, 
             short subsidiaryAccountId, int detailedAccountId, string description)
@@ -191,6 +193,29 @@ namespace App.Core.Domain.Treasury.Receipts
             banks.Remove(item);
         }
 
+        public void AddPosItem(short operationId, short subsidiaryAccountId, int posId, DateOnly date,
+            string referenceNumber, decimal amount, string description)
+        {
+            var bank = new ReceiptPos(Id, operationId, subsidiaryAccountId, posId, date, referenceNumber, amount, description);
+            poses.Add(bank);
+            TotalAmount += amount;
+        }
+
+        public void UpdatePosItem(ReceiptPos item, short operationId, short subsidiaryAccountId, int posId, DateOnly date,
+            string referenceNumber, decimal amount, string description)
+        {
+            if (item.Amount != amount)
+                TotalAmount = TotalAmount - item.Amount + amount;
+
+            item.Update(operationId, subsidiaryAccountId, posId, date, referenceNumber, amount, description);
+        }
+
+        public void DeletePosItem(ReceiptPos item)
+        {
+            TotalAmount -= item.Amount;
+            poses.Remove(item);
+        }
+
         public void FinalizeCreation()
         {
             RecalculateTotlaAmount();
@@ -205,10 +230,11 @@ namespace App.Core.Domain.Treasury.Receipts
 
         private void RecalculateTotlaAmount() 
         {
-            var cashTotalAmount = cashes.Sum(x => x.Amount);
-            var bankTotalAmount = banks.Sum(x => x.Amount);
+            var amount = cashes.Sum(x => x.Amount);
+            amount += banks.Sum(x => x.Amount);
+            amount += poses.Sum(x => x.Amount);
 
-            TotalAmount = cashTotalAmount + bankTotalAmount;
+            TotalAmount = amount;
         }
     }
 }
