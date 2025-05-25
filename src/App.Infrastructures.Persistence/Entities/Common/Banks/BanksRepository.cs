@@ -17,12 +17,6 @@ namespace App.Infrastructures.Persistence.Entities.Common.Banks
             return (short)await ApplicationDbContext.GenerateNextSequenceAsync<Bank>(cancellationToken);
         }
 
-        public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
-        {
-            return await ApplicationDbContext.Banks
-                .AnyAsync(x => x.Code == code, cancellationToken);
-        }
-
         public async Task<bool> TitleExistsAsync(string title, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.Banks

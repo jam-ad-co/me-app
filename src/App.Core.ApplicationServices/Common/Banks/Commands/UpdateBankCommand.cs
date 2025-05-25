@@ -1,0 +1,48 @@
+﻿using App.Core.Domain.Common.Banks;
+using App.Framework.ApplicationServices;
+using App.Framework.Exceptions;
+using App.Framework.Validation.Throw;
+
+namespace App.Core.ApplicationServices.Common.Banks.Commands
+{
+    public class UpdateBankCommand : ICommand
+    {
+        public UpdateBankCommand(short id, string title, int version)
+        {
+            Id = id;
+            Title = title;
+            Version = version;
+        }
+
+        public short Id { get; set; }
+        public string Title { get; set; }
+        public int Version { get; set; }
+    }
+
+    public class UpdateBankCommandHandler : CommandHandler<UpdateBankCommand>
+    {
+        private readonly IBanksRepository BanksRepository;
+
+        public UpdateBankCommandHandler(IBanksRepository BanksRepository)
+        {
+            this.BanksRepository = BanksRepository;
+        }
+
+        public override async Task HandleAsync(UpdateBankCommand command, CancellationToken cancellationToken = default)
+        {
+            var Bank = await BanksRepository.GetAsync(command.Id, cancellationToken);
+
+            Bank.IfNull().Throw<NotFoundException>();
+
+            Bank.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+
+            if (Bank.Title != command.Title)
+            {
+                var titleExists = await BanksRepository.TitleExistsAsync(command.Title, cancellationToken);
+                titleExists.IfTrue().Throw(BankExceptions.BankTitleConflictException);
+            }
+
+            Bank.Update(command.Title);
+        }
+    }
+}

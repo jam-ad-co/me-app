@@ -1,4 +1,4 @@
-﻿using App.Core.Domain.Common.SaleTypes.Entities;
+﻿using App.Core.Domain.Common.SaleTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

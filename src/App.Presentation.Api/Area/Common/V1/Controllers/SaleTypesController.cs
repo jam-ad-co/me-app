@@ -1,6 +1,7 @@
 ﻿using App.Core.ApplicationServices.Common.SaleTypes.Commands;
 using App.Framework.ApplicationServices;
 using App.Framework.AspNetCore;
+using App.Presentation.Api.Area.Common.V1.Models.Banks;
 using App.Presentation.Api.Area.Common.V1.Models.SaleTypes;
 using Microsoft.AspNetCore.Mvc;
 

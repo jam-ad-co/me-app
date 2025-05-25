@@ -1,14 +1,14 @@
 ﻿using App.Framework.Domain.Entities;
 
-namespace App.Core.Domain.Common.Banks
+namespace App.Core.Domain.Common.BankAccounts
 {
-    public class BankOpening : Entity<short> 
+    public class BankAccountOpening : Entity<short> 
     {
-        private BankOpening() 
+        private BankAccountOpening() 
         {
         }
 
-        public BankOpening(short bankId, short financialPeriodId, decimal openingBalance, bool isFeedFromClosingOperation, DateOnly openingDate)
+        public BankAccountOpening(short bankId, short financialPeriodId, decimal openingBalance, bool isFeedFromClosingOperation, DateOnly openingDate)
         {
             BankId = bankId;
             FinancialPeriodId = financialPeriodId;

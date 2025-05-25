@@ -1,7 +1,7 @@
 ﻿using App.Core.Domain.Common.Poses;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
-using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Poses
@@ -31,17 +31,17 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
             builder.Property(x => x.IsActive)
                 .IsRequired();
 
-            builder.Property(x => x.BankId)
+            builder.Property(x => x.BankAccountId)
                 .IsRequired();
 
             builder.Property(x => x.DetailedAccountId)
                 .IsRequired();
 
-            builder.HasOne<Bank>()
+            builder.HasOne<BankAccount>()
                 .WithMany()
-                .HasForeignKey(x => x.BankId)
+                .HasForeignKey(x => x.BankAccountId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Poses_BankId");
+                .HasConstraintName("FK_Poses_BankAccountId");
 
             builder.HasMany(x => x.Openings)
                 .WithOne()

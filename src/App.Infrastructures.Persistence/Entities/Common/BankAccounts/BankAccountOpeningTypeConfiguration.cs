@@ -1,15 +1,15 @@
-﻿using App.Core.Domain.Common.Banks;
+﻿using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Entities.Common.Banks
+namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
 {
-    internal class BankOpeningTypeConfiguration : IEntityTypeConfiguration<BankOpening>
+    internal class BankAccountOpeningTypeConfiguration : IEntityTypeConfiguration<BankAccountOpening>
     {
-        public void Configure(EntityTypeBuilder<BankOpening> builder)
+        public void Configure(EntityTypeBuilder<BankAccountOpening> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.BankOpenings), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.BankAccountOpenings), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

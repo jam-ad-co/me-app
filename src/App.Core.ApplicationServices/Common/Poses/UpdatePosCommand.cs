@@ -1,5 +1,5 @@
 ﻿using App.Core.ApplicationsServices;
-using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Poses;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
@@ -9,13 +9,13 @@ namespace App.Core.ApplicationServices.Common.Poses
 {
     public class UpdatePosCommand : ICommand
     {
-        public UpdatePosCommand(short id, string code, string terminalNumber, bool isActive, short bankId, int version)
+        public UpdatePosCommand(short id, string code, string terminalNumber, bool isActive, short bankAccountId, int version)
         {
             Id = id;
             Code = code;
             TerminalNumber = terminalNumber;
             IsActive = isActive;
-            BankId = bankId;
+            BankAccountId = bankAccountId;
             Version = version;
         }
 
@@ -23,17 +23,17 @@ namespace App.Core.ApplicationServices.Common.Poses
         public string Code { get; set; }
         public string TerminalNumber { get; set; }
         public bool IsActive { get; set; }
-        public short BankId { get; set; }
+        public short BankAccountId { get; set; }
         public int Version { get; set; }
     }
 
     public class UpdatePosCommandHandler : ApplicationCommandHandler<UpdatePosCommand>
     {
         private readonly IPosesRepository posesRepository;
-        private readonly IBanksRepository banksRepository;
+        private readonly IBankAccountsRepository banksRepository;
 
         public UpdatePosCommandHandler(IPosesRepository posesRepository,
-            IBanksRepository banksRepository)
+            IBankAccountsRepository banksRepository)
         {
             this.posesRepository = posesRepository;
             this.banksRepository = banksRepository;
@@ -46,10 +46,10 @@ namespace App.Core.ApplicationServices.Common.Poses
 
             pos.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
-            if (command.BankId != pos.BankId) 
+            if (command.BankAccountId != pos.BankAccountId) 
             {
-                var bank = await banksRepository.GetAsync(command.BankId, cancellationToken);
-                bank.IfNull().Throw(BankExceptions.InvalidBankException);
+                var bank = await banksRepository.GetAsync(command.BankAccountId, cancellationToken);
+                bank.IfNull().Throw(BankAccountExceptions.InvalidBankException);
             }
 
             if (command.Code != pos.Code) 
@@ -64,7 +64,7 @@ namespace App.Core.ApplicationServices.Common.Poses
                 titleIsDuplicate.IfTrue().Throw(PosExceptions.PosTitleConflictException);            
             }
 
-            pos.Update(command.Code, command.TerminalNumber, command.IsActive, command.BankId);
+            pos.Update(command.Code, command.TerminalNumber, command.IsActive, command.BankAccountId);
         }
     }
 }

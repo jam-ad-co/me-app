@@ -19,7 +19,7 @@ BEGIN
 	UPDATE BS
 		SET BS.TotalCredits = BS.TotalCredits - Del.Credit,
 		    BS.TotalDebits = BS.TotalDebits - Del.Debit
-		FROM Common.BankSummaries BS INNER JOIN Del ON(BS.FinancialPeriodId = Del.FinancialPeriodId AND BS.BankId = Del.BankId)
+		FROM Common.BankAccountsummaries BS INNER JOIN Del ON(BS.FinancialPeriodId = Del.FinancialPeriodId AND BS.BankId = Del.BankId)
 
 	;WITH Ins AS(
 		SELECT BankId, 
@@ -32,7 +32,7 @@ BEGIN
 	UPDATE BS
 		SET BS.TotalCredits = BS.TotalCredits + Ins.Credit,
 		    BS.TotalDebits = BS.TotalDebits + Ins.Debit
-		FROM Common.BankSummaries BS INNER JOIN Ins ON(BS.FinancialPeriodId = Ins.FinancialPeriodId AND BS.BankId = Ins.BankId)
+		FROM Common.BankAccountsummaries BS INNER JOIN Ins ON(BS.FinancialPeriodId = Ins.FinancialPeriodId AND BS.BankId = Ins.BankId)
 END
 GO
 

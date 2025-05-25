@@ -15,13 +15,13 @@ namespace App.Core.Domain.Common.Poses
         {
         }
 
-        public Pos(short id, string code, string terminalNumber, bool isActive, short bankId, int detailedAccountId, FinancialPeriod financialPeriod)
+        public Pos(short id, string code, string terminalNumber, bool isActive, short bankAccountId, int detailedAccountId, FinancialPeriod financialPeriod)
         {
             Id = id;
             Code = code;
             TerminalNumber = terminalNumber;
             IsActive = isActive;
-            BankId = bankId;
+            BankAccountId = bankAccountId;
             DetailedAccountId = detailedAccountId;
 
             var opening = new PosOpening(Id, financialPeriod.Id, 0, false, financialPeriod.FromDate);
@@ -36,18 +36,18 @@ namespace App.Core.Domain.Common.Poses
         public string Code { get; private set; }
         public string TerminalNumber { get; private set; }
         public bool IsActive { get; private set; }
-        public short BankId { get; private set; }
+        public short BankAccountId { get; private set; }
         public int DetailedAccountId { get; private set; }
 
         public IReadOnlyList<PosOpening> Openings => openings;
         public IReadOnlyList<PosSummery> Summaries => summaries;
 
-        public void Update(string code, string title, bool isActive, short bankId)
+        public void Update(string code, string title, bool isActive, short bankAccountId)
         {
             Code = code;
             TerminalNumber = title;
             IsActive = isActive;
-            BankId = bankId;
+            BankAccountId = bankAccountId;
 
             RaiseUpdatedEvent();
         }

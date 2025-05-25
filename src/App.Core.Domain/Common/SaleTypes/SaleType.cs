@@ -1,6 +1,6 @@
 ﻿using App.Core.Domain.Entites;
 
-namespace App.Core.Domain.Common.SaleTypes.Entities
+namespace App.Core.Domain.Common.SaleTypes
 {
     public class SaleType : AuditableVersionedApplicationAggregateRoot<SaleType, short>
     {

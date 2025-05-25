@@ -9,14 +9,13 @@ using App.Infrastructures.Persistence.Extensions;
 using App.Framework.EntityFrameworkCore.Extensions;
 using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Accounting.Accounts;
-using App.Core.Domain.Common.SaleTypes.Entities;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.PartyTransactionHistories;
 using App.Core.Domain.Common.CashBoxes;
 using App.Core.Domain.Common.CashBoxTransactionHistories;
 using App.Core.Domain.Common.Stocks;
-using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.BankTransactionHistories;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Core.Identity;
@@ -24,11 +23,12 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using App.Core.Domain.Common.CostCenters;
 using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.Receipts;
-using App.Core.Domain;
 using App.Core.Domain.Common.TransactionHistories;
 using App.Core.Domain.Common.TransactionSummaries;
 using App.Core.Domain.Treasury.Operations;
 using App.Core.Domain.Treasury.Reasons;
+using App.Core.Domain.Common.SaleTypes;
+using App.Core.Domain.Common.Banks;
 
 namespace App.Infrastructures.Persistence
 {
@@ -53,10 +53,10 @@ namespace App.Infrastructures.Persistence
         #endregion
 
         #region Common
-
         public DbSet<Bank> Banks { get; set; }
-        public DbSet<BankOpening> BankOpenings { get; set; }
-        public DbSet<BankSummary> BankSummaries { get; set; }
+        public DbSet<BankAccount> BankAccounts { get; set; }
+        public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
+        public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
         public DbSet<BankTransactionHistory> BankTransactionHistories { get; set; }
         public DbSet<CashBox> CashBoxes { get; set; }
         public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }

@@ -1,10 +1,10 @@
-﻿namespace App.Presentation.Api.Area.Common.V1.Models.Banks
+﻿namespace App.Presentation.Api.Area.Common.V1.Models.BankAccounts
 {
-    public class CreateBankRequest
+    public class CreateBankAccountRequest
     {
         public string Code { get; set; }
         public string Title { get; set; }
-        public string BankName { get; set; }
+        public short BankId { get; set; }
         public string BranchName { get; set; }
         public string BranchCode { get; set; }
         public string Type { get; set; }

@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 using App.Core.Domain.Common.BankTransactionHistories;
-using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.BankAccounts;
 
 namespace App.Infrastructures.Persistence.Entities.Common.BankTransactionHistories
 {
@@ -64,7 +64,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankTransactionHistori
                 .HasForeignKey(x => x.FinancialPeriodId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne<Bank>()
+            builder.HasOne<BankAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.BankId)
                 .OnDelete(DeleteBehavior.Cascade);

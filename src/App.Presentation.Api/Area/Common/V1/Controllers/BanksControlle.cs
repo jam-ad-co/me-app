@@ -1,4 +1,5 @@
-﻿using App.Core.ApplicationServices.Common.Banks;
+﻿using App.Core.ApplicationServices.Common.Banks.Commands;
+using App.Framework.ApplicationServices;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.Banks;
 using Microsoft.AspNetCore.Mvc;
@@ -10,26 +11,18 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class BanksController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateBankRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateBankModel model, CancellationToken cancellationToken)
         {
-            var command = new CreateBankCommand(
-                request.Code, request.Title, request.BankName, request.BranchName, request.BranchCode,
-                request.Type, request.AccountNumber, request.CardNumber, request.Iban,
-                request.OwnerName, request.IsActive, request.OpeningBalance, request.OpeningDate);
-
+            var command = new CreateBankCommand(model.Title);
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] UpdateBankRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] UpdateBankModel model, CancellationToken cancellationToken)
         {
-            var command = new UpdateBankCommand(
-                id, request.Code, request.Title, request.BankName, request.BranchName, request.BranchCode,
-                request.Type, request.AccountNumber, request.CardNumber, request.Iban,
-                request.OwnerName, request.IsActive, request.Version);
-
+            var command = new UpdateBankCommand(id, model.Title, model.Version);
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

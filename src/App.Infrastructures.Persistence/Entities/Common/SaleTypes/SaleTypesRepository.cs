@@ -1,5 +1,4 @@
 ﻿using App.Core.Domain.Common.SaleTypes;
-using App.Core.Domain.Common.SaleTypes.Entities;
 using App.Framework.DI;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

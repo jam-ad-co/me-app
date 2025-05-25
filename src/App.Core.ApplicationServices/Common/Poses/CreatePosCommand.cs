@@ -1,6 +1,6 @@
 ﻿using App.Core.ApplicationsServices;
 using App.Core.Domain.Accounting.DetailedAccounts;
-using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.Common.Poses;
 using App.Framework.ApplicationServices;
@@ -10,30 +10,30 @@ namespace App.Core.ApplicationServices.Common.Poses
 {
     public class CreatePosCommand : ICommand<short>
     {
-        public CreatePosCommand(string code, string terminalNumber, bool isActive, short bankId)
+        public CreatePosCommand(string code, string terminalNumber, bool isActive, short bankAccountId)
         {
             Code = code;
             TerminalNumber = terminalNumber;
             IsActive = isActive;
-            BankId = bankId;
+            BankAccountId = bankAccountId;
         }
 
         public string Code { get; set; }
         public string TerminalNumber { get; set; }
         public bool IsActive { get; set; }
-        public short BankId { get; set; }
+        public short BankAccountId { get; set; }
     }
 
     public class CreatePosCommandHandler : ApplicationCommandHandler<CreatePosCommand, short>
     {
         private readonly IPosesRepository posesRepository;
         private readonly IDetailedAccountsRepository detailedAccountsRepository;
-        private readonly IBanksRepository banksRepository;
+        private readonly IBankAccountsRepository banksRepository;
         private readonly IFinancialPeriodsRepository financialPeriodsRepository;
 
         public CreatePosCommandHandler(IPosesRepository posesRepository,
             IDetailedAccountsRepository detailedAccountsRepository,
-            IBanksRepository banksRepository,
+            IBankAccountsRepository banksRepository,
             IFinancialPeriodsRepository financialPeriodsRepository)
         {
             this.posesRepository = posesRepository;
@@ -44,8 +44,8 @@ namespace App.Core.ApplicationServices.Common.Poses
 
         public override async Task<short> HandleAsync(CreatePosCommand command, CancellationToken cancellationToken = default)
         {
-            var bank = await banksRepository.GetAsync(command.BankId, cancellationToken);
-            bank.IfNull().Throw(BankExceptions.InvalidBankException);
+            var bank = await banksRepository.GetAsync(command.BankAccountId, cancellationToken);
+            bank.IfNull().Throw(BankAccountExceptions.InvalidBankException);
 
             var codeIsDuplicate = await posesRepository.CodeExistsAsync(command.Code, cancellationToken);
             codeIsDuplicate.IfTrue().Throw(PosExceptions.PosCodeConflictException);
@@ -58,7 +58,7 @@ namespace App.Core.ApplicationServices.Common.Poses
             var detailedAccountId = await detailedAccountsRepository.GenerateNextIdAsync(cancellationToken);
             id = (short)detailedAccountId;
 
-            var pos = new Pos(id, command.Code, command.TerminalNumber, command.IsActive, command.BankId, detailedAccountId, financialPeriod);
+            var pos = new Pos(id, command.Code, command.TerminalNumber, command.IsActive, command.BankAccountId, detailedAccountId, financialPeriod);
 
             await posesRepository.AddAsync(pos, cancellationToken);
 

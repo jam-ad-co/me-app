@@ -1,5 +1,6 @@
 ﻿using App.Core.Domain.Accounting.Accounts;
 using App.Core.Domain.Accounting.DetailedAccounts;
+using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Common.CashBoxes;
 using App.Core.Domain.Common.FinancialPeriods;
@@ -32,6 +33,16 @@ namespace App.Presentation.Api.Controllers
             try
             {
                 await uow.BeginTransactionAsync();
+
+                // bank
+                var bank = context.Banks.FirstOrDefault(x => x.Title == "پاسارگاد");
+                if (bank == null) 
+                {
+                    var bankId = (short)await context.GenerateNextSequenceAsync<Bank>(cancellationToken);
+                    bank = new Bank(bankId, "پاسارگاد");
+                    await context.Banks.AddAsync(bank, cancellationToken);
+                    await context.SaveChangesAsync(cancellationToken);
+                }
 
                 // finantial-period
                 var fp = await context.FinancialPeriods.FirstOrDefaultAsync(x => x.Title == "2025");
@@ -100,18 +111,18 @@ namespace App.Presentation.Api.Controllers
 
 
 
-                // bank
-                var daBank = await context.DetailedAccounts.FirstOrDefaultAsync(x => x.Code == "2000");
-                if (daBank is null)
+                // bankAccount
+                var daBankAccount = await context.DetailedAccounts.FirstOrDefaultAsync(x => x.Code == "2000");
+                if (daBankAccount is null)
                 {
 
-                    var daIdBank = (short)await context.GenerateNextSequenceAsync<DetailedAccount>(cancellationToken);
-                    daBank = new DetailedAccount(daIdBank, "2000", "حساب جاری 2000 بانک پاسارگاد شعبه کوی نصر", DetailedAccountType.BankAccount, true, daIdBank);
-                    await context.DetailedAccounts.AddAsync(daBank);
+                    var daIdBankAccount = (short)await context.GenerateNextSequenceAsync<DetailedAccount>(cancellationToken);
+                    daBankAccount = new DetailedAccount(daIdBankAccount, "2000", "حساب جاری 2000 بانک پاسارگاد شعبه کوی نصر", DetailedAccountType.BankAccount, true, daIdBankAccount);
+                    await context.DetailedAccounts.AddAsync(daBankAccount);
                     await context.SaveChangesAsync();
 
-                    var bankAccount = new Bank((short)daBank.Id, daBank.Code, daBank.Title, "پاسارگاد", "کوی نصر", "", "", "2000", "", "", "محسن ایلخانی", true, daBank.Id, fp.Id, 0, fp.FromDate);
-                    await context.Banks.AddAsync(bankAccount);
+                    var bankAccount = new BankAccount((short)daBankAccount.Id, daBankAccount.Code, daBankAccount.Title, bank.Id, "کوی نصر", "", "", "2000", "", "", "محسن ایلخانی", true, daBankAccount.Id, fp.Id, 0, fp.FromDate);
+                    await context.BankAccounts.AddAsync(bankAccount);
                     await context.SaveChangesAsync();
                 }
 

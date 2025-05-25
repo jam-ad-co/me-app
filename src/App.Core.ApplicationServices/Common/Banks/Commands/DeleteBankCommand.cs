@@ -3,7 +3,7 @@ using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 
-namespace App.Core.ApplicationServices.Common.Banks
+namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
     public class DeleteBankCommand : ICommand
     {
@@ -26,12 +26,13 @@ namespace App.Core.ApplicationServices.Common.Banks
 
         public override async Task HandleAsync(DeleteBankCommand command, CancellationToken cancellationToken = default)
         {
-            var bank = await banksRepository.GetAsync(command.Id, cancellationToken);
-            bank.IfNull().Throw<NotFoundException>();
+            var Bank = await banksRepository.GetAsync(command.Id, cancellationToken);
 
-            bank.Delete();
+            Bank.IfNull().Throw<NotFoundException>();
 
-            await banksRepository.RemoveAsync(bank);
+            Bank.Delete();
+
+            await banksRepository.RemoveAsync(Bank, cancellationToken);
         }
     }
 }

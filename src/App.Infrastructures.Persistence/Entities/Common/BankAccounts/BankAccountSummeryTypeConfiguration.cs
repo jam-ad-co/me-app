@@ -1,15 +1,15 @@
-﻿using App.Core.Domain.Common.Banks;
+﻿using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.FinancialPeriods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Entities.Common.Banks
+namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
 {
-    internal class BankSummeryTypeConfiguration : IEntityTypeConfiguration<BankSummary>
+    internal class BankAccountSummeryTypeConfiguration : IEntityTypeConfiguration<BankAccountSummary>
     {
-        public void Configure(EntityTypeBuilder<BankSummary> builder)
+        public void Configure(EntityTypeBuilder<BankAccountSummary> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.BankSummaries), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.BankAccountSummaries), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

@@ -1,14 +1,14 @@
 ﻿using App.Framework.Domain.Entities;
 
-namespace App.Core.Domain.Common.Banks
+namespace App.Core.Domain.Common.BankAccounts
 {
-    public class BankSummary : Entity<short> 
+    public class BankAccountSummary : Entity<short> 
     {
-        private BankSummary() 
+        private BankAccountSummary() 
         {
         }
 
-        public BankSummary(short bankId, short financialPeriodId)
+        public BankAccountSummary(short bankId, short financialPeriodId)
         {
             BankId = bankId;
             FinancialPeriodId = financialPeriodId;
