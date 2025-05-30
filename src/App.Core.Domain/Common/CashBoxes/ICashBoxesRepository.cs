@@ -1,6 +1,6 @@
 ﻿namespace App.Core.Domain.Common.CashBoxes
 {
-    public interface ICashBoxesRepository : IRepository<CashBox, short>
+    public interface ICashBoxesRepository : IRepository<CashBox, int>
     {
         Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default);
         Task<bool> TitleExistsAsync(string code, CancellationToken cancellationToken = default);

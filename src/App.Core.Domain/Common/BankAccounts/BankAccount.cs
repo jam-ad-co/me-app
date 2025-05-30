@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.BankAccounts
 {
-    public class BankAccount : AuditableVersionedApplicationAggregateRoot<BankAccount, short>
+    public class BankAccount : AuditableVersionedApplicationAggregateRoot<BankAccount, int>
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;
@@ -21,7 +21,7 @@ namespace App.Core.Domain.Common.BankAccounts
         {
         }
 
-        public BankAccount(short id, string code, string title, short bankId, string branchName,
+        public BankAccount(int id, string code, string title, short bankId, string branchName,
             string branchCode, string type, string accountNumber, string cardNumber, string iban,
             string ownerName, bool isActive, int detailedAccountId,
             short financialPeriodId, decimal openingBalance, DateOnly openingDate)

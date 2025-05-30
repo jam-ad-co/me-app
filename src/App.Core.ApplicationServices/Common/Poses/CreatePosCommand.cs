@@ -8,9 +8,9 @@ using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Common.Poses
 {
-    public class CreatePosCommand : ICommand<short>
+    public class CreatePosCommand : ICommand<int>
     {
-        public CreatePosCommand(string code, string terminalNumber, bool isActive, short bankAccountId)
+        public CreatePosCommand(string code, string terminalNumber, bool isActive, int bankAccountId)
         {
             Code = code;
             TerminalNumber = terminalNumber;
@@ -21,10 +21,10 @@ namespace App.Core.ApplicationServices.Common.Poses
         public string Code { get; set; }
         public string TerminalNumber { get; set; }
         public bool IsActive { get; set; }
-        public short BankAccountId { get; set; }
+        public int BankAccountId { get; set; }
     }
 
-    public class CreatePosCommandHandler : ApplicationCommandHandler<CreatePosCommand, short>
+    public class CreatePosCommandHandler : ApplicationCommandHandler<CreatePosCommand, int>
     {
         private readonly IPosesRepository posesRepository;
         private readonly IDetailedAccountsRepository detailedAccountsRepository;
@@ -42,7 +42,7 @@ namespace App.Core.ApplicationServices.Common.Poses
             this.financialPeriodsRepository = financialPeriodsRepository;
         }
 
-        public override async Task<short> HandleAsync(CreatePosCommand command, CancellationToken cancellationToken = default)
+        public override async Task<int> HandleAsync(CreatePosCommand command, CancellationToken cancellationToken = default)
         {
             var bank = await banksRepository.GetAsync(command.BankAccountId, cancellationToken);
             bank.IfNull().Throw(BankAccountExceptions.InvalidBankException);

@@ -7,12 +7,12 @@ namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
 {
     public class DeleteCashBoxCommand : ICommand
     {
-        public DeleteCashBoxCommand(short id)
+        public DeleteCashBoxCommand(int id)
         {
             Id = id;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
     }
 
     public class DeleteCashBoxCommandHandler : CommandHandler<DeleteCashBoxCommand>

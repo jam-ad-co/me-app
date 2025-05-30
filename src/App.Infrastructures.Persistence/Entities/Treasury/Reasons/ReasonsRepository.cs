@@ -5,10 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace App.Infrastructures.Persistence.Entities.Treasury.Reasons
 {
     [ServiceRegistration(serviceType: typeof(IReasonsRepository), lifetime: ServiceLifetime.Scoped)]
-    internal class ReasonsRepository : Repository<Reason, short>, IReasonsRepository
+    public class ReasonsRepository : Repository<Reason, short>, IReasonsRepository
     {
-        public ReasonsRepository(ApplicationDbContext applicationDbContext)
-            : base(applicationDbContext)
+        public ReasonsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

@@ -7,8 +7,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
 {
     public class UpdateBankAccountCommand : ICommand
     {
-        public UpdateBankAccountCommand(
-            short id, string code, string title, short bankId, string branchName, string branchCode,
+        public UpdateBankAccountCommand(int id, string code, string title, short bankId, string branchName, string branchCode,
             string type, string accountNumber, string cardNumber, string iban,
             string ownerName, bool isActive, int version)
         {
@@ -27,7 +26,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
             Version = version;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
         public string Code { get; set; }
         public string Title { get; set; }
         public short BankId { get; set; }

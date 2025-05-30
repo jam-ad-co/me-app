@@ -8,7 +8,7 @@ namespace App.Core.Domain.Common.Poses
         {
         }
 
-        public PosSummery(short posId, short financialPeriodId)
+        public PosSummery(int posId, short financialPeriodId)
         {
             PosId = posId;
             FinancialPeriodId = financialPeriodId;
@@ -16,7 +16,7 @@ namespace App.Core.Domain.Common.Poses
             TotalCredits = 0;
         }
 
-        public short PosId { get; private set; }
+        public int PosId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal TotalDebits { get; private set; }
         public decimal TotalCredits { get; private set; }

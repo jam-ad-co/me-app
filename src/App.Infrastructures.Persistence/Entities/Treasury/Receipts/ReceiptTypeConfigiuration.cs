@@ -90,7 +90,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                 .HasDatabaseName("UIX_Receipts_FinancialPeriodId_Number");
 
             builder.HasIndex(x => new { x.FinancialPeriodId, x.DetailedAccountId })
-                .IsUnique()
                 .HasDatabaseName("UIX_Receipts_FinancialPeriodId_DetailedAccountId");
 
             builder.HasIndex(x => new { x.FinancialPeriodId, x.Date })

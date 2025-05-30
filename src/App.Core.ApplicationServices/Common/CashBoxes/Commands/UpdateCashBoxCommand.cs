@@ -7,7 +7,7 @@ namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
 {
     public class UpdateCashBoxCommand : ICommand
     {
-        public UpdateCashBoxCommand(short id, string code, string title, bool isActive, int version)
+        public UpdateCashBoxCommand(int id, string code, string title, bool isActive, int version)
         {
             Id = id;
             Code = code;
@@ -16,7 +16,7 @@ namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
             Version = version;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
         public string Code { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; }

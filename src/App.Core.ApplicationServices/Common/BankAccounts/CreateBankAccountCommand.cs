@@ -6,7 +6,7 @@ using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Common.BankAccounts
 {
-    public class CreateBankAccountCommand : ICommand<short>
+    public class CreateBankAccountCommand : ICommand<int>
     {
         public CreateBankAccountCommand(
             string code, string title, short bankId, string branchName, string branchCode,
@@ -43,7 +43,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
         public DateOnly OpeningDate { get; set; }
     }
 
-    public class CreateBankAccountCommandHandler : ApplicationCommandHandler<CreateBankAccountCommand, short>
+    public class CreateBankAccountCommandHandler : ApplicationCommandHandler<CreateBankAccountCommand, int>
     {
         private readonly IBankAccountsRepository banksRepository;
         private readonly IDetailedAccountsRepository detailedAccountsRepository;
@@ -54,7 +54,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
             this.detailedAccountsRepository = detailedAccountsRepository;
         }
 
-        public override async Task<short> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
+        public override async Task<int> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
         {
             var codeExists = await banksRepository.CodeExistsAsync(command.Code, cancellationToken);
             codeExists.IfTrue().Throw(BankAccountExceptions.BankCodeConflictException());

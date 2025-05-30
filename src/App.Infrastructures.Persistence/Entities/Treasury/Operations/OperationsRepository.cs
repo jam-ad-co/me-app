@@ -5,10 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace App.Infrastructures.Persistence.Entities.Treasury.Operations
 {
     [ServiceRegistration(serviceType: typeof(IOperationsRepository), lifetime: ServiceLifetime.Scoped)]
-    internal class OperationsRepository : Repository<Operation, short>, IOperationsRepository
+    public class OperationsRepository : Repository<Operation, short>, IOperationsRepository
     {
-        public OperationsRepository(ApplicationDbContext applicationDbContext) 
-            : base(applicationDbContext)
+        public OperationsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

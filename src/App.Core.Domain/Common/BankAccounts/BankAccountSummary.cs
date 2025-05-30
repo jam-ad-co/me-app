@@ -2,13 +2,13 @@
 
 namespace App.Core.Domain.Common.BankAccounts
 {
-    public class BankAccountSummary : Entity<short> 
+    public class BankAccountSummary : Entity<int> 
     {
         private BankAccountSummary() 
         {
         }
 
-        public BankAccountSummary(short bankId, short financialPeriodId)
+        public BankAccountSummary(int bankId, short financialPeriodId)
         {
             BankId = bankId;
             FinancialPeriodId = financialPeriodId;
@@ -16,7 +16,7 @@ namespace App.Core.Domain.Common.BankAccounts
             TotalCredits = 0;
         }
 
-        public short BankId { get; private set; }
+        public int BankId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal TotalDebits { get; private set; }
         public decimal TotalCredits { get; private set; }

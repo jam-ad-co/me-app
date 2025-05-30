@@ -6,7 +6,7 @@ using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
 {
-    public class CreateCashBoxCommand : ICommand<short>
+    public class CreateCashBoxCommand : ICommand<int>
     {
         public CreateCashBoxCommand(string code, string title, bool isActive, decimal openingBalance, DateOnly openingDate)
         {
@@ -24,7 +24,7 @@ namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
         public DateOnly OpeningDate { get; set; }
     }
 
-    public class CreateCashBoxCommandHandler : ApplicationCommandHandler<CreateCashBoxCommand, short>
+    public class CreateCashBoxCommandHandler : ApplicationCommandHandler<CreateCashBoxCommand, int>
     {
         private readonly ICashBoxesRepository cashBoxesRepository;
         private readonly IDetailedAccountsRepository detailedAccountsRepository;
@@ -35,7 +35,7 @@ namespace App.Core.ApplicationServices.Common.CashBoxes.Commands
             this.detailedAccountsRepository = detailedAccountsRepository;
         }
 
-        public override async Task<short> HandleAsync(CreateCashBoxCommand command, CancellationToken cancellationToken = default)
+        public override async Task<int> HandleAsync(CreateCashBoxCommand command, CancellationToken cancellationToken = default)
         {
             var codeIsDuplicate = await cashBoxesRepository.CodeExistsAsync(command.Code, cancellationToken);
             codeIsDuplicate.IfTrue().Throw(CashBoxesExceptions.CashBoxCodeConflictException);

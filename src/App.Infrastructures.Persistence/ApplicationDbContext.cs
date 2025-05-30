@@ -11,12 +11,9 @@ using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Accounting.Accounts;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Common.Parties;
-using App.Core.Domain.Common.PartyTransactionHistories;
 using App.Core.Domain.Common.CashBoxes;
-using App.Core.Domain.Common.CashBoxTransactionHistories;
 using App.Core.Domain.Common.Stocks;
 using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.BankTransactionHistories;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Core.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -58,11 +55,9 @@ namespace App.Infrastructures.Persistence
         public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
         public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
-        public DbSet<BankTransactionHistory> BankTransactionHistories { get; set; }
         public DbSet<CashBox> CashBoxes { get; set; }
         public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
         public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
-        public DbSet<CashBoxTransactionHistory> CashBoxTransactionHistories { get; set; }
         public DbSet<CostCenter> CostCenters { get; set; }
         public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
@@ -72,7 +67,6 @@ namespace App.Infrastructures.Persistence
         public DbSet<Party> Parties { get; set; }
         public DbSet<PartyOpening> PartyOpenings { get; set; }
         public DbSet<PartySummary> PartySummaries { get; set; }
-        public DbSet<PartyTransactionHistory> PartyTransactionHistories { get; set; }
         public DbSet<Pos> Poses { get; set; }
         public DbSet<PosOpening> PosOpenings { get; set; }
         public DbSet<PosSummery> PosSummaries { get; set; }

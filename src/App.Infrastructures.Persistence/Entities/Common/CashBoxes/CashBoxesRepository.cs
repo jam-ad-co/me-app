@@ -7,15 +7,15 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashBoxes
 {
 
     [ServiceRegistration(serviceType: typeof(ICashBoxesRepository), lifetime: ServiceLifetime.Scoped)]
-    public class CashBoxesRepository : Repository<CashBox, short>, ICashBoxesRepository
+    public class CashBoxesRepository : Repository<CashBox, int>, ICashBoxesRepository
     {
         public CashBoxesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 
-        public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
+        public override async Task<int> GenerateNextIdAsync(CancellationToken cancellationToken = default)
         {
-            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<CashBox>(cancellationToken);
+            return (int)await ApplicationDbContext.GenerateNextSequenceAsync<CashBox>(cancellationToken);
         }
 
         public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)

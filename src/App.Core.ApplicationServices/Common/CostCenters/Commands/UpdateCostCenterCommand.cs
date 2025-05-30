@@ -1,5 +1,4 @@
 ﻿using App.Core.ApplicationsServices;
-using App.Core.Domain.Common.CashBoxes;
 using App.Core.Domain.Common.CostCenters;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
@@ -9,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
 {
     public class UpdateCostCenterCommand : ICommand
     {
-        public UpdateCostCenterCommand(short id, string code, string title, bool isActive, int version)
+        public UpdateCostCenterCommand(int id, string code, string title, bool isActive, int version)
         {
             Id = id;
             Code = code;
@@ -18,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
             Version = version;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
         public string Code { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; }

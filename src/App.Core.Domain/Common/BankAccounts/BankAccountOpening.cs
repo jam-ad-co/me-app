@@ -2,13 +2,13 @@
 
 namespace App.Core.Domain.Common.BankAccounts
 {
-    public class BankAccountOpening : Entity<short> 
+    public class BankAccountOpening : Entity<int> 
     {
         private BankAccountOpening() 
         {
         }
 
-        public BankAccountOpening(short bankId, short financialPeriodId, decimal openingBalance, bool isFeedFromClosingOperation, DateOnly openingDate)
+        public BankAccountOpening(int bankId, short financialPeriodId, decimal openingBalance, bool isFeedFromClosingOperation, DateOnly openingDate)
         {
             BankId = bankId;
             FinancialPeriodId = financialPeriodId;
@@ -17,7 +17,7 @@ namespace App.Core.Domain.Common.BankAccounts
             OpeningDate = openingDate;
         }
 
-        public short BankId { get; private set; }
+        public int BankId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal OpeningBalance { get; private set; }
         public bool IsFeedFromClosingOperation { get; private set; }

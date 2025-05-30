@@ -8,12 +8,12 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
 {
     public class DeleteCostCenterCommand : ICommand
     {
-        public DeleteCostCenterCommand(short id)
+        public DeleteCostCenterCommand(int id)
         {
             Id = id;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
     }
 
     public class DeleteCostCenterCommandHandler : ApplicationCommandHandler<DeleteCostCenterCommand>

@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.CostCenters
 {
-    public class CostCenter : AuditableVersionedApplicationAggregateRoot<CostCenter, short>
+    public class CostCenter : AuditableVersionedApplicationAggregateRoot<CostCenter, int>
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;
@@ -11,7 +11,7 @@ namespace App.Core.Domain.Common.CostCenters
         {
         }
 
-        public CostCenter(short id, string code, string title, bool isActive, int detailedAccountId)
+        public CostCenter(int id, string code, string title, bool isActive, int detailedAccountId)
         {
             Id = id;
             Code = code;

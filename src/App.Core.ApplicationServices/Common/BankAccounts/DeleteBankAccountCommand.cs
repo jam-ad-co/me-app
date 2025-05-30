@@ -7,12 +7,12 @@ namespace App.Core.ApplicationServices.Common.BankAccounts
 {
     public class DeleteBankAccountCommand : ICommand
     {
-        public DeleteBankAccountCommand(short id)
+        public DeleteBankAccountCommand(int id)
         {
             Id = id;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
     }
 
     public class DeleteBankAccountCommandHandler : CommandHandler<DeleteBankAccountCommand>

@@ -5,6 +5,6 @@
         public string Code { get; set; }
         public string TerminalNumber { get; set; }
         public bool IsActive { get; set; }
-        public short BankAccountId { get; set; }
+        public int BankAccountId { get; set; }
     }
 }

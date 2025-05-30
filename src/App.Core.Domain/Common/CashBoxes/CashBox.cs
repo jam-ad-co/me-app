@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.CashBoxes
 {
-    public class CashBox : AuditableVersionedApplicationAggregateRoot<CashBox, short>
+    public class CashBox : AuditableVersionedApplicationAggregateRoot<CashBox, int>
     {
         public const int CodeMaxLength = 32;
         public const int DisplayNameMaxLength = 256;
@@ -14,7 +14,7 @@ namespace App.Core.Domain.Common.CashBoxes
         {
         }
 
-        public CashBox(short id, string code, string title, bool isActive, int detailedAccountId, 
+        public CashBox(int id, string code, string title, bool isActive, int detailedAccountId, 
             short financialPeriodId, decimal openingBalance, DateOnly openingDate)
         {
             Id = id;

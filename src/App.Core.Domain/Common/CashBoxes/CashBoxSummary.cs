@@ -8,7 +8,7 @@ namespace App.Core.Domain.Common.CashBoxes
         {
         }
 
-        public CashBoxSummary(short cashBoxId, short financialPeriodId)
+        public CashBoxSummary(int cashBoxId, short financialPeriodId)
         {
             CashBoxId = cashBoxId;
             FinancialPeriodId = financialPeriodId;
@@ -16,7 +16,7 @@ namespace App.Core.Domain.Common.CashBoxes
             TotalCredits = 0;
         }
 
-        public short CashBoxId { get; private set; }
+        public int CashBoxId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal TotalDebits { get; private set; }
         public decimal TotalCredits { get; private set; }

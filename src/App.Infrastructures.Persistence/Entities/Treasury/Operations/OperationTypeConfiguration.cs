@@ -13,6 +13,10 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Operations
 
             builder.HasKey(x => x.Id);
 
+            builder.Property(x => x.Id)
+                .IsRequired()
+                .ValueGeneratedNever();
+
             builder.Property(x => x.Title)
                 .IsRequired()
                 .IsUnicode()

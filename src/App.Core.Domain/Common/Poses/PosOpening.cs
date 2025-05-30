@@ -8,7 +8,7 @@ namespace App.Core.Domain.Common.Poses
         {
         }
 
-        public PosOpening(short posId, short financialPeriodId, decimal openingBalance, bool isFeedFromClosingOperation, DateOnly openingDate)
+        public PosOpening(int posId, short financialPeriodId, decimal openingBalance, bool isFeedFromClosingOperation, DateOnly openingDate)
         {
             PosId = posId;
             FinancialPeriodId = financialPeriodId;
@@ -17,7 +17,7 @@ namespace App.Core.Domain.Common.Poses
             OpeningDate = openingDate;
         }
 
-        public short PosId { get; private set; }
+        public int PosId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal OpeningBalance { get; private set; }
         public bool IsFeedFromClosingOperation { get; private set; }

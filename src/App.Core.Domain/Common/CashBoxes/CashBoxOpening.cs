@@ -8,7 +8,7 @@ namespace App.Core.Domain.Common.CashBoxes
         {
         }
 
-        public CashBoxOpening(short cashBoxId, short financialPeriodId, decimal openingBalance, DateOnly openingDate, bool isFeedFromClosingOperation)
+        public CashBoxOpening(int cashBoxId, short financialPeriodId, decimal openingBalance, DateOnly openingDate, bool isFeedFromClosingOperation)
         {
             CashBoxId = cashBoxId;
             FinancialPeriodId = financialPeriodId;
@@ -17,7 +17,7 @@ namespace App.Core.Domain.Common.CashBoxes
             IsFeedFromClosingOperation = isFeedFromClosingOperation;
         }
 
-        public short CashBoxId { get; private set; }
+        public int CashBoxId { get; private set; }
         public short FinancialPeriodId { get; private set; }
         public decimal OpeningBalance { get; private set; }
         public bool IsFeedFromClosingOperation { get; private set; }

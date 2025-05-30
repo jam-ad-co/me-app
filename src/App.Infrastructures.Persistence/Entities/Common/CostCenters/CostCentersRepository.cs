@@ -7,15 +7,15 @@ namespace App.Infrastructures.Persistence.Entities.Common.CostCenters
 {
 
     [ServiceRegistration(serviceType: typeof(ICostCentersRepository), lifetime: ServiceLifetime.Scoped)]
-    public class CostCentersRepository : Repository<CostCenter, short>, ICostCentersRepository
+    public class CostCentersRepository : Repository<CostCenter, int>, ICostCentersRepository
     {
         public CostCentersRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 
-        public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
+        public override async Task<int> GenerateNextIdAsync(CancellationToken cancellationToken = default)
         {
-            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<CostCenter>(cancellationToken);
+            return (int)await ApplicationDbContext.GenerateNextSequenceAsync<CostCenter>(cancellationToken);
         }
 
         public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)

@@ -3,7 +3,7 @@ using App.Core.Domain.Entites;
 
 namespace App.Core.Domain.Common.Poses
 {
-    public class Pos : AuditableVersionedApplicationAggregateRoot<Pos, short>
+    public class Pos : AuditableVersionedApplicationAggregateRoot<Pos, int>
     {
         public const int CodeMaxLength = 32;
         public const int TerminalNumberMaxLenght = 256;
@@ -15,7 +15,7 @@ namespace App.Core.Domain.Common.Poses
         {
         }
 
-        public Pos(short id, string code, string terminalNumber, bool isActive, short bankAccountId, int detailedAccountId, FinancialPeriod financialPeriod)
+        public Pos(int id, string code, string terminalNumber, bool isActive, int bankAccountId, int detailedAccountId, FinancialPeriod financialPeriod)
         {
             Id = id;
             Code = code;
@@ -36,13 +36,13 @@ namespace App.Core.Domain.Common.Poses
         public string Code { get; private set; }
         public string TerminalNumber { get; private set; }
         public bool IsActive { get; private set; }
-        public short BankAccountId { get; private set; }
+        public int BankAccountId { get; private set; }
         public int DetailedAccountId { get; private set; }
 
         public IReadOnlyList<PosOpening> Openings => openings;
         public IReadOnlyList<PosSummery> Summaries => summaries;
 
-        public void Update(string code, string title, bool isActive, short bankAccountId)
+        public void Update(string code, string title, bool isActive, int bankAccountId)
         {
             Code = code;
             TerminalNumber = title;

@@ -8,12 +8,12 @@ namespace App.Core.ApplicationServices.Common.Poses
 {
     public class DeletePosCommand : ICommand
     {
-        public DeletePosCommand(short id)
+        public DeletePosCommand(int id)
         {
             Id = id;
         }
 
-        public short Id { get; set; }
+        public int Id { get; set; }
     }
 
     public class DeletePosCommandHandler : ApplicationCommandHandler<DeletePosCommand>

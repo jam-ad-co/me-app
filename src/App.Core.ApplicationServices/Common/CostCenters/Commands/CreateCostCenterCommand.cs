@@ -6,7 +6,7 @@ using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Common.CostCenters.Commands
 {
-    public class CreateCostCenterCommand : ICommand<short>
+    public class CreateCostCenterCommand : ICommand<int>
     {
         public CreateCostCenterCommand(string code, string title, bool isActive)
         {
@@ -20,7 +20,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
         public bool IsActive { get; set; }
     }
 
-    public class CreateCostCenterCommandHandler : ApplicationCommandHandler<CreateCostCenterCommand, short>
+    public class CreateCostCenterCommandHandler : ApplicationCommandHandler<CreateCostCenterCommand, int>
     {
         private readonly ICostCentersRepository costCentersRepository;
         private readonly IDetailedAccountsRepository detailedAccountsRepository;
@@ -32,7 +32,7 @@ namespace App.Core.ApplicationServices.Common.CostCenters.Commands
             this.detailedAccountsRepository = detailedAccountsRepository;
         }
 
-        public override async Task<short> HandleAsync(CreateCostCenterCommand command, CancellationToken cancellationToken = default)
+        public override async Task<int> HandleAsync(CreateCostCenterCommand command, CancellationToken cancellationToken = default)
         {
             var codeIsDuplicate = await costCentersRepository.CodeExistsAsync(command.Code, cancellationToken);
             codeIsDuplicate.IfTrue().Throw(CostCenterExceptions.CostCenterCodeConflictException);
