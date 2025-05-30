@@ -4,6 +4,9 @@ namespace App.Core.Domain.Treasury.Receipts
 {
     public class ReceiptPos : Entity<long>
     {
+        public const int ReferenceNumberMaxLength = 64;
+        public const int DescriptionMaxLength = 1024;
+
         private ReceiptPos()
         {
         }

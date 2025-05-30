@@ -1,4 +1,4 @@
-﻿namespace App.Presentation.Api.Models
+﻿namespace App.Core.Enums
 {
     public enum ChangeType
     {

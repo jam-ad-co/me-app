@@ -259,6 +259,37 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ReceivableCheques",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CashBoxId = table.Column<int>(type: "int", nullable: false),
+                    PartyId = table.Column<int>(type: "int", nullable: false),
+                    BankId = table.Column<short>(type: "smallint", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Serial = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecondaryNmber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    BranchTitle = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    BranchCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AccountNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AccountOwner = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DueDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceivableCheques", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Roles",
                 schema: "Core",
                 columns: table => new
@@ -625,6 +656,41 @@ namespace App.Infrastructures.Persistence.Migrations
                     table.PrimaryKey("PK_ReceiptCash", x => x.Id);
                     table.ForeignKey(
                         name: "FK_ReceiptCash_Receipts_ReceiptId",
+                        column: x => x.ReceiptId,
+                        principalSchema: "Treasury",
+                        principalTable: "Receipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceiptCheque",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReceiptId = table.Column<long>(type: "bigint", nullable: false),
+                    ReceivableChequeId = table.Column<long>(type: "bigint", nullable: false),
+                    CashBoxId = table.Column<int>(type: "int", nullable: false),
+                    OperationId = table.Column<short>(type: "smallint", nullable: false),
+                    SubsidiaryAccountId = table.Column<short>(type: "smallint", nullable: false),
+                    BankId = table.Column<short>(type: "smallint", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Serial = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecondaryNmber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    BranchTitle = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    BranchCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AccountNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AccountOwner = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DueDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceiptCheque", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceiptCheque_Receipts_ReceiptId",
                         column: x => x.ReceiptId,
                         principalSchema: "Treasury",
                         principalTable: "Receipts",
@@ -1586,6 +1652,11 @@ namespace App.Infrastructures.Persistence.Migrations
                 column: "ReceiptId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ReceiptCheque_ReceiptId",
+                table: "ReceiptCheque",
+                column: "ReceiptId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ReceiptPos_ReceiptId",
                 table: "ReceiptPos",
                 column: "ReceiptId");
@@ -1757,7 +1828,13 @@ namespace App.Infrastructures.Persistence.Migrations
                 name: "ReceiptCash");
 
             migrationBuilder.DropTable(
+                name: "ReceiptCheque");
+
+            migrationBuilder.DropTable(
                 name: "ReceiptPos");
+
+            migrationBuilder.DropTable(
+                name: "ReceivableCheques");
 
             migrationBuilder.DropTable(
                 name: "RoleClaims",

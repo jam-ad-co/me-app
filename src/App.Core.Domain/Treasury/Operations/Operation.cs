@@ -5,24 +5,41 @@ namespace App.Core.Domain.Treasury.Operations
 {
     public class Operation : AuditableVersionedApplicationAggregateRoot<Operation, short>
     {
-        public string Title { get; set; }
-        public FinancialTransactionType TransactionType { get; set; }
-        public InstrumentType InstrumentType { get; set; }
-        public short SubsidiaryAccountId { get; set; }
-        public DetailedAccountType DetailedAccountType { get; set; }
-        public bool IsActive { get; set; }
-    }
+        public const int TitleMaxLenght = 256;
 
-    public enum FinancialTransactionType
-    {
-        Receipt = 1,
-        Payment = 2
-    }
+        private Operation()
+        {
+        }
 
-    public enum InstrumentType
-    {
-        Cash = 1,
-        Bank = 2,
-        Cheque = 3,
+        public Operation(short id, string title, OperationType type, short subsidiaryAccountId, DetailedAccountType detailedAccountType, bool isActive)
+        {
+            Id = id;
+            Title = title;
+            Type = type;
+            SubsidiaryAccountId = subsidiaryAccountId;
+            DetailedAccountType = detailedAccountType;
+            IsActive = isActive;
+
+            RaiseCreatedEvent();
+        }
+
+        public string Title { get; private set; }
+        public OperationType Type { get; private set; }
+        public short SubsidiaryAccountId { get; private set; }
+        public DetailedAccountType DetailedAccountType { get; private set; }
+        public bool IsActive { get; private set; }
+
+        public void Update(string title, bool isActive)
+        {
+            Title = title;
+            IsActive = isActive;
+
+            RaiseUpdatedEvent();
+        }
+
+        public void Delete() 
+        {
+            RaiseDeletedEvent();
+        }
     }
 }

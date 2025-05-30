@@ -29,6 +29,7 @@ using App.Core.Domain.Treasury.Operations;
 using App.Core.Domain.Treasury.Reasons;
 using App.Core.Domain.Common.SaleTypes;
 using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Treasury.ReceivableCheques;
 
 namespace App.Infrastructures.Persistence
 {
@@ -88,9 +89,12 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<Operation> Operations { get; set; }
         public DbSet<Reason> Reasons { get; set; }
-        //public DbSet<ContextualAccountMapping> ContextualAccountMappings { get; set; }
-        //public DbSet<PredefinedAccountMapping> PredefinedAccountMappings { get; set; }
         public DbSet<Receipt> Receipts { get; set; }
+        public DbSet<ReceiptCash> ReceiptCashes { get; set; }
+        public DbSet<ReceiptBank> ReceiptBanks { get; set; }
+        public DbSet<ReceiptPos> ReceiptPoses { get; set; }
+        public DbSet<ReceiptCheque> ReceiptCheques { get; set; }
+        public DbSet<ReceivableCheque> ReceivableCheques { get; set; }
 
         #endregion
 

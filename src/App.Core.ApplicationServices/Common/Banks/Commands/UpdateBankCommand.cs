@@ -30,19 +30,19 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 
         public override async Task HandleAsync(UpdateBankCommand command, CancellationToken cancellationToken = default)
         {
-            var Bank = await BanksRepository.GetAsync(command.Id, cancellationToken);
+            var bank = await BanksRepository.GetAsync(command.Id, cancellationToken);
 
-            Bank.IfNull().Throw<NotFoundException>();
+            bank.IfNull().Throw<NotFoundException>();
 
-            Bank.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            bank.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
-            if (Bank.Title != command.Title)
+            if (bank.Title != command.Title)
             {
                 var titleExists = await BanksRepository.TitleExistsAsync(command.Title, cancellationToken);
                 titleExists.IfTrue().Throw(BankExceptions.BankTitleConflictException);
             }
 
-            Bank.Update(command.Title);
+            bank.Update(command.Title);
         }
     }
 }

@@ -1784,6 +1784,69 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("ReceiptCash");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptCheque", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AccountNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccountOwner")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<short>("BankId")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("BranchCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BranchTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CashBoxId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<short>("OperationId")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("ReceiptId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ReceivableChequeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SecondaryNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Serial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<short>("SubsidiaryAccountId")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiptId");
+
+                    b.ToTable("ReceiptCheque");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptPos", b =>
                 {
                     b.Property<long>("Id")
@@ -1821,6 +1884,77 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasIndex("ReceiptId");
 
                     b.ToTable("ReceiptPos");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableCheques.ReceivableCheque", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AccountNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccountOwner")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<short>("BankId")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("BranchCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BranchTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CashBoxId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SecondaryNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Serial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ReceivableCheques");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Accounting.Accounts.Account", b =>
@@ -2231,6 +2365,15 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptCheque", b =>
+                {
+                    b.HasOne("App.Core.Domain.Treasury.Receipts.Receipt", null)
+                        .WithMany("Cheques")
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.ReceiptPos", b =>
                 {
                     b.HasOne("App.Core.Domain.Treasury.Receipts.Receipt", null)
@@ -2278,6 +2421,8 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Navigation("Banks");
 
                     b.Navigation("Cashes");
+
+                    b.Navigation("Cheques");
 
                     b.Navigation("Poses");
                 });

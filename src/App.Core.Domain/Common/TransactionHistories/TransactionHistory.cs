@@ -27,8 +27,6 @@ namespace App.Core.Domain.Common.TransactionHistories
             FinancialPeriodId = financialPeriodId;
             CreatedAt = DateTime.Now;
             ModifiedAt = DateTime.Now;
-
-            RaiseCreatedEvent();
         }
 
         public int DetailedAccountId { get; private set; }
@@ -54,20 +52,6 @@ namespace App.Core.Domain.Common.TransactionHistories
             Debit = debit;
             Credit = credit;
             ModifiedAt = DateTime.Now;
-
-            RaiseUpdatedEvent();
         }
-
-        public void Delete() 
-        {
-            RaiseDeletedEvent();
-        }
-    }
-
-    public enum DocumentType 
-    {
-        Opening = 1,
-        Receipt = 2,
-        ReceiptCash = 3,
     }
 }

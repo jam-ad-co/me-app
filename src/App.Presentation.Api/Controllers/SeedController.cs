@@ -71,14 +71,6 @@ namespace App.Presentation.Api.Controllers
                     await context.SaveChangesAsync();
                 }
 
-                var general2 = await context.Accounts.FirstOrDefaultAsync(x => x.Code == "1112");
-                if (general2 is null)
-                {
-                    general2 = group.AddChild((short)await context.GenerateNextSequenceAsync<Account>(cancellationToken), "1112", "حسابها و اسناد دريافتني تجاري", true);
-                    await context.AddAsync(general2);
-                    await context.SaveChangesAsync();
-                }
-
                 var subsidiary1 = await context.Accounts.FirstOrDefaultAsync(x => x.Code == "111010");
                 if (subsidiary1 is null)
                 {
@@ -95,6 +87,38 @@ namespace App.Presentation.Api.Controllers
                     await context.SaveChangesAsync();
                 }
 
+                var subsidiary3 = await context.Accounts.FirstOrDefaultAsync(x => x.Code == "111012");
+                if (subsidiary3 is null)
+                {
+                    subsidiary3 = general1.AddChild((short)await context.GenerateNextSequenceAsync<Account>(cancellationToken), "111012", "موجودی کارت خوان ریالی", true);
+                    await context.AddAsync(subsidiary3);
+                    await context.SaveChangesAsync();
+                }
+
+
+                var general2 = await context.Accounts.FirstOrDefaultAsync(x => x.Code == "1112");
+                if (general2 is null)
+                {
+                    general2 = group.AddChild((short)await context.GenerateNextSequenceAsync<Account>(cancellationToken), "1112", "حساب ها و اسناد دريافتنی", true);
+                    await context.AddAsync(general2);
+                    await context.SaveChangesAsync();
+                }
+
+                var subsidiary4 = await context.Accounts.FirstOrDefaultAsync(x => x.Code == "111210");
+                if (subsidiary4 is null)
+                {
+                    subsidiary4 = general2.AddChild((short)await context.GenerateNextSequenceAsync<Account>(cancellationToken), "111210", "حساب های دریافتنی", true);
+                    await context.AddAsync(subsidiary4);
+                    await context.SaveChangesAsync();
+                }
+
+                var subsidiary5 = await context.Accounts.FirstOrDefaultAsync(x => x.Code == "111211");
+                if (subsidiary5 is null)
+                {
+                    subsidiary5 = general2.AddChild((short)await context.GenerateNextSequenceAsync<Account>(cancellationToken), "111211", "اسناد دریافتنی", true);
+                    await context.AddAsync(subsidiary5);
+                    await context.SaveChangesAsync();
+                }
 
                 // party
                 var daParty = await context.DetailedAccounts.FirstOrDefaultAsync(x => x.Code == "1000");
@@ -143,18 +167,11 @@ namespace App.Presentation.Api.Controllers
 
 
                 // operation
-                var operation1 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "دریافت نقدی عادی");
+                var operation1 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "دریافت نقدی");
                 if (operation1 is null)
                 {
-                    operation1 = new Operation()
-                    {
-                        Title = "دریافت نقدی عادی",
-                        TransactionType = FinancialTransactionType.Receipt,
-                        InstrumentType = InstrumentType.Cash,
-                        SubsidiaryAccountId = subsidiary1.Id,
-                        DetailedAccountType = DetailedAccountType.CashBox,
-                        IsActive = true,
-                    };
+                    var operation1Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation1 = new Operation(operation1Id, "دریافت نقدی", OperationType.ReceiptCash, subsidiary1.Id, DetailedAccountType.CashBox, true);
                     await context.Operations.AddAsync(operation1);
                     await context.SaveChangesAsync();
                 }
@@ -162,32 +179,36 @@ namespace App.Presentation.Api.Controllers
                 var operation2 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "دریافت حواله");
                 if (operation2 is null)
                 {
-                    operation2 = new Operation()
-                    {
-                        Title = "دریافت حواله",
-                        TransactionType = FinancialTransactionType.Receipt,
-                        InstrumentType = InstrumentType.Bank,
-                        SubsidiaryAccountId = subsidiary2.Id,
-                        DetailedAccountType = DetailedAccountType.BankAccount,
-                        IsActive = true,
-                    };
+                    var operation2Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation2 = new Operation(operation2Id, "دریافت حواله", OperationType.ReceiptBank, subsidiary2.Id, DetailedAccountType.BankAccount, true);
                     await context.Operations.AddAsync(operation2);
                     await context.SaveChangesAsync();
                 }
 
+                var operation3 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "دریافت کارت خوان");
+                if (operation3 is null)
+                {
+                    var operation3Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation3 = new Operation(operation3Id, "دریافت کارت خوان", OperationType.ReceiptPos, subsidiary3.Id, DetailedAccountType.Pos, true);
+                    await context.Operations.AddAsync(operation3);
+                    await context.SaveChangesAsync();
+                }
+
+                var operation4 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "دریافت چک");
+                if (operation4 is null)
+                {
+                    var operation4Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation4 = new Operation(operation4Id, "دریافت چک", OperationType.ReceiptCheque, subsidiary5.Id, DetailedAccountType.CashBox, true);
+                    await context.Operations.AddAsync(operation4);
+                    await context.SaveChangesAsync();
+                }
 
                 // reason 
                 var reason = await context.Reasons.FirstOrDefaultAsync(x => x.Title == "بابت حساب های دریافتنی");
                 if (reason is null)
                 {
-
-                    reason = new Reason()
-                    {
-                        Title = "بابت حساب های دریافتنی",
-                        SubsidiaryAccountId = subsidiary2.Id,
-                        DetailedAccountType = DetailedAccountType.Party,
-                        IsActive = true
-                    };
+                    var reasonId = (short) await context.GenerateNextSequenceAsync<Reason>(cancellationToken);
+                    reason = new Reason(reasonId, "بابت حساب های دریافتنی", subsidiary4.Id, DetailedAccountType.Party, true);
                     await context.Reasons.AddAsync(reason);
                     await context.SaveChangesAsync();
                 }

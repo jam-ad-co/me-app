@@ -7,10 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Consumers\**" />
-    <Content Remove="Consumers\**" />
-    <EmbeddedResource Remove="Consumers\**" />
-    <None Remove="Consumers\**" />
+    <Compile Remove="Consumers\Common\**" />
+    <Content Remove="Consumers\Common\**" />
+    <EmbeddedResource Remove="Consumers\Common\**" />
+    <None Remove="Consumers\Common\**" />
   </ItemGroup>
 
   <ItemGroup>

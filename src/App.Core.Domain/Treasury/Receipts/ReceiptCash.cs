@@ -4,6 +4,8 @@ namespace App.Core.Domain.Treasury.Receipts
 {
     public class ReceiptCash : Entity<long> 
     {
+        public const int DescriptionMaxLength = 1024;
+
         private ReceiptCash()
         {
         }
