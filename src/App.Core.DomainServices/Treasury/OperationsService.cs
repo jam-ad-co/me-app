@@ -7,11 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Core.DomainServices.Treasury
 {
-    public interface IOperationsService 
-    {
-        Task<(Operation, DetailedAccount)> ValidateAsync(short operationId, int detailedAccountId, CancellationToken cancellationToken = default);
-    }
-
     [ServiceRegistration(typeof(IOperationsService), ServiceLifetime.Scoped)]
     public class OperationsService : IOperationsService
     {

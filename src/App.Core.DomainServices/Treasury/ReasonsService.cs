@@ -7,11 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Core.DomainServices.Treasury
 {
-    public interface IReasonsService 
-    {
-        Task<(Reason, DetailedAccount)> ValidateAsync(short reasonId, int detailedAccountId, CancellationToken cancellationToken = default);
-    }
-
     [ServiceRegistration(typeof(IReasonsService), ServiceLifetime.Scoped)]
     public class ReasonsService : IReasonsService
     {
