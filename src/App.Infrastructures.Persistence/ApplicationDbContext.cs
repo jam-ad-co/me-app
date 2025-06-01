@@ -27,6 +27,8 @@ using App.Core.Domain.Treasury.Reasons;
 using App.Core.Domain.Common.SaleTypes;
 using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.Domain.Treasury.Payments;
+using App.Core.Domain.Treasury.PayableCheques;
 
 namespace App.Infrastructures.Persistence
 {
@@ -89,6 +91,13 @@ namespace App.Infrastructures.Persistence
         public DbSet<ReceiptPos> ReceiptPoses { get; set; }
         public DbSet<ReceiptCheque> ReceiptCheques { get; set; }
         public DbSet<ReceivableCheque> ReceivableCheques { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<PaymentCashe> PaymentCashes { get; set; }
+        public DbSet<PaymentBankTransfer> PaymentBankTransfers { get; set; }
+        public DbSet<PaymentCheque> PaymentCheques { get; set; }
+        public DbSet<PaymentChequeEndorsement> PaymentChequeEndorsements { get; set; }
+        public DbSet<PayableCheque> PayableCheques { get; set; }
+
 
         #endregion
 

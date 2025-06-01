@@ -1,4 +1,6 @@
 ﻿using App.Core.Domain.Entites;
+using App.Core.Domain.Exceptions;
+using App.Framework.Validation.Throw;
 
 namespace App.Core.Domain.Treasury.ReceivableCheques
 {
@@ -83,6 +85,19 @@ namespace App.Core.Domain.Treasury.ReceivableCheques
         public bool CanManipulate() 
         {
             return Status == ReceivableChequeStatus.New;
+        }
+
+        public bool CanEndorse() 
+        {
+            return Status == ReceivableChequeStatus.New;
+        }
+
+        public void Endorse() 
+        {
+            CanEndorse().IfFalse()
+                .Throw(BusinessException.Create("در وضعیت جاری امکان خرج چک وجود ندارد."));
+
+            Status = ReceivableChequeStatus.Endorsed;
         }
     }
 }

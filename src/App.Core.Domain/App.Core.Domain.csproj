@@ -14,8 +14,4 @@
     <ProjectReference Include="..\App.Core\App.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Treasury\PayableCheques\" />
-  </ItemGroup>
-
 </Project>

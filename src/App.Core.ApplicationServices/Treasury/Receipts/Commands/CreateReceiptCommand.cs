@@ -1,12 +1,8 @@
 ﻿using App.Core.ApplicationsServices;
-using App.Core.Domain.Accounting.DetailedAccounts;
-using App.Core.Domain.Exceptions;
-using App.Core.Domain.Treasury.Operations;
-using App.Core.Domain.Treasury.Reasons;
 using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.DomainServices.Treasury;
 using App.Framework.ApplicationServices;
-using App.Framework.Validation.Throw;
 
 namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 {
@@ -18,10 +14,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public short ReasonId { get; set; }
         public int DetailedAccountId { get; set; }
         public string Description { get; set; }
-        public List<CasheItem> Cashes { get; set; }
-        public List<BankItem> Banks { get; set; }
-        public List<PosItem> Poses { get; set; }
-        public List<ChequeItem> Cheques { get; set; }
+        public List<CasheItem> Cashes { get; set; } = [];
+        public List<BankItem> Banks { get; set; } = [];
+        public List<PosItem> Poses { get; set; } = [];
+        public List<ChequeItem> Cheques { get; set; } = [];
 
         public class CasheItem
         {
@@ -117,28 +113,25 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
     public class CreateReceiptCommandHandler : ApplicationCommandHandler<CreateReceiptCommand, long>
     {
-        private readonly IOperationsRepository operationsRepository;
-        private readonly IReasonsRepository reasonsRepository;
         private readonly IReceiptsRepository receiptsRepository;
-        private readonly IDetailedAccountsRepository detailedAccountsRepository;
         private readonly IReceivableChequesRepository receivableChequesRepository;
+        private readonly ReasonsService reasonsService;
+        private readonly OperationsService operationsService;
 
-        public CreateReceiptCommandHandler(IOperationsRepository operationsRepository,
-            IReasonsRepository reasonsRepository,
-            IReceiptsRepository receiptsRepository,
-            IDetailedAccountsRepository detailedAccountsRepository,
-            IReceivableChequesRepository receivableChequesRepository)
+        public CreateReceiptCommandHandler(IReceiptsRepository receiptsRepository,
+            IReceivableChequesRepository receivableChequesRepository,
+            ReasonsService reasonsService,
+            OperationsService operationsService)
         {
-            this.operationsRepository = operationsRepository;
-            this.reasonsRepository = reasonsRepository;
             this.receiptsRepository = receiptsRepository;
-            this.detailedAccountsRepository = detailedAccountsRepository;
             this.receivableChequesRepository = receivableChequesRepository;
+            this.reasonsService = reasonsService;
+            this.operationsService = operationsService;
         }
 
         public override async Task<long> HandleAsync(CreateReceiptCommand command, CancellationToken cancellationToken = default)
         {
-            var (reason, reasonAccount) = await ValidateReason(command.ReasonId, command.DetailedAccountId);
+            var (reason, reasonAccount) = await reasonsService.ValidateAsync(command.ReasonId, command.DetailedAccountId);
 
             var id = await receiptsRepository.GenerateNextIdAsync(cancellationToken);
             var receipt = new Receipt(id, command.Number, command.SecondaryNumber, command.Date, FinancialPeriodId,
@@ -163,7 +156,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         {
             foreach (var item in command.Cheques)
             {
-                var (operation, account) = await ValidateOperation(item.OperationId, item.CashBoxId);
+                var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.CashBoxId);
 
                 var receivableChequeId = await receivableChequesRepository.GenerateNextIdAsync(cancellationToken);
                 var receivableCheque = new ReceivableCheque(receivableChequeId, item.CashBoxId, receipt.DetailedAccountId, item.BankId,
@@ -182,7 +175,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         {
             foreach (var item in command.Poses)
             {
-                var (operation, account) = await ValidateOperation(item.OperationId, item.PosId);
+                var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.PosId);
+
                 receipt.AddPosItem(operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date, item.ReferenceNumber,
                     item.Amount, item.Description);
             }
@@ -192,7 +186,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         {
             foreach (var item in command.Banks)
             {
-                var (operation, account) = await ValidateOperation(item.OperationId, item.BankAccountId);
+                var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.BankAccountId);
+
                 receipt.AddBankItem(operation.Id, operation.SubsidiaryAccountId, item.BankAccountId, item.Date, item.ReferenceNumber,
                     item.Amount, item.Description);
             }
@@ -202,35 +197,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         {
             foreach (var item in command.Cashes)
             {
-                var (operation, account) = await ValidateOperation(item.OperationId, item.CashBoxId);
+                var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.CashBoxId);
+
                 receipt.AddCashItem(operation.Id, operation.SubsidiaryAccountId, item.CashBoxId, item.Amount, item.Description);
             }
-        }
-
-        private async Task<(Reason, DetailedAccount)> ValidateReason(short reasonId, int detailedAccountId, CancellationToken cancellationToken = default) 
-        {
-            var reason = await reasonsRepository.GetAsync(reasonId, cancellationToken);
-            (reason is null || !reason.IsActive).IfTrue()
-                .Throw(BusinessException.Create("بابت انتخاب شده معتبر نیست."));
-
-            var account = await detailedAccountsRepository.GetAsync(detailedAccountId, cancellationToken);
-            (account is null || reason.DetailedAccountType != account.Type).IfTrue()
-                .Throw(BusinessException.Create("حسابی که برای بابت انتخاب شده معتبر نیست."));
-
-            return (reason, account);
-        }
-
-        private async Task<(Operation, DetailedAccount)> ValidateOperation(short operationId, int detailedAccountId, CancellationToken cancellationToken = default)
-        {
-            var operation = await operationsRepository.GetAsync(operationId, cancellationToken);
-            (operation is null || !operation.IsActive).IfTrue()
-                .Throw(BusinessException.Create("عملیات انتخاب شده معتبر نیست."));
-
-            var account = await detailedAccountsRepository.GetAsync(detailedAccountId, cancellationToken);
-            (account is null || operation.DetailedAccountType != account.Type).IfTrue()
-                .Throw(BusinessException.Create("حسابی که برای عملیات انتخاب شده معتبر نیست."));
-
-            return (operation, account);
         }
     }
 }

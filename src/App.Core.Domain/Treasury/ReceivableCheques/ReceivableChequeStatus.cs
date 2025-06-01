@@ -2,6 +2,7 @@
 {
     public enum ReceivableChequeStatus 
     {
-        New = 1
+        New = 1,
+        Endorsed = 2,
     }
 }

@@ -27,6 +27,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Core", "src\App.Core\Ap
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Core.ApplicationServices", "src\App.Core.ApplicationServices\App.Core.ApplicationServices.csproj", "{693D84DA-9808-49DE-AE43-90FE7EA8CC67}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Core.DomainServices", "src\App.Core.DomainServices\App.Core.DomainServices.csproj", "{EDA8E5DD-D81F-4B2A-8618-F4E8CFA01735}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -61,6 +63,10 @@ Global
 		{693D84DA-9808-49DE-AE43-90FE7EA8CC67}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{693D84DA-9808-49DE-AE43-90FE7EA8CC67}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{693D84DA-9808-49DE-AE43-90FE7EA8CC67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EDA8E5DD-D81F-4B2A-8618-F4E8CFA01735}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EDA8E5DD-D81F-4B2A-8618-F4E8CFA01735}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EDA8E5DD-D81F-4B2A-8618-F4E8CFA01735}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EDA8E5DD-D81F-4B2A-8618-F4E8CFA01735}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -77,5 +83,6 @@ Global
 		{D495F4B8-AA1D-43A5-BB1F-3FCD7DBC1A73} = {992F484F-2119-46EF-BE33-BB75B8171ADA}
 		{707DBF9F-E3AF-421D-87C2-E82BCC8D0912} = {DE1FCC76-7223-45D7-9BE2-32A7E2EAF10F}
 		{693D84DA-9808-49DE-AE43-90FE7EA8CC67} = {DE1FCC76-7223-45D7-9BE2-32A7E2EAF10F}
+		{EDA8E5DD-D81F-4B2A-8618-F4E8CFA01735} = {DE1FCC76-7223-45D7-9BE2-32A7E2EAF10F}
 	EndGlobalSection
 EndGlobal
