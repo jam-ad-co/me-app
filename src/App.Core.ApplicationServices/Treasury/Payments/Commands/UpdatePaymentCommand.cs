@@ -5,7 +5,6 @@ using App.Core.Domain.Treasury.PayableCheques;
 using App.Core.Domain.Treasury.Payments;
 using App.Core.Domain.Treasury.Reasons;
 using App.Core.Domain.Treasury.ReceivableCheques;
-using App.Core.DomainServices.Treasury;
 using App.Core.Enums;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;

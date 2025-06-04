@@ -4,7 +4,6 @@ using App.Core.Domain.Treasury.PayableCheques;
 using App.Core.Domain.Treasury.Payments;
 using App.Core.Domain.Treasury.Reasons;
 using App.Core.Domain.Treasury.ReceivableCheques;
-using App.Core.DomainServices.Treasury;
 using App.Framework.ApplicationServices;
 
 namespace App.Core.ApplicationServices.Treasury.Payments.Commands
