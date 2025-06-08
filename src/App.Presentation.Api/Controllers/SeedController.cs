@@ -171,7 +171,7 @@ namespace App.Presentation.Api.Controllers
                 if (operation1 is null)
                 {
                     var operation1Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
-                    operation1 = new Operation(operation1Id, "دریافت نقدی", OperationType.ReceiptCash, subsidiary1.Id, DetailedAccountType.CashBox, true);
+                    operation1 = new Operation(operation1Id, "دریافت نقدی", OperationType.ReceiveCash, subsidiary1.Id, DetailedAccountType.CashBox, true);
                     await context.Operations.AddAsync(operation1);
                     await context.SaveChangesAsync();
                 }
@@ -200,6 +200,61 @@ namespace App.Presentation.Api.Controllers
                     var operation4Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
                     operation4 = new Operation(operation4Id, "دریافت چک", OperationType.ReceiptCheque, subsidiary5.Id, DetailedAccountType.CashBox, true);
                     await context.Operations.AddAsync(operation4);
+                    await context.SaveChangesAsync();
+                }
+
+                // حساب های معین این بخش از عملیات درست نیست
+                var operation5 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "خواباندن چک دریافتی به حساب");
+                if (operation5 is null)
+                {
+                    var operation5Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation5 = new Operation(operation5Id, "خواباندن چک دریافتی به حساب", OperationType.DepositReceivableCheque, subsidiary1.Id, DetailedAccountType.BankAccount, true);
+                    await context.Operations.AddAsync(operation5);
+                    await context.SaveChangesAsync();
+                }
+
+                var operation6 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "پاس کردن چک دریافتی به حساب");
+                if (operation6 is null)
+                {
+                    var operation6Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation6 = new Operation(operation6Id, "پاس کردن چک دریافتی به حساب", OperationType.CollectReceivableCheque, subsidiary1.Id, DetailedAccountType.BankAccount, true);
+                    await context.Operations.AddAsync(operation6);
+                    await context.SaveChangesAsync();
+                }
+
+                var operation7 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "پاس کردن چک دریافتی به صندوق");
+                if (operation7 is null)
+                {
+                    var operation7Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation7 = new Operation(operation7Id, "پاس کردن چک دریافتی به صندوق", OperationType.CollectReceivableCheque, subsidiary1.Id, DetailedAccountType.CashBox, true);
+                    await context.Operations.AddAsync(operation7);
+                    await context.SaveChangesAsync();
+                }
+
+                var operation8 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "برگشت چک دریافتی");
+                if (operation8 is null)
+                {
+                    var operation8Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation8 = new Operation(operation8Id, "برگشت چک دریافتی", OperationType.ProtestReceivableCheque, subsidiary1.Id, DetailedAccountType.CashBox, true);
+                    await context.Operations.AddAsync(operation8);
+                    await context.SaveChangesAsync();
+                }
+
+                var operation9 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "استرداد چک دریافتی");
+                if (operation9 is null)
+                {
+                    var operation9Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation9 = new Operation(operation9Id, "استرداد چک دریافتی", OperationType.ProtestReceivableCheque, subsidiary1.Id, DetailedAccountType.Party, true);
+                    await context.Operations.AddAsync(operation9);
+                    await context.SaveChangesAsync();
+                }
+
+                var operation10 = await context.Operations.FirstOrDefaultAsync(x => x.Title == "خرج چک دریافتی");
+                if (operation10 is null)
+                {
+                    var operation10Id = (short)await context.GenerateNextSequenceAsync<Operation>(cancellationToken);
+                    operation10 = new Operation(operation10Id, "خرج چک دریافتی", OperationType.ProtestReceivableCheque, subsidiary1.Id, DetailedAccountType.Party, true);
+                    await context.Operations.AddAsync(operation10);
                     await context.SaveChangesAsync();
                 }
 

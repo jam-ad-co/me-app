@@ -194,7 +194,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                         {
                             var receivableChequeId = await receivableChequesRepository.GenerateNextIdAsync(cancellationToken);
 
-                            var receivableCheque = new ReceivableCheque(receivableChequeId, item.CashBoxId, receipt.DetailedAccountId, item.BankId,
+                            var receivableCheque = new ReceivableCheque(receivableChequeId, operation.SubsidiaryAccountId, item.CashBoxId, receipt.DetailedAccountId, item.BankId,
                                 item.Number, item.Serial, item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner,
                                 item.DueDate, item.Amount, item.Description);
 
@@ -215,10 +215,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                             receivableCheque.IfNull()
                                 .Throw(BusinessException.Create($"چک {item.Number} پیدا نشد."));
 
-                            receivableCheque.CanManipulate().IfFalse()
-                                .Throw(BusinessException.Create($"چک {item.Number} در وضعیتی نیست که بتوانید آنرا ویرایش کنید."));
-
-                            receivableCheque.Update(item.CashBoxId, receipt.DetailedAccountId, item.BankId, item.Number, item.Serial,
+                            receivableCheque.Update(operation.SubsidiaryAccountId, item.CashBoxId, receipt.DetailedAccountId, item.BankId, item.Number, item.Serial,
                                 item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate,
                                 item.Amount, item.Description);
 

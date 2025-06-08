@@ -159,7 +159,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.CashBoxId);
 
                 var receivableChequeId = await receivableChequesRepository.GenerateNextIdAsync(cancellationToken);
-                var receivableCheque = new ReceivableCheque(receivableChequeId, item.CashBoxId, receipt.DetailedAccountId, item.BankId,
+                var receivableCheque = new ReceivableCheque(receivableChequeId, operation.SubsidiaryAccountId, item.CashBoxId, receipt.DetailedAccountId, item.BankId,
                     item.Number, item.Serial, item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner,
                     item.DueDate, item.Amount, item.Description);
 
