@@ -17,7 +17,7 @@ namespace App.Core.Domain.Treasury.Receipts
         }
 
         public Receipt(long id, long number, string secondaryNumber, DateOnly date, short financialPeriodId, 
-            short reasonId, short subsidiaryAccountId, int detailedAccountId, string description)
+            short reasonId, int detailedAccountId, string description)
         {
             Id = id;
             Number = number;
@@ -26,7 +26,6 @@ namespace App.Core.Domain.Treasury.Receipts
             FinancialPeriodId = financialPeriodId;
             TotalAmount = 0;
             ReasonId = reasonId;
-            SubsidiaryAccountId = subsidiaryAccountId;
             DetailedAccountId = detailedAccountId;
             Description = description;
         }
@@ -37,7 +36,6 @@ namespace App.Core.Domain.Treasury.Receipts
         public short FinancialPeriodId { get; private set; }
         public decimal TotalAmount { get; private set; }
         public short ReasonId { get; private set; }
-        public short SubsidiaryAccountId { get; private set; }
         public int DetailedAccountId { get; private set; }
         public string Description { get; private set; }
 
@@ -46,14 +44,13 @@ namespace App.Core.Domain.Treasury.Receipts
         public IReadOnlyList<ReceiptPos> Poses => poses;
         public IReadOnlyList<ReceiptCheque> Cheques => cheques;
 
-        public void Update(long number, string secondaryNumber, DateOnly date, short reasonId, 
-            short subsidiaryAccountId, int detailedAccountId, string description)
+        public void Update(long number, string secondaryNumber, DateOnly date, short reasonId,
+            int detailedAccountId, string description)
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
             Date = date;
             ReasonId = reasonId;
-            SubsidiaryAccountId = subsidiaryAccountId;
             DetailedAccountId = detailedAccountId;
             Description = description;
         }
@@ -63,19 +60,19 @@ namespace App.Core.Domain.Treasury.Receipts
             RaiseDeletedEvent();
         }
 
-        public void AddCashItem(short operationId, short subsidiaryAccountId, int cashBoxId, decimal amount, string description)
+        public void AddCashItem(short operationId, int cashBoxId, decimal amount, string description)
         {
-            var cash = new ReceiptCash(Id, operationId, subsidiaryAccountId, cashBoxId, amount, description);
+            var cash = new ReceiptCash(Id, operationId, cashBoxId, amount, description);
             cashes.Add(cash);
             TotalAmount += amount;
         }
 
-        public void UpdateCashItem(ReceiptCash item, short operationId, short subsidiaryAccountId, int cashBoxId, decimal amount, string description)
+        public void UpdateCashItem(ReceiptCash item, short operationId, int cashBoxId, decimal amount, string description)
         {
             if (item.Amount != amount)
                 TotalAmount = TotalAmount - item.Amount + amount;
 
-            item.Update(operationId, subsidiaryAccountId, cashBoxId, amount, description);
+            item.Update(operationId, cashBoxId, amount, description);
         }
 
         public void DeleteCashItem(ReceiptCash item)
@@ -84,21 +81,20 @@ namespace App.Core.Domain.Treasury.Receipts
             cashes.Remove(item);
         }
 
-        public void AddBankItem(short operationId, short subsidiaryAccountId, int bankAccountId, DateOnly date,
-            string referenceNumber, decimal amount, string description)
+        public void AddBankItem(short operationId, int bankAccountId, DateOnly date, string referenceNumber, decimal amount, string description)
         { 
-            var bank = new ReceiptBank(Id, operationId, subsidiaryAccountId, bankAccountId, date, referenceNumber, amount, description);
+            var bank = new ReceiptBank(Id, operationId, bankAccountId, date, referenceNumber, amount, description);
             banks.Add(bank);
             TotalAmount += amount;
         }
 
-        public void UpdateBankItem(ReceiptBank item, short operationId, short subsidiaryAccountId, int bankId, DateOnly date,
+        public void UpdateBankItem(ReceiptBank item, short operationId, int bankId, DateOnly date,
             string referenceNumber, decimal amount, string description)
         {
             if (item.Amount != amount)
                 TotalAmount = TotalAmount - item.Amount + amount;
 
-            item.Update(operationId, subsidiaryAccountId, bankId, date, referenceNumber, amount, description);
+            item.Update(operationId, bankId, date, referenceNumber, amount, description);
         }
 
         public void DeleteBankItem(ReceiptBank item) 
@@ -107,21 +103,21 @@ namespace App.Core.Domain.Treasury.Receipts
             banks.Remove(item);
         }
 
-        public void AddPosItem(short operationId, short subsidiaryAccountId, int posId, DateOnly date,
+        public void AddPosItem(short operationId, int posId, DateOnly date,
             string referenceNumber, decimal amount, string description)
         {
-            var bank = new ReceiptPos(Id, operationId, subsidiaryAccountId, posId, date, referenceNumber, amount, description);
+            var bank = new ReceiptPos(Id, operationId, posId, date, referenceNumber, amount, description);
             poses.Add(bank);
             TotalAmount += amount;
         }
 
-        public void UpdatePosItem(ReceiptPos item, short operationId, short subsidiaryAccountId, int posId, DateOnly date,
+        public void UpdatePosItem(ReceiptPos item, short operationId, int posId, DateOnly date,
             string referenceNumber, decimal amount, string description)
         {
             if (item.Amount != amount)
                 TotalAmount = TotalAmount - item.Amount + amount;
 
-            item.Update(operationId, subsidiaryAccountId, posId, date, referenceNumber, amount, description);
+            item.Update(operationId, posId, date, referenceNumber, amount, description);
         }
 
         public void DeletePosItem(ReceiptPos item)
@@ -130,25 +126,25 @@ namespace App.Core.Domain.Treasury.Receipts
             poses.Remove(item);
         }
 
-        public void AddChequeItem(long receivableChequeId, int cashBoxId, short operationId, short subsidiaryAccountId,
-            short bankId, string number, string serial, string secondaryNumber, string branchTitle, string branchCode,
+        public void AddChequeItem(long receivableChequeId, int cashBoxId, short operationId, short bankId, 
+            string number, string serial, string secondaryNumber, string branchTitle, string branchCode,
             string accountNumber, string accountOwner, DateOnly dueDate, decimal amount, string description)
         {
-            var cheque = new ReceiptCheque(Id, receivableChequeId, cashBoxId, operationId, subsidiaryAccountId, bankId, number,
+            var cheque = new ReceiptCheque(Id, receivableChequeId, cashBoxId, operationId, bankId, number,
                 serial, secondaryNumber, branchTitle, branchCode, accountNumber, accountOwner, dueDate, amount, description);
 
             cheques.Add(cheque);
             TotalAmount += amount;
         }
 
-        public void UpdateChequeItem(ReceiptCheque item, int cashBoxId, short operationId, short subsidiaryAccountId,
-            short bankId, string number, string serial, string secondaryNumber, string branchTitle, string branchCode,
+        public void UpdateChequeItem(ReceiptCheque item, int cashBoxId, short operationId, short bankId, 
+            string number, string serial, string secondaryNumber, string branchTitle, string branchCode,
             string accountNumber, string accountOwner, DateOnly dueDate, decimal amount, string description)
         {
             if (item.Amount != amount)
                 TotalAmount = TotalAmount - item.Amount + amount;
 
-            item.Update(cashBoxId, operationId, subsidiaryAccountId, bankId, number, serial, secondaryNumber, branchTitle, 
+            item.Update(cashBoxId, operationId, bankId, number, serial, secondaryNumber, branchTitle, 
                 branchCode, accountNumber, accountOwner, dueDate, amount, description);
         }
 

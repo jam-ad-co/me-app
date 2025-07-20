@@ -163,8 +163,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             var (reason, reasonAccount) = await reasonsService.ValidateAsync(command.ReasonId, command.DetailedAccountId);
 
-            receipt.Update(command.Number, command.SecondaryNumber, command.Date, reason.Id, reason.SubsidiaryAccountId,
-                command.DetailedAccountId, command.Description);
+            receipt.Update(command.Number, command.SecondaryNumber, command.Date, reason.Id, command.DetailedAccountId, command.Description);
 
             await UpdateCashesAsync(command, receipt, cancellationToken);
 
@@ -200,9 +199,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
                             await receivableChequesRepository.AddAsync(receivableCheque, cancellationToken);
 
-                            receipt.AddChequeItem(0, item.CashBoxId, operation.Id, operation.SubsidiaryAccountId, item.BankId,
-                                item.Number, item.Serial, item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber,
-                                item.AccountOwner, item.DueDate, item.Amount, item.Description);
+                            receipt.AddChequeItem(0, item.CashBoxId, operation.Id, item.BankId, item.Number, item.Serial, item.SecondaryNumber, 
+                                item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description);
                         }
                         break;
 
@@ -215,15 +213,15 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                             receivableCheque.IfNull()
                                 .Throw(BusinessException.Create($"چک {item.Number} پیدا نشد."));
 
-                            receivableCheque.Update(operation.SubsidiaryAccountId, item.CashBoxId, receipt.DetailedAccountId, item.BankId, item.Number, item.Serial,
-                                item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate,
-                                item.Amount, item.Description);
+                            receivableCheque.Update(operation.SubsidiaryAccountId, item.CashBoxId, receipt.DetailedAccountId, item.BankId, 
+                                item.Number, item.Serial,item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, 
+                                item.AccountOwner, item.DueDate, item.Amount, item.Description);
 
                             await receivableChequesRepository.UpdateAsync(receivableCheque, cancellationToken);
 
-                            receipt.UpdateChequeItem(updatedItem, item.CashBoxId, operation.Id, operation.SubsidiaryAccountId,
-                                item.BankId, item.Number, item.Serial, item.SecondaryNumber, item.BranchTitle, item.BranchCode,
-                                item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description);
+                            receipt.UpdateChequeItem(updatedItem, item.CashBoxId, operation.Id, item.BankId, item.Number, item.Serial, 
+                                item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, 
+                                item.DueDate, item.Amount, item.Description);
                         }
                         break;
 
@@ -264,14 +262,12 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                         break;
 
                     case ChangeType.Added:
-                        receipt.AddPosItem(operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date, item.ReferenceNumber,
-                            item.Amount, item.Description);
+                        receipt.AddPosItem(operation.Id, item.PosId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
                         break;
 
                     case ChangeType.Updated:
                         var updatedItem = receipt.Poses.FirstOrDefault(x => x.Id == item.Id);
-                        receipt.UpdatePosItem(updatedItem, operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date,
-                            item.ReferenceNumber, item.Amount, item.Description);
+                        receipt.UpdatePosItem(updatedItem, operation.Id, item.PosId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
                         break;
 
                     case ChangeType.Deleted:
@@ -297,14 +293,12 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                         break;
 
                     case ChangeType.Added:
-                        receipt.AddBankItem(operation.Id, operation.SubsidiaryAccountId, item.BankAccountId, item.Date, item.ReferenceNumber,
-                            item.Amount, item.Description);
+                        receipt.AddBankItem(operation.Id, item.BankAccountId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
                         break;
 
                     case ChangeType.Updated:
                         var updatedItem = receipt.Banks.FirstOrDefault(x => x.Id == item.Id);
-                        receipt.UpdateBankItem(updatedItem, operation.Id, operation.SubsidiaryAccountId, item.BankAccountId, item.Date,
-                            item.ReferenceNumber, item.Amount, item.Description);
+                        receipt.UpdateBankItem(updatedItem, operation.Id, item.BankAccountId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
                         break;
 
                     case ChangeType.Deleted:
@@ -326,12 +320,12 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                         break;
 
                     case ChangeType.Added:
-                        receipt.AddCashItem(operation.Id, operation.SubsidiaryAccountId, item.CashBoxId, item.Amount, item.Description);
+                        receipt.AddCashItem(operation.Id, item.CashBoxId, item.Amount, item.Description);
                         break;
 
                     case ChangeType.Updated:
                         var updatedItem = receipt.Cashes.FirstOrDefault(x => x.Id == item.Id);
-                        receipt.UpdateCashItem(updatedItem, operation.Id, operation.SubsidiaryAccountId, item.CashBoxId, item.Amount, item.Description);
+                        receipt.UpdateCashItem(updatedItem, operation.Id, item.CashBoxId, item.Amount, item.Description);
                         break;
 
                     case ChangeType.Deleted:

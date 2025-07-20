@@ -134,8 +134,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             var (reason, reasonAccount) = await reasonsService.ValidateAsync(command.ReasonId, command.DetailedAccountId);
 
             var id = await receiptsRepository.GenerateNextIdAsync(cancellationToken);
-            var receipt = new Receipt(id, command.Number, command.SecondaryNumber, command.Date, FinancialPeriodId,
-                reason.Id, reason.SubsidiaryAccountId, command.DetailedAccountId, command.Description);
+            var receipt = new Receipt(id, command.Number, command.SecondaryNumber, command.Date, 
+                FinancialPeriodId, reason.Id, command.DetailedAccountId, command.Description);
 
             await AddCashesAsync(command, receipt);
 
@@ -165,9 +165,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
                 await receivableChequesRepository.AddAsync(receivableCheque, cancellationToken);
 
-                receipt.AddChequeItem(receivableChequeId, item.CashBoxId, operation.Id, operation.SubsidiaryAccountId, item.BankId,
-                    item.Number, item.Serial, item.SecondaryNumber, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner,
-                    item.DueDate, item.Amount, item.Description);
+                receipt.AddChequeItem(receivableChequeId, item.CashBoxId, operation.Id, item.BankId, item.Number, item.Serial, item.SecondaryNumber, 
+                    item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description);
             }
         }
 
@@ -177,8 +176,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             {
                 var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.PosId);
 
-                receipt.AddPosItem(operation.Id, operation.SubsidiaryAccountId, item.PosId, item.Date, item.ReferenceNumber,
-                    item.Amount, item.Description);
+                receipt.AddPosItem(operation.Id, item.PosId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
             }
         }
 
@@ -188,8 +186,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             {
                 var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.BankAccountId);
 
-                receipt.AddBankItem(operation.Id, operation.SubsidiaryAccountId, item.BankAccountId, item.Date, item.ReferenceNumber,
-                    item.Amount, item.Description);
+                receipt.AddBankItem(operation.Id, item.BankAccountId, item.Date, item.ReferenceNumber, item.Amount, item.Description);
             }
         }
 
@@ -199,7 +196,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             {
                 var (operation, account) = await operationsService.ValidateAsync(item.OperationId, item.CashBoxId);
 
-                receipt.AddCashItem(operation.Id, operation.SubsidiaryAccountId, item.CashBoxId, item.Amount, item.Description);
+                receipt.AddCashItem(operation.Id, item.CashBoxId, item.Amount, item.Description);
             }
         }
     }

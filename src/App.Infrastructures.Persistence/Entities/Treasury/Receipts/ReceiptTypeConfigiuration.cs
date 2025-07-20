@@ -1,5 +1,4 @@
-﻿using App.Core.Domain.Accounting.Accounts;
-using App.Core.Domain.Accounting.DetailedAccounts;
+﻿using App.Core.Domain.Accounting.DetailedAccounts;
 using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Common.CashBoxes;
@@ -50,9 +49,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
             builder.Property(x => x.ReasonId)
                 .IsRequired();
 
-            builder.Property(x => x.SubsidiaryAccountId)
-                .IsRequired();
-
             builder.Property(x => x.DetailedAccountId)
                 .IsRequired();
 
@@ -72,12 +68,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                 .HasForeignKey(x => x.ReasonId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_Receipts_ReasonId");
-
-            builder.HasOne<Account>()
-                .WithMany()
-                .HasForeignKey(x => x.SubsidiaryAccountId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Receipts_SubsidiaryAccountId");
 
             builder.HasOne<DetailedAccount>()
                 .WithMany()
@@ -112,9 +102,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                 cash.Property(x => x.OperationId)
                     .IsRequired();
 
-                cash.Property(x => x.SubsidiaryAccountId)
-                    .IsRequired();
-
                 cash.Property(x => x.CashBoxId)
                     .IsRequired();
 
@@ -132,12 +119,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .HasForeignKey(x => x.OperationId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ReceiptCashes_OperationId");
-
-                cash.HasOne<Account>()
-                    .WithMany()
-                    .HasForeignKey(x => x.SubsidiaryAccountId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptCashes_SubsidiaryAccountId");
 
                 cash.HasOne<CashBox>()
                     .WithMany()
@@ -158,9 +139,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                 bank.HasKey(x => x.Id);
 
                 bank.Property(x => x.OperationId)
-                    .IsRequired();
-
-                bank.Property(x => x.SubsidiaryAccountId)
                     .IsRequired();
 
                 bank.Property(x => x.BankAccountId)
@@ -193,12 +171,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ReceiptBanks_OperationId");
 
-                bank.HasOne<Account>()
-                    .WithMany()
-                    .HasForeignKey(x => x.SubsidiaryAccountId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptBanks_SubsidiaryAccountId");
-
                 bank.HasOne<BankAccount>()
                     .WithMany()
                     .HasForeignKey(x => x.BankAccountId)
@@ -218,9 +190,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                 pos.HasKey(x => x.Id);
 
                 pos.Property(x => x.OperationId)
-                    .IsRequired();
-
-                pos.Property(x => x.SubsidiaryAccountId)
                     .IsRequired();
 
                 pos.Property(x => x.PosId)
@@ -253,12 +222,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ReceiptPoses_OperationId");
 
-                pos.HasOne<Account>()
-                    .WithMany()
-                    .HasForeignKey(x => x.SubsidiaryAccountId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptPoses_SubsidiaryAccountId");
-
                 pos.HasOne<Pos>()
                     .WithMany()
                     .HasForeignKey(x => x.PosId)
@@ -281,9 +244,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .IsRequired();
 
                 cheque.Property(x => x.OperationId)
-                    .IsRequired();
-
-                cheque.Property(x => x.SubsidiaryAccountId)
                     .IsRequired();
 
                 cheque.Property(x => x.CashBoxId)
@@ -348,12 +308,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .HasForeignKey(x => x.OperationId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ReceiptCheques_OperationId");
-
-                cheque.HasOne<Account>()
-                    .WithMany()
-                    .HasForeignKey(x => x.SubsidiaryAccountId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptCheques_SubsidiaryAccountId");
 
                 cheque.HasOne<CashBox>()
                     .WithMany()

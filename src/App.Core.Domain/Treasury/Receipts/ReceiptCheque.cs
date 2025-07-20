@@ -17,15 +17,14 @@ namespace App.Core.Domain.Treasury.Receipts
         { 
         }
 
-        public ReceiptCheque(long receiptId, long receivableChequeId, int cashBoxId, short operationId, short subsidiaryAccountId, 
-            short bankId, string number, string serial, string secondaryNumber, string branchTitle, string branchCode, string accountNumber, 
-            string accountOwner, DateOnly dueDate, decimal amount, string description)
+        public ReceiptCheque(long receiptId, long receivableChequeId, int cashBoxId, short operationId, 
+            short bankId, string number, string serial, string secondaryNumber, string branchTitle, string branchCode, 
+            string accountNumber, string accountOwner, DateOnly dueDate, decimal amount, string description)
         {
             ReceiptId = receiptId;
             ReceivableChequeId = receivableChequeId;
             CashBoxId = cashBoxId;
             OperationId = operationId;
-            SubsidiaryAccountId = subsidiaryAccountId;
             BankId = bankId;
             Number = number;
             Serial = serial;
@@ -43,7 +42,6 @@ namespace App.Core.Domain.Treasury.Receipts
         public long ReceivableChequeId { get; private set; }
         public int CashBoxId { get; private set; }
         public short OperationId { get; private set; }
-        public short SubsidiaryAccountId { get; private set; }
         public short BankId { get; private set; }
         public string Number { get; private set; }
         public string Serial { get; private set; }
@@ -56,13 +54,12 @@ namespace App.Core.Domain.Treasury.Receipts
         public decimal Amount { get; private set; }
         public string Description { get; private set; }
 
-        public void Update(int cashBoxId, short operationId, short subsidiaryAccountId, short bankId, string number, string serial, 
+        public void Update(int cashBoxId, short operationId, short bankId, string number, string serial, 
             string secondaryNumber, string branchTitle, string branchCode, string accountNumber, string accountOwner, DateOnly dueDate, 
             decimal amount, string description)
         {
             CashBoxId = cashBoxId;
             OperationId = operationId;
-            SubsidiaryAccountId = subsidiaryAccountId;
             BankId = bankId;
             Number = number;
             Serial = serial;

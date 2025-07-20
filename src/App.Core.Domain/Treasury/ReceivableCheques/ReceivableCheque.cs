@@ -167,8 +167,7 @@ namespace App.Core.Domain.Treasury.ReceivableCheques
             UpdateState(ReceivableChequeState.Returned, subsidiaryAccountId, detailedAccountId, description);
         }
 
-        private void UpdateState(ReceivableChequeState state, short subsidiaryAccountId,
-            int detailedAccountId, string description) 
+        private void UpdateState(ReceivableChequeState state, short subsidiaryAccountId, int detailedAccountId, string description) 
         {
             SubsidiaryAccountId = subsidiaryAccountId;
             DetailedAccountId = detailedAccountId;
@@ -185,19 +184,19 @@ namespace App.Core.Domain.Treasury.ReceivableCheques
         {
         }
 
-        public ReceivableChequeStateHistory(long receivableChequeId, ReceivableChequeState state, short subsidiaryAccountId, 
+        public ReceivableChequeStateHistory(long receivableChequeId, ReceivableChequeState state, short operationId, 
             int detailedAccountId, string description)
         {
             ReceivableChequeId = receivableChequeId;
             State = state;
-            SubsidiaryAccountId = subsidiaryAccountId;
+            OperationId = operationId;
             DetailedAccountId = detailedAccountId;
             Description = description;
         }
 
         public long ReceivableChequeId { get; set; }
         public ReceivableChequeState State { get; set; }
-        public short SubsidiaryAccountId { get; private set; }
+        public short OperationId { get; private set; }
         public int DetailedAccountId { get; private set; }
         public string Description { get; set; }
     }

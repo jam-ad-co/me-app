@@ -10,11 +10,10 @@ namespace App.Core.Domain.Treasury.Receipts
         {
         }
 
-        public ReceiptCash(long receiptId, short operationId, short subsidiaryAccountId, int cashBoxId, decimal amount, string description)
+        public ReceiptCash(long receiptId, short operationId, int cashBoxId, decimal amount, string description)
         {
             ReceiptId = receiptId;
             OperationId = operationId;
-            SubsidiaryAccountId = subsidiaryAccountId;
             CashBoxId = cashBoxId;
             Amount = amount;
             Description = description;
@@ -22,15 +21,13 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public long ReceiptId { get; private set; }
         public short OperationId { get; private set; }
-        public short SubsidiaryAccountId { get; private set; }
         public int CashBoxId { get; private set; }
         public decimal Amount { get; private set; }
         public string Description { get; private set; }
 
-        public void Update(short operationId, short subsidiaryAccountId, int cashBoxId, decimal amount, string description)
+        public void Update(short operationId, int cashBoxId, decimal amount, string description)
         {
             OperationId = operationId;
-            SubsidiaryAccountId = subsidiaryAccountId;
             CashBoxId = cashBoxId;
             Amount = amount;
             Description = description;
