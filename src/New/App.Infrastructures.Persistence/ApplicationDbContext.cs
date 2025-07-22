@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using App.Infrastructures.Persistence.Extensions;
 using App.Core.Domain.Core.Identity;
 using App.Core.Domain.Core.Sequences;
+using App.Core.Domain.Common.Banks;
 
 namespace App.Infrastructures.Persistence
 {
@@ -15,6 +16,35 @@ namespace App.Infrastructures.Persistence
         public ApplicationDbContext(DbContextOptions options) : base(options)
         {
         }
+
+        #region Common
+        public DbSet<Bank> Banks { get; set; }
+        //public DbSet<BankAccount> BankAccounts { get; set; }
+        //public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
+        //public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
+        //public DbSet<CashBox> CashBoxes { get; set; }
+        //public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
+        //public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
+        //public DbSet<CostCenter> CostCenters { get; set; }
+        //public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
+        //public DbSet<Group> Groups { get; set; }
+        //public DbSet<Item> Items { get; set; }
+        //public DbSet<ItemCode> ItemCodes { get; set; }
+        //public DbSet<ItemUnit> ItemUnits { get; set; }
+        //public DbSet<Party> Parties { get; set; }
+        //public DbSet<PartyOpening> PartyOpenings { get; set; }
+        //public DbSet<PartySummary> PartySummaries { get; set; }
+        //public DbSet<Pos> Poses { get; set; }
+        //public DbSet<PosOpening> PosOpenings { get; set; }
+        //public DbSet<PosSummery> PosSummaries { get; set; }
+        //public DbSet<SaleType> SaleTypes { get; set; }
+        //public DbSet<Stock> Stocks { get; set; }
+        //public DbSet<Unit> Units { get; set; }
+
+        //public DbSet<TransactionHistory> TransactionHistories { get; set; }
+        //public DbSet<TransactionSummary> DetailedAccountSummaries { get; set; }
+
+        #endregion
 
         #region Core
 
