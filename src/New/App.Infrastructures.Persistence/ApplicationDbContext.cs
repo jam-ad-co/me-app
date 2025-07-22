@@ -10,6 +10,7 @@ using App.Core.Domain.Core.Sequences;
 using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Common.SaleTypes;
 using App.Core.Domain.Common.Units;
+using System.Data;
 
 namespace App.Infrastructures.Persistence
 {
@@ -91,7 +92,22 @@ UPDATE Core.Sequences
 
             using var connection = new SqlConnection(Database.GetConnectionString());
             var id = await connection.ExecuteScalarAsync<long>(query, param);
-            return id; 
+            return id;
+        }
+
+        public async Task GetAppLockAsync(string resource, CancellationToken cancellationToken = default)
+        {
+            var query = @"
+EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @@LOCK_TIMEOUT
+";
+            var resultParam = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue };
+            var resourceParam = new SqlParameter("@resource", resource);
+
+            await Database.ExecuteSqlRawAsync(query, resultParam, resourceParam);
+
+            int lockResult = (int)resultParam.Value;
+            if (lockResult < 0)
+                throw new InvalidOperationException($"Failed to acquire lock '{resource}'. Error code: {lockResult}");
         }
     }
 }
