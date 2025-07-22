@@ -2,6 +2,7 @@
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
+using App.Shared.ApplicationsServices;
 
 namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
@@ -19,7 +20,7 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
         public int Version { get; set; }
     }
 
-    public class UpdateBankCommandHandler : CommandHandler<UpdateBankCommand>
+    public class UpdateBankCommandHandler : ApplicationCommandHandler<UpdateBankCommand>
     {
         private readonly IBanksRepository BanksRepository;
 

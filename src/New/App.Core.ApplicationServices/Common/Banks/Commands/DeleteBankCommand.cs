@@ -2,6 +2,7 @@
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
+using App.Shared.ApplicationsServices;
 
 namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
@@ -15,7 +16,7 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
         public short Id { get; set; }
     }
 
-    public class DeleteBankCommandHandler : CommandHandler<DeleteBankCommand>
+    public class DeleteBankCommandHandler : ApplicationCommandHandler<DeleteBankCommand>
     {
         private readonly IBanksRepository banksRepository;
 

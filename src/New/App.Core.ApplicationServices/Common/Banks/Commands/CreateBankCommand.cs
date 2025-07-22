@@ -1,6 +1,7 @@
 ﻿using App.Core.Domain.Common.Banks;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
+using App.Shared.ApplicationsServices;
 
 namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
@@ -14,7 +15,7 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
         public string Title { get; set; }
     }
 
-    public class CreateBankCommandHandler : CommandHandler<CreateBankCommand, short>
+    public class CreateBankCommandHandler : ApplicationCommandHandler<CreateBankCommand, short>
     {
         private readonly IBanksRepository banksRepository;
 

@@ -8,6 +8,8 @@ using App.Infrastructures.Persistence.Extensions;
 using App.Core.Domain.Core.Identity;
 using App.Core.Domain.Core.Sequences;
 using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.SaleTypes;
+using App.Core.Domain.Common.Units;
 
 namespace App.Infrastructures.Persistence
 {
@@ -37,9 +39,9 @@ namespace App.Infrastructures.Persistence
         //public DbSet<Pos> Poses { get; set; }
         //public DbSet<PosOpening> PosOpenings { get; set; }
         //public DbSet<PosSummery> PosSummaries { get; set; }
-        //public DbSet<SaleType> SaleTypes { get; set; }
+        public DbSet<SaleType> SaleTypes { get; set; }
         //public DbSet<Stock> Stocks { get; set; }
-        //public DbSet<Unit> Units { get; set; }
+        public DbSet<Unit> Units { get; set; }
 
         //public DbSet<TransactionHistory> TransactionHistories { get; set; }
         //public DbSet<TransactionSummary> DetailedAccountSummaries { get; set; }
