@@ -200,7 +200,8 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UIX_Parties_Code");
 
-                    b.HasIndex("GroupId");
+                    b.HasIndex("GroupId")
+                        .HasDatabaseName("IX_Parties_GroupId");
 
                     b.ToTable("Parties", "Common");
                 });
@@ -239,6 +240,55 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasDatabaseName("UIX_SaleTypes_Title");
 
                     b.ToTable("SaleTypes", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Stocks.Stock", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Stocks_Code");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Stocks_Title");
+
+                    b.ToTable("Stocks", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Units.Unit", b =>
@@ -581,7 +631,8 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasOne("App.Core.Domain.Common.Groups.Group", null)
                         .WithMany()
                         .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Parties_Groups_GroupId");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>

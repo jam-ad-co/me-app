@@ -14,6 +14,7 @@ using System.Data;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Common.Parties;
+using App.Core.Domain.Common.Stocks;
 
 namespace App.Infrastructures.Persistence
 {
@@ -44,7 +45,7 @@ namespace App.Infrastructures.Persistence
         //public DbSet<PosOpening> PosOpenings { get; set; }
         //public DbSet<PosSummery> PosSummaries { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
-        //public DbSet<Stock> Stocks { get; set; }
+        public DbSet<Stock> Stocks { get; set; }
         public DbSet<Unit> Units { get; set; }
 
         //public DbSet<TransactionHistory> TransactionHistories { get; set; }
