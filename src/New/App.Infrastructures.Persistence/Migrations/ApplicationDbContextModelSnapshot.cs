@@ -142,6 +142,69 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Groups", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("EconomicCode")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<short?>("GroupId")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("NationalIdentityCode")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Parties_Code");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("Parties", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.SaleTypes.SaleType", b =>
                 {
                     b.Property<short>("Id")
@@ -511,6 +574,14 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasKey("Name");
 
                     b.ToTable("Sequences", "Core");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>

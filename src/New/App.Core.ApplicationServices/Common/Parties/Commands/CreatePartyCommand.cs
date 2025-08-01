@@ -1,0 +1,55 @@
+﻿using App.Core.Domain.Common.Parties;
+using App.Framework.ApplicationServices;
+using App.Framework.Validation.Throw;
+using App.Shared.ApplicationsServices;
+
+namespace App.Core.ApplicationServices.Common.Parties.Commands
+{
+    public class CreatePartyCommand : ICommand<int>
+    {
+        public CreatePartyCommand(string displayName, string code, short? groupId, PartyType type, string nationalIdentityCode, 
+            string economicCode, bool isActive)
+        {
+            DisplayName = displayName;
+            Code = code;
+            GroupId = groupId;
+            Type = type;
+            NationalIdentityCode = nationalIdentityCode;
+            EconomicCode = economicCode;
+            IsActive = isActive;
+        }
+
+        public string DisplayName { get; set; }
+        public string Code { get; set; }
+        public short? GroupId { get; set; }
+        public PartyType Type { get; set; }
+        public string NationalIdentityCode { get; set; }
+        public string EconomicCode { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+    public class CreatePartyCommandHandler : ApplicationCommandHandler<CreatePartyCommand, int>
+    {
+        private readonly IPartiesRepository partiesRepository;
+
+        public CreatePartyCommandHandler(IPartiesRepository partiesRepository)
+        {
+            this.partiesRepository = partiesRepository;
+        }
+
+        public override async Task<int> HandleAsync(CreatePartyCommand command, CancellationToken cancellationToken = default)
+        {
+            var codeIsDuplicate = await partiesRepository.CodeExistsAsync(command.Code, cancellationToken);
+            codeIsDuplicate.IfTrue().Throw(PartyExceptions.PartyCodeConflictException);
+
+            var id = await partiesRepository.GenerateNextIdAsync(cancellationToken);
+
+            var party = new Party(id, command.DisplayName, command.Code, command.GroupId, command.Type, 
+                command.NationalIdentityCode, command.EconomicCode, command.IsActive);
+
+            await partiesRepository.AddAsync(party, cancellationToken);
+
+            return id;
+        }
+    }
+}

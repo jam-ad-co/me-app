@@ -13,6 +13,7 @@ using App.Core.Domain.Common.Units;
 using System.Data;
 using App.Core.Domain.Common.FinancialPeriods;
 using App.Core.Domain.Common.Groups;
+using App.Core.Domain.Common.Parties;
 
 namespace App.Infrastructures.Persistence
 {
@@ -36,7 +37,7 @@ namespace App.Infrastructures.Persistence
         //public DbSet<Item> Items { get; set; }
         //public DbSet<ItemCode> ItemCodes { get; set; }
         //public DbSet<ItemUnit> ItemUnits { get; set; }
-        //public DbSet<Party> Parties { get; set; }
+        public DbSet<Party> Parties { get; set; }
         //public DbSet<PartyOpening> PartyOpenings { get; set; }
         //public DbSet<PartySummary> PartySummaries { get; set; }
         //public DbSet<Pos> Poses { get; set; }
