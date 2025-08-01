@@ -103,6 +103,45 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("FinancialPeriods", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Groups.Group", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "Title")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Groups_Tyme_Title");
+
+                    b.ToTable("Groups", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.SaleTypes.SaleType", b =>
                 {
                     b.Property<short>("Id")
