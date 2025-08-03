@@ -1,0 +1,202 @@
+﻿using App.Framework.Validation.Throw;
+using App.Shared.Domain.Entites;
+using App.Shared.Domain.Exceptions;
+
+namespace App.Core.Domain.Common.Items
+{
+    public class Item : AuditableVersionedApplicationAggregateRoot<Item, int>
+    {
+        public const int CodeMaxLength = 32;
+        public const int TitleMaxLength = 256;
+        public const int DescriptionMaxLength = 1024;
+
+        private List<ItemCode> codes = [];
+        private List<ItemUnit> units = [];
+
+        private Item() 
+        {
+        }
+
+        public Item(int id, string code, string title, ItemType type, short primaryUnitId,
+            decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId)
+        {
+            Id = id;
+            Code = code;
+            Title = title;
+            Type = type;
+            PrimaryUnitId = primaryUnitId;
+            DefaultTaxPercent = defaultTaxPercent;
+            DefaultDutyPercent = defaultDutyPercent;
+            IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
+            IsExemptFromSalesTaxesAndDuties = isExemptFromSalesTaxesAndDuties;
+            Description = description;
+            IsActive = isActive;
+
+            if (Type == ItemType.Service)
+            {
+                MinimumStockLevel = null;
+                MaximumStockLevel = null;
+                DefaultStockId = null;
+            }
+            else
+            {
+                MinimumStockLevel = minimumStockLevel;
+                MaximumStockLevel = maximumStockLevel;
+                DefaultStockId = defaultStockId;
+            }
+
+            codes.Add(new(Id, Code, PrimaryUnitId, true));
+
+            units.Add(new(Id, PrimaryUnitId, 1, true));
+        }
+
+        public string Code { get; private set; }
+        public string Title { get; private set; }
+        public ItemType Type { get; private set; }
+        public short? GroupId { get; private set; }
+        public short PrimaryUnitId { get; private set; }
+        public short? DefaultStockId { get; private set; }
+        public decimal DefaultTaxPercent { get; private set; }
+        public decimal DefaultDutyPercent { get; private set; }
+        public bool IsExemptFromPurchaseTaxesAndDuties { get; private set; }
+        public bool IsExemptFromSalesTaxesAndDuties { get; private set; }
+        public decimal? MinimumStockLevel { get; private set; }
+        public decimal? MaximumStockLevel { get; private set; }
+        public string Description { get; private set; }
+        public bool IsActive { get; private set; }
+
+        public IReadOnlyList<ItemCode> Codes => codes;
+        public IReadOnlyList<ItemUnit> Units => units;
+
+       
+        public void Update(string code, string title, short primaryUnitId,
+            decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId)
+        {      
+            if (Code != code) 
+            {
+                
+                var newPrimaryCode = codes.FirstOrDefault(x => x.Code == code);
+                var oldPrimaryCode = codes.FirstOrDefault(x => x.Code == Code);
+                
+                if (newPrimaryCode is not null)
+                    codes.Remove(newPrimaryCode);
+
+                if (oldPrimaryCode is not null)
+                    codes.Remove(oldPrimaryCode);
+
+                codes.Add(new(Id, code, primaryUnitId, true));
+            }
+
+            if (PrimaryUnitId != primaryUnitId) 
+            {
+                var oldPrimaryUnit = units.FirstOrDefault(x => x.UnitId == PrimaryUnitId);
+                var newPrimaryUnit = units.FirstOrDefault(x => x.UnitId == primaryUnitId);
+
+                if(oldPrimaryUnit is not null)
+                    units.Remove(oldPrimaryUnit);
+
+                if (newPrimaryUnit is not null)
+                    units.Remove(newPrimaryUnit);
+
+                units.Add(new(Id, primaryUnitId, 1, true));
+            }
+
+            Code = code;
+            Title = title;
+            PrimaryUnitId = primaryUnitId;
+            DefaultTaxPercent = defaultTaxPercent;
+            DefaultDutyPercent = defaultDutyPercent;
+            IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
+            IsExemptFromSalesTaxesAndDuties = isExemptFromSalesTaxesAndDuties;
+            Description = description;
+            IsActive = isActive;
+
+            if (Type == ItemType.Good)
+            {
+                MinimumStockLevel = minimumStockLevel;
+                MaximumStockLevel = maximumStockLevel;
+                DefaultStockId = defaultStockId;
+            }
+        }
+
+        public void Delete() 
+        {
+            RaiseDeletedEvent();
+        }
+
+        public void AddExtraCode(string code, short? unitId) 
+        {
+            if (Code == code)
+                return;
+
+            if (codes.Any(x => x.Code == code))
+                return;
+
+            codes.Add(new(Id, code, unitId, false));
+        }
+
+        public void UpdateExtraCode(long entryId, string code, short? unitId)
+        {
+            if(Code == code) 
+                return;
+
+            var entry = codes.FirstOrDefault(x => x.Id == entryId);
+
+            if (entry == null)
+                return;
+
+            entry.Update(code, unitId, false);
+        }
+
+        public void DeleteExtraCode(long entryId)
+        {
+            var entry = codes.FirstOrDefault(x => x.Id == entryId);
+            if (entry == null)
+                return;
+
+            codes.Remove(entry);
+        }
+
+        public void AddExtraUnit(short unitId, decimal conversionRate) 
+        {
+            if(PrimaryUnitId == unitId) 
+                return;
+
+            if (Units.Any(x => x.UnitId == unitId))
+                return;
+
+            units.Add(new(Id, unitId, conversionRate, false));
+        }
+
+        public void UpdateExtraUnit(long entryId, short unitId, decimal conversionRate)
+        {
+            var entry = units.FirstOrDefault(x => x.Id == entryId);
+
+            if (entry == null || PrimaryUnitId == unitId)
+                return;
+
+            entry.Update(unitId, conversionRate, false);
+        }
+
+        public void DeleteExtraUnit(long entryId)
+        {
+            var entry = units.FirstOrDefault(x => x.Id == entryId);
+            if (entry == null)
+                return;
+
+            units.Remove(entry);
+        }
+
+        public void FinalizeCreation()
+        {
+            RaiseCreatedEvent();
+        }
+
+        public void FinalizeUpdate()
+        {
+            RaiseUpdatedEvent();
+        }
+    }
+}
