@@ -1,0 +1,16 @@
+﻿namespace App.Presentation.Api.Area.Sales.V1.Models.Invoices
+{
+    public class CreateInvoiceRequest
+    {
+        public long Number { get; set; }
+        public int PartyId { get; set; }
+        public short SaleTypeId { get; set; }
+        public DateOnly IssueDate { get; set; }
+        public decimal ExtraDiscountAmount { get; set; }
+        public string Description { get; set; }
+        public List<Entry> Items { get; set; } = [];
+
+        public record Entry(int ItemId, string ItemCode, short WarehouseId, short UnitId, decimal Quantity, decimal UnitPrice,
+            decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description);
+    }
+}

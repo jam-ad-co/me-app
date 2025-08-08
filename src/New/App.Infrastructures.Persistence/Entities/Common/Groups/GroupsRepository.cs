@@ -12,11 +12,6 @@ namespace App.Infrastructures.Persistence.Entities.Common.Groups
         {
         }
 
-        public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
-        {
-            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<Group>(cancellationToken);
-        }
-
         public async Task<bool> TitleExistsAsync(GroupType type, string title, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.Groups

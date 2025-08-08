@@ -12,11 +12,6 @@ namespace App.Infrastructures.Persistence.Entities.Common.Units
         {
         }
 
-        public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
-        {
-            return (short) await ApplicationDbContext.GenerateNextSequenceAsync<Unit>(cancellationToken);
-        }
-
         public async Task<bool> TitleExistsAsync(string title, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.Units

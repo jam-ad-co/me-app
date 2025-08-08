@@ -116,7 +116,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
                 code.WithOwner()
                     .HasForeignKey("ItemId")
-                    .HasConstraintName("FK_ItemCodes_ItemId");
+                    .HasConstraintName("FK_ItemCodes_Items_ItemId");
 
                 code.HasKey(x => x.Id);
 
@@ -157,7 +157,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
                 unit.WithOwner()
                     .HasForeignKey(x => x.ItemId)
-                    .HasConstraintName("FK_ItemUnits_ItemId");
+                    .HasConstraintName("FK_ItemUnits_Items_ItemId");
 
                 unit.HasKey(x => x.Id);
 

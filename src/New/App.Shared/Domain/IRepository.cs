@@ -1,15 +1,27 @@
 ﻿using App.Framework.Domain.Entities;
+using App.Shared.Domain.Entites;
+using System.Numerics;
 
 namespace App.Shared.Domain
 {
     public interface IRepository<TEntity, TPrimaryKey>
         where TEntity : AggregateRoot<TPrimaryKey>
+        where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default);
         IQueryable<TEntity> GetAll();
         Task<TEntity> GetAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> GetAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default);
         Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default);
+    }
+
+    public interface IRepositoryForNumberedEntity<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>
+        where TEntity : AggregateRoot<TPrimaryKey>, IHaveNumber
+        where TPrimaryKey : INumber<TPrimaryKey>
+    {
+        Task<long> GenerateNextNumberAsync(short financialPeriodId, CancellationToken cancellationToken = default);
+        Task<bool> NumberExistsAsync(short financialPeriodId, long number, CancellationToken cancellationToken = default);
     }
 }

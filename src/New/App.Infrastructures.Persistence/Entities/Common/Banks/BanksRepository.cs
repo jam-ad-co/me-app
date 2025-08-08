@@ -12,11 +12,6 @@ namespace App.Infrastructures.Persistence.Entities.Common.Banks
         {
         }
 
-        public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
-        {
-            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<Bank>(cancellationToken);
-        }
-
         public async Task<bool> TitleExistsAsync(string title, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.Banks

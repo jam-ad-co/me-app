@@ -15,9 +15,19 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
             this.applicationDbContext = applicationDbContext;
         }
 
-        public override async Task<int> GenerateNextIdAsync(CancellationToken cancellationToken = default)
+        public override async Task<Item> GetAsync(int id, CancellationToken cancellationToken = default)
         {
-            return (int)await applicationDbContext.GenerateNextSequenceAsync<Item>(cancellationToken);
+            return await DbSet.Include(x => x.Units)
+                .Include(x => x.Codes)
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        }
+
+        public override async Task<IReadOnlyList<Item>> GetAsync(IEnumerable<int> ids, CancellationToken cancellationToken = default)
+        {
+            return await DbSet.Include(x => x.Units)
+                .Include(x => x.Codes)
+                .Where(x => ids.Contains(x.Id))
+                .ToListAsync(cancellationToken);
         }
 
         public Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)

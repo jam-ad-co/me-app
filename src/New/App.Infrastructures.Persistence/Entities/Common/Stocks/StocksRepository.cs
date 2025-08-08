@@ -13,11 +13,6 @@ namespace App.Infrastructures.Persistence.Entities.Common.Stocks
         {
         }
 
-        public override async Task<short> GenerateNextIdAsync(CancellationToken cancellationToken = default)
-        {
-            return (short)await ApplicationDbContext.GenerateNextSequenceAsync<Stock>(cancellationToken);
-        }
-
         public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
         {
             return await ApplicationDbContext.Stocks

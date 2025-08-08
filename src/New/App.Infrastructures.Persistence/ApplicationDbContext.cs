@@ -16,6 +16,8 @@ using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Stocks;
 using App.Core.Domain.Common.Items;
+using App.Core.Domain.Sales.Invoices;
+using System.Numerics;
 
 namespace App.Infrastructures.Persistence
 {
@@ -61,6 +63,13 @@ namespace App.Infrastructures.Persistence
 
         #endregion
 
+        #region Sales
+
+        public DbSet<Invoice> Invoices { get; set; }
+        public DbSet<InvoiceItem> InvoiceItems { get; set; }
+
+        #endregion
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -70,8 +79,24 @@ namespace App.Infrastructures.Persistence
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
 
-        public async Task<long> GenerateNextSequenceAsync<TEntity>(CancellationToken cancellationToken = default)
+        public async Task GetAppLockAsync(string resource, CancellationToken cancellationToken = default)
+        {
+            var query = @"
+EXEC sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @@LOCK_TIMEOUT
+";
+            var resultParam = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue };
+            var resourceParam = new SqlParameter("@resource", resource);
+
+            await Database.ExecuteSqlRawAsync(query, resultParam, resourceParam);
+
+            int lockResult = (int)resultParam.Value;
+            if (lockResult < 0)
+                throw new InvalidOperationException($"Failed to acquire lock '{resource}'. Error code: {lockResult}");
+        }
+
+        public async Task<TResult> GenerateNextSequenceAsync<TEntity, TResult>(CancellationToken cancellationToken = default)
             where TEntity : class
+            where TResult : INumber<TResult>
         {
             var entityType = Model.FindEntityType(typeof(TEntity));
             var schema = entityType.GetSchema();
@@ -96,23 +121,8 @@ UPDATE Core.Sequences
             };
 
             using var connection = new SqlConnection(Database.GetConnectionString());
-            var id = await connection.ExecuteScalarAsync<long>(query, param);
+            var id = await connection.ExecuteScalarAsync<TResult>(query, param);
             return id;
-        }
-
-        public async Task GetAppLockAsync(string resource, CancellationToken cancellationToken = default)
-        {
-            var query = @"
-EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @@LOCK_TIMEOUT
-";
-            var resultParam = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue };
-            var resourceParam = new SqlParameter("@resource", resource);
-
-            await Database.ExecuteSqlRawAsync(query, resultParam, resourceParam);
-
-            int lockResult = (int)resultParam.Value;
-            if (lockResult < 0)
-                throw new InvalidOperationException($"Failed to acquire lock '{resource}'. Error code: {lockResult}");
         }
     }
 }

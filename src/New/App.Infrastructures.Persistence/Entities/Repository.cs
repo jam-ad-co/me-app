@@ -1,11 +1,13 @@
 ﻿using App.Shared.Domain;
 using App.Framework.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Numerics;
 
 namespace App.Infrastructures.Persistence.Entities
 {
     public abstract class Repository<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>
         where TEntity : AggregateRoot<TPrimaryKey>
+        where TPrimaryKey : INumber<TPrimaryKey>
     {
         protected readonly ApplicationDbContext ApplicationDbContext;
         protected readonly DbSet<TEntity> DbSet;
@@ -16,7 +18,10 @@ namespace App.Infrastructures.Persistence.Entities
             DbSet = applicationDbContext.Set<TEntity>();
         }
 
-        public abstract Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default);
+        public virtual async Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default) 
+        {
+            return await ApplicationDbContext.GenerateNextSequenceAsync<TEntity, TPrimaryKey>(cancellationToken);
+        }
 
         public virtual IQueryable<TEntity> GetAll()
         {
@@ -26,6 +31,17 @@ namespace App.Infrastructures.Persistence.Entities
         public virtual async Task<TEntity> GetAsync(TPrimaryKey id, CancellationToken cancellationToken = default)
         {
             return await DbSet.FindAsync(id, cancellationToken);
+        }
+
+        public virtual async Task<IReadOnlyList<TEntity>> GetAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default)
+        {
+            if (ids == null) throw new ArgumentNullException(nameof(ids));
+
+            if (!ids.Any())
+                return new List<TEntity>();
+
+            return await DbSet.Where(x => ids.Contains(x.Id))
+                .ToListAsync(cancellationToken);
         }
 
         public virtual async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
