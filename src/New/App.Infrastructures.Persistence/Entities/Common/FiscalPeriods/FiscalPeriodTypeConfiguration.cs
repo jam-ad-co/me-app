@@ -1,14 +1,14 @@
-﻿using App.Core.Domain.Common.FinancialPeriods;
+﻿using App.Core.Domain.Common.FiscalPeriods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace App.Infrastructures.Persistence.Entities.Common.FinancialPeriods
+namespace App.Infrastructures.Persistence.Entities.Common.FiscalPeriods
 {
-    internal class FinancialPeriodTypeConfiguration : IEntityTypeConfiguration<FinancialPeriod>
+    internal class FiscalPeriodTypeConfiguration : IEntityTypeConfiguration<FiscalPeriod>
     {
-        public void Configure(EntityTypeBuilder<FinancialPeriod> builder)
+        public void Configure(EntityTypeBuilder<FiscalPeriod> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.FinancialPeriods), Schemas.Common);
+            builder.ToTable(nameof(ApplicationDbContext.FiscalPeriods), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -19,7 +19,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.FinancialPeriods
             builder.Property(x => x.Title)
                 .IsRequired()
                 .IsUnicode()
-                .HasMaxLength(FinancialPeriod.TitleMaxLength);
+                .HasMaxLength(FiscalPeriod.TitleMaxLength);
 
             builder.Property(x => x.FromDate)
                 .IsRequired()
@@ -40,7 +40,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.FinancialPeriods
 
             builder.HasIndex(x => x.Title)
                 .IsUnique()
-                .HasDatabaseName("UIX_FinancialPeriods_Title");
+                .HasDatabaseName("UIX_FiscalPeriod_Title");
         }
     }
 }

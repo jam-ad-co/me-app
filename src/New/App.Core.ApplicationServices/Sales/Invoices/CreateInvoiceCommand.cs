@@ -52,14 +52,14 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
             if (command.Number > 0)
             {
-                var numberExists = await invoicesRepository.NumberExistsAsync(FinancialPeriodId, command.Number, cancellationToken);
+                var numberExists = await invoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
                 numberExists.IfTrue().Throw(InvoiceExceptions.NumberConflictException);
             }
             else 
-                command.Number = await invoicesRepository.GenerateNextNumberAsync(FinancialPeriodId, cancellationToken);
+                command.Number = await invoicesRepository.GenerateNextNumberAsync(FiscalPeriodId, cancellationToken);
 
             var invoice = new Invoice(id, command.Number, command.PartyId, command.SaleTypeId, command.IssueDate,
-                command.ExtraDiscountAmount, command.Description, FinancialPeriodId);
+                command.ExtraDiscountAmount, command.Description, FiscalPeriodId);
 
             foreach (var entry in command.Items)
             {

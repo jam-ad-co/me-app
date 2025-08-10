@@ -11,7 +11,7 @@ using App.Core.Domain.Common.Banks;
 using App.Core.Domain.Common.SaleTypes;
 using App.Core.Domain.Common.Units;
 using System.Data;
-using App.Core.Domain.Common.FinancialPeriods;
+using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Stocks;
@@ -36,7 +36,7 @@ namespace App.Infrastructures.Persistence
         //public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
         //public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
         //public DbSet<CostCenter> CostCenters { get; set; }
-        public DbSet<FinancialPeriod> FinancialPeriods { get; set; }
+        public DbSet<FiscalPeriod> FiscalPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Item> Items { get; set; }
         public DbSet<ItemCode> ItemCodes { get; set; }

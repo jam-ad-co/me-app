@@ -13,7 +13,7 @@ WITH SCHEMABINDING
 AS
 SELECT II.ItemId, 
 	   II.WarehouseId, 
-	   I.FinancialPeriodId FiscalPeriodId,
+	   I.FiscalPeriodId FiscalPeriodId,
 	   I.IssueDate,
 	   CAST(0 AS DECIMAL(19, 4)) InQuantity, 
 	   BaseUnitQuantity OutQuantity,
@@ -41,7 +41,7 @@ CREATE VIEW IndexedViews.PartyHistories
 WITH SCHEMABINDING
 AS
 SELECT PartyId, 
-	   FinancialPeriodId FiscalPeriodId,
+	   FiscalPeriodId FiscalPeriodId,
 	   IssueDate,
 	   PayableAmount Debit,
 	   CAST(0 AS DECIMAL(19, 4)) Credit,

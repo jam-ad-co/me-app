@@ -1,6 +1,6 @@
-﻿namespace App.Presentation.Api.Area.Common.V1.Models.FinancialPeriods
+﻿namespace App.Presentation.Api.Area.Common.V1.Models.FiscalPeriods
 {
-    public class CreateFinancialPeriodRequest
+    public class CreateFiscalPeriodRequest
     {
         public string Title { get; set; }
         public DateOnly FromDate { get; set; }

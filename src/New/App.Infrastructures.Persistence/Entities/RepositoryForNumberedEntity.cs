@@ -17,7 +17,7 @@ namespace App.Infrastructures.Persistence.Entities
         {
         }
 
-        public async Task<long> GenerateNextNumberAsync(short financialPeriodId, CancellationToken cancellationToken = default)
+        public async Task<long> GenerateNextNumberAsync(short fiscalPeriodId, CancellationToken cancellationToken = default)
         {
             var entityType = ApplicationDbContext.Model.FindEntityType(typeof(TEntity));
             var schema = entityType.GetSchema() ?? "dbo";
@@ -25,13 +25,13 @@ namespace App.Infrastructures.Persistence.Entities
 
             await ApplicationDbContext.GetAppLockAsync($"{schema}.{tableName}.Number", cancellationToken);
 
-            return await DbSet.Where(x => x.FinancialPeriodId == financialPeriodId)
+            return await DbSet.Where(x => x.FiscalPeriodId == fiscalPeriodId)
                 .NextAsync(x => x.Number);
         }
 
-        public async Task<bool> NumberExistsAsync(short financialPeriodId, long number, CancellationToken cancellationToken = default)
+        public async Task<bool> NumberExistsAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default)
         {
-            return await DbSet.AnyAsync(x => x.FinancialPeriodId == financialPeriodId 
+            return await DbSet.AnyAsync(x => x.FiscalPeriodId == fiscalPeriodId 
                 && x.Number == number, cancellationToken);
         }
     }

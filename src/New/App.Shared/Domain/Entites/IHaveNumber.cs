@@ -3,6 +3,6 @@
     public interface IHaveNumber 
     {
         long Number { get; }
-        short FinancialPeriodId { get; }
+        short FiscalPeriodId { get; }
     }
 }

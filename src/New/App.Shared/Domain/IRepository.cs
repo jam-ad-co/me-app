@@ -21,7 +21,7 @@ namespace App.Shared.Domain
         where TEntity : AggregateRoot<TPrimaryKey>, IHaveNumber
         where TPrimaryKey : INumber<TPrimaryKey>
     {
-        Task<long> GenerateNextNumberAsync(short financialPeriodId, CancellationToken cancellationToken = default);
-        Task<bool> NumberExistsAsync(short financialPeriodId, long number, CancellationToken cancellationToken = default);
+        Task<long> GenerateNextNumberAsync(short fiscalPeriodId, CancellationToken cancellationToken = default);
+        Task<bool> NumberExistsAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
     }
 }

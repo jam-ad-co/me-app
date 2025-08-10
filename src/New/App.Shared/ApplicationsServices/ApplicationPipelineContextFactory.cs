@@ -5,7 +5,7 @@ namespace App.Shared.ApplicationsServices
 {
     public class ApplicationPipelineContextFactory : DefaultPipelineContextFactory
     {
-        public const string FinancialPeriodIdKey = "X-FinancialPeriodId";
+        public const string FiscalPeriodIdKey = "X-FiscalPeriodId";
         public const string UserKey = "X-UserId";
 
         private readonly IHttpContextAccessor httpContextAccessor;
@@ -19,7 +19,7 @@ namespace App.Shared.ApplicationsServices
         {
             var context = base.Create(serviceProvider);
 
-            context.Items[FinancialPeriodIdKey] = httpContextAccessor.HttpContext.Items[FinancialPeriodIdKey];
+            context.Items[FiscalPeriodIdKey] = httpContextAccessor.HttpContext.Items[FiscalPeriodIdKey];
             context.Items[UserKey] = httpContextAccessor.HttpContext.User;
 
             return context;
@@ -28,7 +28,7 @@ namespace App.Shared.ApplicationsServices
 
     public class ApplicationRequestContext 
     {
-        public short FinancialPeriodId { get; set; }
+        public short FiscalPeriodId { get; set; }
         public short UserId { get; set; }
     }
 }

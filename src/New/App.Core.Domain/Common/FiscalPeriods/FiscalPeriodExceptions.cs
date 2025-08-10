@@ -1,16 +1,16 @@
 ﻿using App.Shared.Domain.Exceptions;
 
-namespace App.Core.Domain.Common.FinancialPeriods
+namespace App.Core.Domain.Common.FiscalPeriods
 {
-    public static class FinancialPeriodExceptions
+    public static class FiscalPeriodExceptions
     {
-        public static FieldConflictException FinancialPeriodTitleConflictException() 
+        public static FieldConflictException FiscalPeriodTitleConflictException() 
             => FieldConflictException.Create("دوره مالی", "عنوان");
 
         public static BusinessException InvalidDateRangeException() 
             => BusinessException.Create("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
 
-        public static FieldConflictException FinancialPeriodDateRangeConflictException() 
+        public static FieldConflictException FiscalPeriodDateRangeConflictException() 
             => FieldConflictException.Create("دوره مالی", "بازه زمانی");
     }
 }

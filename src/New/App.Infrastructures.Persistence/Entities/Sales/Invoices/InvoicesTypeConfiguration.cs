@@ -1,4 +1,4 @@
-﻿using App.Core.Domain.Common.FinancialPeriods;
+﻿using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.SaleTypes;
@@ -75,7 +75,7 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                 .IsUnicode()
                 .HasMaxLength(Invoice.DescriptionMaxLength);
 
-            builder.Property(x => x.FinancialPeriodId)
+            builder.Property(x => x.FiscalPeriodId)
                 .IsRequired();
 
             builder.HasOne<Party>()
@@ -90,11 +90,11 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_Invoices_SaleTypes_SaleTypeId");
 
-            builder.HasOne<FinancialPeriod>()
+            builder.HasOne<FiscalPeriod>()
                 .WithMany()
-                .HasForeignKey(x => x.FinancialPeriodId)
+                .HasForeignKey(x => x.FiscalPeriodId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Invoices_FinancialPeriods_FinancialPeriodId");
+                .HasConstraintName("FK_Invoices_FiscalPeriods_FiscalPeriodId");
 
             builder.HasIndex(x => new { x.PartyId })
                 .HasDatabaseName("IX_Invoices_PartyId");
@@ -102,9 +102,9 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
             builder.HasIndex(x => new { x.SaleTypeId })
                 .HasDatabaseName("IX_Invoices_SaleTypeId");
 
-            builder.HasIndex(x => new { x.FinancialPeriodId, x.Number })
+            builder.HasIndex(x => new { x.FiscalPeriodId, x.Number })
                 .IsUnique()
-                .HasDatabaseName("UIX_Invoices_FinancialPeriodId");
+                .HasDatabaseName("UIX_Invoices_FiscalPeriodId");
 
 
             #region InvoiceItem

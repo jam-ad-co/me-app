@@ -1,16 +1,16 @@
 ﻿using App.Shared.Domain.Entites;
 
-namespace App.Core.Domain.Common.FinancialPeriods
+namespace App.Core.Domain.Common.FiscalPeriods
 {
-    public class FinancialPeriod :  AuditableVersionedApplicationAggregateRoot<FinancialPeriod, short>
+    public class FiscalPeriod :  AuditableVersionedApplicationAggregateRoot<FiscalPeriod, short>
     {
         public const int TitleMaxLength = 256;
 
-        private FinancialPeriod()
+        private FiscalPeriod()
         {
         }
 
-        public FinancialPeriod(short id, string title, DateOnly fromDate, DateOnly toDate, FinancialPeriodStatus status)
+        public FiscalPeriod(short id, string title, DateOnly fromDate, DateOnly toDate, FiscalPeriodStatus status)
         {
             Id = id;
             Title = title;
@@ -24,9 +24,9 @@ namespace App.Core.Domain.Common.FinancialPeriods
         public string Title { get; private set; }
         public DateOnly FromDate { get; private set; }
         public DateOnly ToDate { get; private set; }
-        public FinancialPeriodStatus Status { get; private set; }
+        public FiscalPeriodStatus Status { get; private set; }
 
-        public void Update(string title, DateOnly fromDate, DateOnly toDate, FinancialPeriodStatus status)
+        public void Update(string title, DateOnly fromDate, DateOnly toDate, FiscalPeriodStatus status)
         {
             Title = title;
             FromDate = fromDate;
@@ -42,7 +42,7 @@ namespace App.Core.Domain.Common.FinancialPeriods
         }
     }
 
-    public enum FinancialPeriodStatus
+    public enum FiscalPeriodStatus
     {
         New = 1
     }

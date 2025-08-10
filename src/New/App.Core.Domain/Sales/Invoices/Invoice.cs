@@ -17,7 +17,7 @@ namespace App.Core.Domain.Sales.Invoices
         }
 
         public Invoice(long id, long number, int partyId, short saleTypeId, DateOnly issueDate, 
-            decimal extraDiscountAmount, string description, short financialPeriodId)
+            decimal extraDiscountAmount, string description, short fiscalPeriodId)
         {
             Id = id;
             Number = number;
@@ -26,7 +26,7 @@ namespace App.Core.Domain.Sales.Invoices
             IssueDate = issueDate;
             ExtraDiscountAmount = extraDiscountAmount;
             Description = description;
-            FinancialPeriodId = financialPeriodId;
+            FiscalPeriodId = fiscalPeriodId;
 
             RecalculateTotlaAmounts();
         }
@@ -44,7 +44,7 @@ namespace App.Core.Domain.Sales.Invoices
         public decimal ExtraDiscountAmount { get; private set; }
         public decimal PayableAmount { get; private set; }
         public string Description { get; private set; }
-        public short FinancialPeriodId { get; private set; }
+        public short FiscalPeriodId { get; private set; }
 
         public ICollection<InvoiceItem> Items => items;
 

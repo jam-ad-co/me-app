@@ -130,11 +130,11 @@ app.Use(async (context, next) =>
     var identity = new ClaimsIdentity(claims, "Custom");
     context.User = new ClaimsPrincipal(identity);
 
-    // Add X-FinancialPeriodId with a short value to HttpContext.Items
-    context.Items["X-FinancialPeriodId"] = (short)1;
+    // Add X-FiscalPeriodId with a short value to HttpContext.Items
+    context.Items["X-FiscalPeriodId"] = (short)1;
 
     var applicationRequestContext = context.RequestServices.GetRequiredService<ApplicationRequestContext>();
-    applicationRequestContext.FinancialPeriodId = 1;
+    applicationRequestContext.FiscalPeriodId = 1;
     applicationRequestContext.UserId = 1;
 
     await next();

@@ -61,7 +61,7 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
             if (command.Number != invoice.Number)
             {
-                var numberExists = await invoicesRepository.NumberExistsAsync(FinancialPeriodId, command.Number, cancellationToken);
+                var numberExists = await invoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
                 numberExists.IfTrue().Throw(InvoiceExceptions.NumberConflictException);
             }
             else if (command.Number <= 0)
