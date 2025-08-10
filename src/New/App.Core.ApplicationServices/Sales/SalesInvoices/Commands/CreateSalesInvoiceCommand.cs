@@ -9,7 +9,7 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
     public class CreateSalesInvoiceCommand : ICommand<long>
     {
         public CreateSalesInvoiceCommand(long number, int partyId, short saleTypeId, DateOnly issueDate,
-            decimal extraDiscountAmount, string description, List<Entry> items)
+            decimal extraDiscountAmount, string description, List<Entry> items = null, List<Claim> claims = null)
         {
             Number = number;
             PartyId = partyId;
@@ -17,7 +17,8 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
             IssueDate = issueDate;
             ExtraDiscountAmount = extraDiscountAmount;
             Description = description;
-            Items = items;
+            Items = items ?? [];
+            Claims = claims ?? [];
         }
 
         public long Number { get; set; }
@@ -27,9 +28,12 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
         public decimal ExtraDiscountAmount { get; set; }
         public string Description { get; set; }
         public List<Entry> Items { get; set; } = [];
+        public List<Claim> Claims { get; set; } = [];
 
         public record Entry(int ItemId, string ItemCode, short WarehouseId, short UnitId, decimal Quantity, decimal UnitPrice,
             decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description);
+
+        public record Claim(string key, string value);
     }
 
     public class CreateSalesInvoiceCommandHandler : ApplicationCommandHandler<CreateSalesInvoiceCommand, long>
@@ -69,6 +73,9 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
                 invoice.AddItem(entry.ItemId, entry.ItemCode, item.Title, entry.WarehouseId, entry.UnitId, entry.Quantity, unit.ConversionRate,
                     entry.UnitPrice, entry.DiscountAmount, entry.TaxAmount, entry.DutyAmount, entry.AdditionAmount, entry.Description);
             }
+
+            foreach (var claim in command.Claims)
+                invoice.AddClaim(claim.key, claim.value);
 
             invoice.FinalizeCreation();
 

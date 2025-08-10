@@ -203,7 +203,7 @@ namespace App.Infrastructures.Persistence.Entities.Sales.SalesInvoices
 
                 itemBuilder.HasIndex(i => new { i.SalesInvoiceId })
                     .IsUnique()
-                    .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
+                    .HasDatabaseName("IX_SalesInvoiceItems_SalesInvoiceId");
 
                 itemBuilder.HasIndex(i => new { i.ItemId })
                     .HasDatabaseName("IX_SalesInvoiceItems_ItemId");
@@ -213,6 +213,37 @@ namespace App.Infrastructures.Persistence.Entities.Sales.SalesInvoices
 
                 itemBuilder.HasIndex(i => new { i.UnitId })
                     .HasDatabaseName("IX_SalesInvoiceItems_UnitId");
+            });
+
+
+            builder.OwnsMany(x => x.Claims, itemBuilder =>
+            {
+                itemBuilder.ToTable(nameof(ApplicationDbContext.SalesInvoiceClaims), Schemas.Sales);
+
+                itemBuilder.WithOwner()
+                    .HasForeignKey(x => x.SalesInvoiceId)
+                    .HasConstraintName("FK_SalesInvoiceClaims_SalesInvoices_SalesInvoiceId");
+
+                itemBuilder.HasKey(x => x.Id);
+
+                itemBuilder.Property(x => x.Id)
+                    .IsRequired();
+
+                itemBuilder.Property(x => x.SalesInvoiceId)
+                    .IsRequired();
+
+                itemBuilder.Property(x => x.Key)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(SalesInvoiceCliam.KeyMaxLength);
+
+                itemBuilder.Property(x => x.Value)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(SalesInvoiceCliam.ValueMaxLenght);
+
+                itemBuilder.HasIndex(x => new { x.SalesInvoiceId, x.Key })
+                    .HasDatabaseName("IX_SalesInvoiceClaims_SalesInvoiceId_Key");
             });
         }
     }

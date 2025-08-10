@@ -11,7 +11,7 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
     public class UpdateSalesInvoiceCommand : ICommand
     {
         public UpdateSalesInvoiceCommand(long id, long number, int partyId, short saleTypeId, DateOnly issueDate,
-            decimal extraDiscountAmount, string description, int version, List<Entry> items)
+            decimal extraDiscountAmount, string description, int version, List<Entry> items = null, List<Claim> claims = null)
         {
             Id = id;
             Number = number;
@@ -21,7 +21,8 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
             ExtraDiscountAmount = extraDiscountAmount;
             Description = description;
             Version = version;
-            Items = items;
+            Items = items ?? [];
+            Claims = claims ?? [];
         }
 
         public long Id { get; set; }
@@ -32,10 +33,13 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
         public decimal ExtraDiscountAmount { get; set; }
         public string Description { get; set; }
         public List<Entry> Items { get; set; } = [];
+        public List<Claim> Claims { get; set; } = [];
         public int Version { get; set; }
 
         public record Entry(long id, int ItemId, string ItemCode, short WarehouseId, short UnitId, decimal Quantity, decimal UnitPrice,
             decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description, ChangeType ChangeType);
+
+        public record Claim(long id, string key, string value, ChangeType ChangeType);
     }
 
     public class UpdateSalesInvoiceCommandHandler : ApplicationCommandHandler<UpdateSalesInvoiceCommand>
@@ -91,6 +95,16 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
                 {
                     invoice.DeleteItem(entry.id);
                 }
+            }
+
+            foreach (var claim in command.Claims)
+            {
+                if (claim.ChangeType == ChangeType.Added)
+                    invoice.AddClaim(claim.key, claim.value);
+                else if (claim.ChangeType == ChangeType.Updated)
+                    invoice.UpdateClaim(claim.id, claim.key, claim.value);
+                if (claim.ChangeType == ChangeType.Deleted)
+                    invoice.DeleteClaim(claim.id);
             }
 
             invoice.FinalizeUpdate();

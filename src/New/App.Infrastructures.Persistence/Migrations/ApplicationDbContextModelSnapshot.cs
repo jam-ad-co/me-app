@@ -1222,6 +1222,41 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_SalesInvoices_SaleTypes_SaleTypeId");
 
+                    b.OwnsMany("App.Core.Domain.Sales.SalesInvoices.SalesInvoiceCliam", "Claims", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Key")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.Property<long>("SalesInvoiceId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(4000)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("SalesInvoiceId", "Key")
+                                .HasDatabaseName("IX_SalesInvoiceClaims_SalesInvoiceId_Key");
+
+                            b1.ToTable("SalesInvoiceClaims", "Sales");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SalesInvoiceId")
+                                .HasConstraintName("FK_SalesInvoiceClaims_SalesInvoices_SalesInvoiceId");
+                        });
+
                     b.OwnsMany("App.Core.Domain.Sales.SalesInvoices.SalesInvoiceItem", "Items", b1 =>
                         {
                             b1.Property<long>("Id")
@@ -1294,7 +1329,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("SalesInvoiceId")
                                 .IsUnique()
-                                .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
+                                .HasDatabaseName("IX_SalesInvoiceItems_SalesInvoiceId");
 
                             b1.HasIndex("UnitId")
                                 .HasDatabaseName("IX_SalesInvoiceItems_UnitId");
@@ -1329,6 +1364,8 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .IsRequired()
                                 .HasConstraintName("FK_SalesInvoiceItems_Warehouses_WarehouseId");
                         });
+
+                    b.Navigation("Claims");
 
                     b.Navigation("Items");
                 });

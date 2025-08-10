@@ -1,14 +1,43 @@
-﻿using App.Framework.Validation.Throw;
+﻿using App.Framework.Domain.Entities;
+using App.Framework.Validation.Throw;
 using App.Shared.Domain.Entites;
 using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Sales.SalesInvoices
 {
+    public class SalesInvoiceCliam : Entity<long> 
+    {
+        public const int KeyMaxLength = 64;
+        public const int ValueMaxLenght = 4000;
+
+        private SalesInvoiceCliam()
+        {
+        }
+
+        public SalesInvoiceCliam(long salesInvoiceId, string key, string value)
+        {
+            SalesInvoiceId = salesInvoiceId;
+            Key = key;
+            Value = value;
+        }
+
+        public long SalesInvoiceId { get; private set; }
+        public string Key { get; private set; }
+        public string Value { get; private set; }
+
+        public void Update(string key, string value)
+        {
+            Key = key;
+            Value = value;
+        }
+    }
+
     public class SalesInvoice : AuditableVersionedApplicationAggregateRoot<SalesInvoice, long>, IHaveNumber
     {
         public const int DescriptionMaxLength = 1024;
 
         private List<SalesInvoiceItem> items = [];
+        private List<SalesInvoiceCliam> claims = [];
 
         private SalesInvoice()
         {
@@ -44,7 +73,8 @@ namespace App.Core.Domain.Sales.SalesInvoices
         public string Description { get; private set; }
         public short FiscalPeriodId { get; private set; }
 
-        public ICollection<SalesInvoiceItem> Items => items;
+        public IReadOnlyCollection<SalesInvoiceItem> Items => items;
+        public IReadOnlyCollection<SalesInvoiceCliam> Claims => claims;
 
         public void Update(long number, int partyId, short saleTypeId, DateOnly issueDate, decimal extraDiscountAmount, string description)
         {
@@ -98,6 +128,32 @@ namespace App.Core.Domain.Sales.SalesInvoices
             items.Remove(item);
 
             RecalculateTotlaAmounts();
+        }
+
+        public void AddClaim(string key, string value) 
+        {
+            var claim = new  SalesInvoiceCliam(Id, key, value);
+            claims.Add(claim);
+        }
+
+        public void UpdateClaim(long id, string key, string value)
+        {
+            var claim = claims.FirstOrDefault(x => x.Id == id);
+
+            if(claim is null) 
+                return;
+
+            claim.Update(key, value);
+        }
+
+        public void DeleteClaim(long id)
+        {
+            var claim = claims.FirstOrDefault(x => x.Id == id);
+
+            if (claim is null)
+                return;
+
+            claims.Remove(claim);
         }
 
         public void FinalizeCreation()
