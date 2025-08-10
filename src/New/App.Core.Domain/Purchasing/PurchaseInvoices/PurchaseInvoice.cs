@@ -116,6 +116,7 @@ namespace App.Core.Domain.Purchasing.PurchaseInvoices
             TotalDutyAmount = items.Sum(x => x.DutyAmount);
             TotalAdditionAmount = items.Sum(x => x.AdditionAmount);
             TotalItemNetAmount = items.Sum(x => x.NetAmount);
-        }
+            PayableAmount = TotalItemNetAmount;
+    }
     }
 }

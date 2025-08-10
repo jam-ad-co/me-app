@@ -8,23 +8,37 @@ DROP VIEW IF EXISTS IndexedViews.PartySummaries;
 DROP VIEW IF EXISTS IndexedViews.PartyHistories;
 GO
 
-CREATE VIEW IndexedViews.ItemWarehouseHistories
+CREATE OR ALTER VIEW IndexedViews.ItemWarehouseHistories
 WITH SCHEMABINDING
 AS
 SELECT II.ItemId, 
-	   II.WarehouseId, 
-	   I.FiscalPeriodId FiscalPeriodId,
-	   I.IssueDate,
-	   CAST(0 AS DECIMAL(19, 4)) InQuantity, 
-	   BaseUnitQuantity OutQuantity,
-	   N'Sales.SalesInvoice' EntryType,
-	   I.Id EntryReferenceId,  
-	   I.Number EntryReferenceNumber
+		II.WarehouseId, 
+		I.FiscalPeriodId FiscalPeriodId,
+		I.IssueDate,
+		CAST(0 AS DECIMAL(19, 4)) InQuantity, 
+		BaseUnitQuantity OutQuantity,
+		N'Sales.SalesInvoice' EntryType,
+		I.Id EntryReferenceId,  
+		I.Number EntryReferenceNumber
 	FROM Sales.SalesInvoiceItems II
-		INNER JOIN Sales.SalesInvoices I ON(II.InvoiceId = I.Id);
+		INNER JOIN Sales.SalesInvoices I ON(II.SalesInvoiceId = I.Id)
+
+UNION ALL
+
+SELECT II.ItemId, 
+		II.WarehouseId, 
+		I.FiscalPeriodId,
+		I.IssueDate,
+		BaseUnitQuantity InQuantity,
+		CAST(0 AS DECIMAL(19, 4)) OutQuantity, 
+		N'Purchasing.PurchaseInvoice' EntryType,
+		I.Id EntryReferenceId, 
+		I.Number EntryReferenceNumber
+	FROM Purchasing.PurchaseInvoiceItems II
+		INNER JOIN Purchasing.PurchaseInvoices I ON(II.PurchaseInvoiceId = I.Id)
 GO
 
-CREATE VIEW IndexedViews.ItemWarehouseSummaries
+CREATE OR ALTER VIEW IndexedViews.ItemWarehouseSummaries
 WITH SCHEMABINDING
 AS
 SELECT FiscalPeriodId,
@@ -34,10 +48,10 @@ SELECT FiscalPeriodId,
 	   SUM(OutQuantity) OutQuantity, 
 	   SUM(InQuantity) - SUM(OutQuantity) Quantity
 	FROM IndexedViews.ItemWarehouseHistories
-	GROUP BY FiscalPeriodId, WarehouseId, ItemId;
+	GROUP BY FiscalPeriodId, WarehouseId, ItemId
 GO
 
-CREATE VIEW IndexedViews.PartyHistories
+CREATE OR ALTER VIEW IndexedViews.PartyHistories
 WITH SCHEMABINDING
 AS
 SELECT PartyId, 
@@ -48,10 +62,22 @@ SELECT PartyId,
 	   N'Sales.SalesInvoice' EntryType,
 	   Id EntryReferenceId,  
 	   Number EntryReferenceNumber 
-	FROM Sales.SalesInvoices I;
+	FROM Sales.SalesInvoices
+
+UNION ALL
+
+SELECT PartyId, 
+	   FiscalPeriodId FiscalPeriodId,
+	   IssueDate,
+	   CAST(0 AS DECIMAL(19, 4)) Credit,
+	   PayableAmount Debit,
+	   N'Purchasing.PurchaseInvoices' EntryType,
+	   Id EntryReferenceId,  
+	   Number EntryReferenceNumber 
+	FROM Purchasing.PurchaseInvoices
 GO
 
-CREATE VIEW IndexedViews.PartySummaries
+CREATE OR ALTER VIEW IndexedViews.PartySummaries
 WITH SCHEMABINDING
 AS
 SELECT FiscalPeriodId,
@@ -65,5 +91,5 @@ SELECT FiscalPeriodId,
 			ELSE 'Neutral'
 		END AS CurrentBalanceStatus
 	FROM IndexedViews.PartyHistories
-	GROUP BY FiscalPeriodId, PartyId;
+	GROUP BY FiscalPeriodId, PartyId
 GO
