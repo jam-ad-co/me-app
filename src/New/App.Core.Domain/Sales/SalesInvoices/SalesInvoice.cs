@@ -2,7 +2,7 @@
 using App.Shared.Domain.Entites;
 using App.Shared.Domain.Exceptions;
 
-namespace App.Core.Domain.Sales.Invoices
+namespace App.Core.Domain.Sales.SalesInvoices
 {
     public class SalesInvoice : AuditableVersionedApplicationAggregateRoot<SalesInvoice, long>, IHaveNumber
     {
@@ -14,7 +14,7 @@ namespace App.Core.Domain.Sales.Invoices
         {
         }
 
-        public SalesInvoice(long id, long number, int partyId, short saleTypeId, DateOnly issueDate, 
+        public SalesInvoice(long id, long number, int partyId, short saleTypeId, DateOnly issueDate,
             decimal extraDiscountAmount, string description, short fiscalPeriodId)
         {
             Id = id;

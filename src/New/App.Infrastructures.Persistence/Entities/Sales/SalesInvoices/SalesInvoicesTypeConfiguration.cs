@@ -4,11 +4,11 @@ using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.SaleTypes;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
-using App.Core.Domain.Sales.Invoices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using App.Core.Domain.Sales.SalesInvoices;
 
-namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
+namespace App.Infrastructures.Persistence.Entities.Sales.SalesInvoices
 {
     internal class SalesInvoicesTypeConfiguration : IEntityTypeConfiguration<SalesInvoice>
     {
@@ -112,15 +112,15 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                 itemBuilder.ToTable(nameof(ApplicationDbContext.SalesInvoiceItems), Schemas.Sales);
 
                 itemBuilder.WithOwner()
-                    .HasForeignKey(x => x.InvoiceId)
-                    .HasConstraintName("FK_SalesInvoiceItems_Invoices_InvoiceId");
+                    .HasForeignKey(x => x.SalesInvoiceId)
+                    .HasConstraintName("FK_SalesInvoiceItems_SalesInvoices_SalesInvoiceId");
 
                 itemBuilder.HasKey(x => x.Id);
 
                 itemBuilder.Property(x => x.Id)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.InvoiceId)
+                itemBuilder.Property(x => x.SalesInvoiceId)
                     .IsRequired();
 
                 itemBuilder.Property(x => x.ItemId)
@@ -201,7 +201,7 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_SalesInvoiceItems_Units_UnitId");
 
-                itemBuilder.HasIndex(i => new { i.InvoiceId })
+                itemBuilder.HasIndex(i => new { i.SalesInvoiceId })
                     .IsUnique()
                     .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
 

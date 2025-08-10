@@ -1,9 +1,9 @@
 ﻿using App.Core.Domain.Common.Items;
 using App.Framework.Domain.Entities;
 
-namespace App.Core.Domain.Sales.Invoices
+namespace App.Core.Domain.Sales.SalesInvoices
 {
-    public class SalesInvoiceItem : Entity<long> 
+    public class SalesInvoiceItem : Entity<long>
     {
         public const int ItemCodeMaxLength = Item.CodeMaxLength;
         public const int ItemTitleMaxLength = Item.TitleMaxLength;
@@ -13,11 +13,11 @@ namespace App.Core.Domain.Sales.Invoices
         {
         }
 
-        public SalesInvoiceItem(long invoiceId, int itemId, string itemCode, string itemTitle, short warehouseId, 
-            short unitId, decimal quantity, decimal unitConversionRate, decimal unitPrice, decimal discountAmount, 
+        public SalesInvoiceItem(long salesInvoiceId, int itemId, string itemCode, string itemTitle, short warehouseId,
+            short unitId, decimal quantity, decimal unitConversionRate, decimal unitPrice, decimal discountAmount,
             decimal taxAmount, decimal dutyAmount, decimal additionAmount, string description)
         {
-            InvoiceId = invoiceId;
+            SalesInvoiceId = salesInvoiceId;
             ItemId = itemId;
             ItemCode = itemCode;
             ItemTitle = itemTitle;
@@ -36,7 +36,7 @@ namespace App.Core.Domain.Sales.Invoices
             NetAmount = GrossAmount - DiscountAmount + TaxAmount + DutyAmount + AdditionAmount;
         }
 
-        public long InvoiceId { get; private set; }
+        public long SalesInvoiceId { get; private set; }
         public int ItemId { get; private set; }
         public string ItemCode { get; private set; }
         public string ItemTitle { get; private set; }

@@ -1,4 +1,4 @@
-﻿namespace App.Presentation.Api.Area.Sales.V1.Models.Invoices
+﻿namespace App.Presentation.Api.Area.Sales.V1.Models.SalesInvoices
 {
     public class CreateSalesInvoiceRequest
     {

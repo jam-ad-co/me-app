@@ -1,6 +1,6 @@
-﻿using App.Core.ApplicationServices.Sales.Invoices;
+﻿using App.Core.ApplicationServices.Sales.SalesInvoices.Commands;
 using App.Framework.AspNetCore;
-using App.Presentation.Api.Area.Sales.V1.Models.Invoices;
+using App.Presentation.Api.Area.Sales.V1.Models.SalesInvoices;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Sales.V1.Controllers

@@ -16,9 +16,9 @@ using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Items;
-using App.Core.Domain.Sales.Invoices;
 using System.Numerics;
 using App.Core.Domain.Purchasing.PurchaseInvoices;
+using App.Core.Domain.Sales.SalesInvoices;
 
 namespace App.Infrastructures.Persistence
 {

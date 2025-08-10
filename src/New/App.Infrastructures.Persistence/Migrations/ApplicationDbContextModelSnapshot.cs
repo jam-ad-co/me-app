@@ -798,7 +798,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("PurchaseInvoices", "Purchasing");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Sales.Invoices.SalesInvoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Sales.SalesInvoices.SalesInvoice", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
@@ -1199,7 +1199,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Sales.Invoices.SalesInvoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Sales.SalesInvoices.SalesInvoice", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
                         .WithMany()
@@ -1222,7 +1222,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_SalesInvoices_SaleTypes_SaleTypeId");
 
-                    b.OwnsMany("App.Core.Domain.Sales.Invoices.SalesInvoiceItem", "Items", b1 =>
+                    b.OwnsMany("App.Core.Domain.Sales.SalesInvoices.SalesInvoiceItem", "Items", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1251,9 +1251,6 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.Property<decimal>("GrossAmount")
                                 .HasColumnType("decimal(19, 4)");
 
-                            b1.Property<long>("InvoiceId")
-                                .HasColumnType("bigint");
-
                             b1.Property<string>("ItemCode")
                                 .IsRequired()
                                 .HasMaxLength(32)
@@ -1275,6 +1272,9 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.Property<decimal>("Quantity")
                                 .HasColumnType("decimal(19, 4)");
 
+                            b1.Property<long>("SalesInvoiceId")
+                                .HasColumnType("bigint");
+
                             b1.Property<decimal>("TaxAmount")
                                 .HasColumnType("decimal(19, 4)");
 
@@ -1289,12 +1289,12 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasKey("Id");
 
-                            b1.HasIndex("InvoiceId")
-                                .IsUnique()
-                                .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
-
                             b1.HasIndex("ItemId")
                                 .HasDatabaseName("IX_SalesInvoiceItems_ItemId");
+
+                            b1.HasIndex("SalesInvoiceId")
+                                .IsUnique()
+                                .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
 
                             b1.HasIndex("UnitId")
                                 .HasDatabaseName("IX_SalesInvoiceItems_UnitId");
@@ -1304,16 +1304,16 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.ToTable("SalesInvoiceItems", "Sales");
 
-                            b1.WithOwner()
-                                .HasForeignKey("InvoiceId")
-                                .HasConstraintName("FK_SalesInvoiceItems_Invoices_InvoiceId");
-
                             b1.HasOne("App.Core.Domain.Common.Items.Item", null)
                                 .WithMany()
                                 .HasForeignKey("ItemId")
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired()
                                 .HasConstraintName("FK_SalesInvoiceItems_Items_ItemId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SalesInvoiceId")
+                                .HasConstraintName("FK_SalesInvoiceItems_SalesInvoices_SalesInvoiceId");
 
                             b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
                                 .WithMany()

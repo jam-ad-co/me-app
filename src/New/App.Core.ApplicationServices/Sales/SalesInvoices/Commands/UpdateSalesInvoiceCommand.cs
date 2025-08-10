@@ -1,12 +1,12 @@
 ﻿using App.Core.Domain.Common.Items;
-using App.Core.Domain.Sales.Invoices;
+using App.Core.Domain.Sales.SalesInvoices;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
 using App.Shared.Enums;
 
-namespace App.Core.ApplicationServices.Sales.Invoices
+namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
 {
     public class UpdateSalesInvoiceCommand : ICommand
     {
@@ -40,19 +40,19 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
     public class UpdateSalesInvoiceCommandHandler : ApplicationCommandHandler<UpdateSalesInvoiceCommand>
     {
-        private readonly ISalesInvoicesRepository invoicesRepository;
+        private readonly ISalesInvoicesRepository salesInvoicesRepository;
         private readonly IItemsRepository itemsRepository;
 
-        public UpdateSalesInvoiceCommandHandler(ISalesInvoicesRepository invoicesRepository, 
+        public UpdateSalesInvoiceCommandHandler(ISalesInvoicesRepository salesInvoicesRepository,
             IItemsRepository itemsRepository)
         {
-            this.invoicesRepository = invoicesRepository;
+            this.salesInvoicesRepository = salesInvoicesRepository;
             this.itemsRepository = itemsRepository;
         }
 
         public override async Task HandleAsync(UpdateSalesInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await invoicesRepository.GetAsync(command.Id, cancellationToken);
+            var invoice = await salesInvoicesRepository.GetAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();
 
             invoice.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
@@ -61,7 +61,7 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
             if (command.Number != invoice.Number)
             {
-                var numberExists = await invoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
+                var numberExists = await salesInvoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
                 numberExists.IfTrue().Throw(SalesInvoiceExceptions.NumberConflictException);
             }
             else if (command.Number <= 0)
@@ -69,7 +69,7 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
             invoice.Update(command.Number, command.PartyId, command.SaleTypeId, command.IssueDate, command.ExtraDiscountAmount, command.Description);
 
-            foreach (var entry in command.Items) 
+            foreach (var entry in command.Items)
             {
                 if (entry.ChangeType == ChangeType.Added)
                 {
@@ -87,7 +87,7 @@ namespace App.Core.ApplicationServices.Sales.Invoices
                     invoice.UpdateItem(entry.id, entry.ItemId, entry.ItemCode, item.Title, entry.WarehouseId, entry.UnitId, entry.Quantity, unit.ConversionRate,
                         entry.UnitPrice, entry.DiscountAmount, entry.TaxAmount, entry.DutyAmount, entry.AdditionAmount, entry.Description);
                 }
-                else if (entry.ChangeType == ChangeType.Deleted) 
+                else if (entry.ChangeType == ChangeType.Deleted)
                 {
                     invoice.DeleteItem(entry.id);
                 }
@@ -95,7 +95,7 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
             invoice.FinalizeUpdate();
 
-            await invoicesRepository.UpdateAsync(invoice, cancellationToken);
+            await salesInvoicesRepository.UpdateAsync(invoice, cancellationToken);
         }
     }
 }

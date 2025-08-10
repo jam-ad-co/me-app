@@ -1,10 +1,10 @@
-﻿using App.Core.Domain.Sales.Invoices;
+﻿using App.Core.Domain.Sales.SalesInvoices;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
 
-namespace App.Core.ApplicationServices.Sales.Invoices
+namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
 {
     public class DeleteSalesInvoiceCommand : ICommand
     {
@@ -18,21 +18,21 @@ namespace App.Core.ApplicationServices.Sales.Invoices
 
     public class DeleteSalesInvoiceCommandHandler : ApplicationCommandHandler<DeleteSalesInvoiceCommand>
     {
-        private readonly ISalesInvoicesRepository invoicesRepository;
+        private readonly ISalesInvoicesRepository salesInvoicesRepository;
 
-        public DeleteSalesInvoiceCommandHandler(ISalesInvoicesRepository invoicesRepository)
+        public DeleteSalesInvoiceCommandHandler(ISalesInvoicesRepository salesInvoicesRepository)
         {
-            this.invoicesRepository = invoicesRepository;
+            this.salesInvoicesRepository = salesInvoicesRepository;
         }
 
         public override async Task HandleAsync(DeleteSalesInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await invoicesRepository.GetAsync(command.Id, cancellationToken);
+            var invoice = await salesInvoicesRepository.GetAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();
 
             invoice.Delete();
 
-            await invoicesRepository.RemoveAsync(invoice, cancellationToken);
+            await salesInvoicesRepository.RemoveAsync(invoice, cancellationToken);
         }
     }
 }

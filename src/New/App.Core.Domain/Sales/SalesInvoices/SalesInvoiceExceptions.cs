@@ -1,6 +1,6 @@
 ﻿using App.Shared.Domain.Exceptions;
 
-namespace App.Core.Domain.Sales.Invoices
+namespace App.Core.Domain.Sales.SalesInvoices
 {
     public static class SalesInvoiceExceptions
     {

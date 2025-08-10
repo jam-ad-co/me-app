@@ -1,8 +1,8 @@
 ﻿using App.Shared.Enums;
 
-namespace App.Presentation.Api.Area.Sales.V1.Models.Invoices
+namespace App.Presentation.Api.Area.Sales.V1.Models.SalesInvoices
 {
-    public class UpdateSalesInvoiceRequest 
+    public class UpdateSalesInvoiceRequest
     {
         public long Number { get; set; }
         public int PartyId { get; set; }
