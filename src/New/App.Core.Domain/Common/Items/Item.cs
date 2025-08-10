@@ -19,7 +19,7 @@ namespace App.Core.Domain.Common.Items
 
         public Item(int id, string code, string title, ItemType type, short primaryUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
-            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId)
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultWarehouseId)
         {
             Id = id;
             Code = code;
@@ -37,13 +37,13 @@ namespace App.Core.Domain.Common.Items
             {
                 MinimumStockLevel = null;
                 MaximumStockLevel = null;
-                DefaultStockId = null;
+                DefaultWarehouseId = null;
             }
             else
             {
                 MinimumStockLevel = minimumStockLevel;
                 MaximumStockLevel = maximumStockLevel;
-                DefaultStockId = defaultStockId;
+                DefaultWarehouseId = defaultWarehouseId;
             }
 
             codes.Add(new(Id, Code, PrimaryUnitId, true));
@@ -56,7 +56,7 @@ namespace App.Core.Domain.Common.Items
         public ItemType Type { get; private set; }
         public short? GroupId { get; private set; }
         public short PrimaryUnitId { get; private set; }
-        public short? DefaultStockId { get; private set; }
+        public short? DefaultWarehouseId { get; private set; }
         public decimal DefaultTaxPercent { get; private set; }
         public decimal DefaultDutyPercent { get; private set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; private set; }
@@ -72,7 +72,7 @@ namespace App.Core.Domain.Common.Items
        
         public void Update(string code, string title, short primaryUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
-            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId)
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultWarehouseId)
         {      
             if (Code != code) 
             {
@@ -117,7 +117,7 @@ namespace App.Core.Domain.Common.Items
             {
                 MinimumStockLevel = minimumStockLevel;
                 MaximumStockLevel = maximumStockLevel;
-                DefaultStockId = defaultStockId;
+                DefaultWarehouseId = defaultWarehouseId;
             }
         }
 

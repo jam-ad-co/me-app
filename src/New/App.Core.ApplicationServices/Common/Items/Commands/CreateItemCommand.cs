@@ -11,7 +11,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public CreateItemCommand(string code, string title, ItemType type, short primaryUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties,
             bool isExemptFromSalesTaxesAndDuties, decimal? minimumStockLevel, decimal? maximumStockLevel,
-            string description, bool isActive, short? defaultStockId,
+            string description, bool isActive, short? defaultWarehouseId,
             List<ExtraCode> extraCodes, List<ExtraUnit> extraUnits)
         {
             Code = code;
@@ -26,7 +26,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             MaximumStockLevel = maximumStockLevel;
             Description = description;
             IsActive = isActive;
-            DefaultStockId = defaultStockId;
+            DefaultWarehouseId = defaultWarehouseId;
             ExtraCodes = extraCodes ?? [];
             ExtraUnits = extraUnits ?? [];
         }
@@ -43,7 +43,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public decimal? MaximumStockLevel { get; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
-        public short? DefaultStockId { get; set; }
+        public short? DefaultWarehouseId { get; set; }
         public List<ExtraCode> ExtraCodes { get; set; }
         public List<ExtraUnit> ExtraUnits { get; set; }
 
@@ -76,7 +76,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
             var item = new Item(id, command.Code, command.Title, command.Type, command.PrimaryUnitId, command.DefaultTaxPercent,
                 command.DefaultDutyPercent, command.IsExemptFromPurchaseTaxesAndDuties, command.IsExemptFromSalesTaxesAndDuties, 
-                command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultStockId);
+                command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultWarehouseId);
 
             foreach (var entry in command.ExtraCodes)
                 item.AddExtraCode(entry.Code, entry.UnitId);

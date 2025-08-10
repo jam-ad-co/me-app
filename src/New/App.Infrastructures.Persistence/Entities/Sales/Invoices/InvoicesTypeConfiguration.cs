@@ -2,7 +2,7 @@
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.SaleTypes;
-using App.Core.Domain.Common.Stocks;
+using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Sales.Invoices;
 using Microsoft.EntityFrameworkCore;
@@ -191,7 +191,7 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_InvoiceItems_Items_ItemId");
 
-                itemBuilder.HasOne<Stock>()
+                itemBuilder.HasOne<Warehouse>()
                     .WithMany()
                     .HasForeignKey(x => x.WarehouseId)
                     .OnDelete(DeleteBehavior.Restrict)

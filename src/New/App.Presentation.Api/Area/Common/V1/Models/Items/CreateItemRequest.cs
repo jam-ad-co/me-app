@@ -16,7 +16,7 @@ namespace App.Presentation.Api.Area.Common.V1.Models.Items
         public decimal? MaximumStockLevel { get; set; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
-        public short? DefaultStockId { get; set; }
+        public short? DefaultWarehouseId { get; set; }
         public List<ExtraCode> ExtraCodes { get; set; }
         public List<ExtraUnit> ExtraUnits { get; set; }
 

@@ -1,7 +1,7 @@
 ﻿using App.Core.Domain.Common.Items;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
-using App.Core.Domain.Common.Stocks;
+using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Common.Groups;
 
@@ -39,7 +39,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
             builder.Property(x => x.PrimaryUnitId)
                 .IsRequired();
 
-            builder.Property(x => x.DefaultStockId)
+            builder.Property(x => x.DefaultWarehouseId)
                 .IsRequired(false);
 
             builder.Property(x => x.DefaultTaxPercent)
@@ -72,12 +72,12 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
             builder.Property(x => x.IsActive)
                 .IsRequired();
 
-            builder.HasOne<Stock>()
+            builder.HasOne<Warehouse>()
                 .WithMany()
-                .HasForeignKey(x => x.DefaultStockId)
+                .HasForeignKey(x => x.DefaultWarehouseId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Items_Stocks_DefaultStockId");
+                .HasConstraintName("FK_Items_Warehouses_DefaultWarehouseId");
 
             builder.HasOne<Unit>()
                 .WithMany()
@@ -100,8 +100,8 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
                 .IsUnique()
                 .HasDatabaseName("UIX_Items_Title");
 
-            builder.HasIndex(x => x.DefaultStockId)
-                .HasDatabaseName("IX_Items_DefaultStockId");
+            builder.HasIndex(x => x.DefaultWarehouseId)
+                .HasDatabaseName("IX_Items_DefaultWarehouseId");
 
             builder.HasIndex(x => x.PrimaryUnitId)
                 .HasDatabaseName("IX_Items_PrimaryUnitId");

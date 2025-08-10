@@ -1,17 +1,17 @@
 ﻿using App.Shared.Domain.Entites;
 
-namespace App.Core.Domain.Common.Stocks
+namespace App.Core.Domain.Common.Warehouses
 {
-    public class Stock : AuditableVersionedApplicationAggregateRoot<Stock, short>
+    public class Warehouse : AuditableVersionedApplicationAggregateRoot<Warehouse, short>
     {
         public const int CodeMaxLength = 32;
         public const int TitleNameMaxLength = 256;
 
-        private Stock() 
+        private Warehouse() 
         {
         }
 
-        public Stock(short id, string code, string title, bool isActive)
+        public Warehouse(short id, string code, string title, bool isActive)
         {
             Id = id;
             Code = code;

@@ -14,7 +14,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         {
             var command = new CreateItemCommand(request.Code, request.Title, request.Type, request.PrimaryUnitId, request.DefaultTaxPercent,
                 request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
-                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultStockId, [], []);
+                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultWarehouseId, [], []);
 
             foreach (var entry in request.ExtraCodes)
                 command.ExtraCodes.Add(new(entry.Code, entry.UnitId));
@@ -32,7 +32,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         {
             var command = new UpdateItemCommand(id, request.Code, request.Title, request.PrimaryUnitId, request.DefaultTaxPercent,
                 request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
-                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultStockId,
+                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultWarehouseId,
                 [], [], request.Version);
 
             foreach (var entry in request.ExtraCodes)

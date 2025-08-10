@@ -14,7 +14,7 @@ using System.Data;
 using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Common.Parties;
-using App.Core.Domain.Common.Stocks;
+using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Sales.Invoices;
 using System.Numerics;
@@ -48,7 +48,7 @@ namespace App.Infrastructures.Persistence
         //public DbSet<PosOpening> PosOpenings { get; set; }
         //public DbSet<PosSummery> PosSummaries { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
-        public DbSet<Stock> Stocks { get; set; }
+        public DbSet<Warehouse> Warehouses { get; set; }
         public DbSet<Unit> Units { get; set; }
 
         //public DbSet<TransactionHistory> TransactionHistories { get; set; }

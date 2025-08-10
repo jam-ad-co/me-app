@@ -12,7 +12,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
     {
         public UpdateItemCommand(int id, string code, string title, short primaryUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties,
-            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultStockId,
+            decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultWarehouseId,
             List<ExtraCode> extraCodes, List<ExtraUnit> extraUnits, int version)
         {
             Id = id;
@@ -27,7 +27,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             MaximumStockLevel = maximumStockLevel;
             Description = description;
             IsActive = isActive;
-            DefaultStockId = defaultStockId;
+            DefaultWarehouseId = defaultWarehouseId;
             ExtraCodes = extraCodes ?? [];
             ExtraUnits = extraUnits ?? [];
             Version = version;
@@ -45,7 +45,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public decimal? MaximumStockLevel { get; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
-        public short? DefaultStockId { get; set; }
+        public short? DefaultWarehouseId { get; set; }
         public List<ExtraCode> ExtraCodes { get; set; }
         public List<ExtraUnit> ExtraUnits { get; set; }
         public int Version { get; set; }
@@ -79,7 +79,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
             item.Update(command.Code, command.Title, command.PrimaryUnitId, command.DefaultTaxPercent,
                 command.DefaultDutyPercent, command.IsExemptFromPurchaseTaxesAndDuties, command.IsExemptFromSalesTaxesAndDuties,
-                command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultStockId);
+                command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultWarehouseId);
 
             foreach (var entry in command.ExtraCodes)
             {
