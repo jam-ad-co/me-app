@@ -6,6 +6,7 @@
         public const string Common = nameof(Common);
         public const string Accounting = nameof(Accounting);
         public const string Treasury = nameof(Treasury);
+        public const string Purchasing = nameof(Purchasing);
         public const string Sales = nameof(Sales);
     }
 }

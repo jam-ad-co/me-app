@@ -1,0 +1,121 @@
+﻿using App.Framework.Validation.Throw;
+using App.Shared.Domain.Entites;
+using App.Shared.Domain.Exceptions;
+
+namespace App.Core.Domain.Purchasing.PurchaseInvoices
+{
+    public class PurchaseInvoice : AuditableVersionedApplicationAggregateRoot<PurchaseInvoice, long>, IHaveNumber
+    {
+        public const int SecondaryNumberMaxLength = 64;
+        public const int DescriptionMaxLength = 1024;
+
+        private List<PurchaseInvoiceItem> items = [];
+
+        private PurchaseInvoice()
+        {
+        }
+
+        public PurchaseInvoice(long id, long number, string secondaryNumber, int partyId,
+            DateOnly issueDate, string description, short fiscalPeriodId)
+        {
+            Id = id;
+            Number = number;
+            SecondaryNumber = secondaryNumber;  
+            PartyId = partyId;
+            IssueDate = issueDate;
+            Description = description;
+            FiscalPeriodId = fiscalPeriodId;
+
+            RecalculateTotlaAmounts();
+        }
+
+        public long Number { get; private set; }
+        public string SecondaryNumber { get; private set; }
+        public int PartyId { get; private set; }
+        public DateOnly IssueDate { get; private set; }
+        public decimal TotalGrossAmount { get; private set; }
+        public decimal TotalItemDiscountAmount { get; private set; }
+        public decimal TotalTaxAmount { get; private set; }
+        public decimal TotalDutyAmount { get; private set; }
+        public decimal TotalAdditionAmount { get; private set; }
+        public decimal TotalItemNetAmount { get; private set; }
+        public decimal PayableAmount { get; private set; }
+        public string Description { get; private set; }
+        public short FiscalPeriodId { get; private set; }
+
+        public ICollection<PurchaseInvoiceItem> Items => items;
+
+        public void Update(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description)
+        {
+            Number = number;
+            SecondaryNumber = secondaryNumber;
+            PartyId = partyId;
+            IssueDate = issueDate;
+            Description = description;
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void Delete()
+        {
+            RaiseDeletedEvent();
+        }
+
+        public void AddItem(int itemId, string itemCode, string itemTitle, short warehouseId,
+            short unitId, decimal quantity, decimal unitConversionRate, decimal unitPrice, decimal discountAmount,
+            decimal taxAmount, decimal dutyAmount, decimal additionAmount, string description)
+        {
+            var item = new PurchaseInvoiceItem(Id, itemId, itemCode, itemTitle, warehouseId, unitId, quantity,
+                unitConversionRate, unitPrice, discountAmount, taxAmount, dutyAmount, additionAmount, description);
+
+            items.Add(item);
+            RecalculateTotlaAmounts();
+        }
+
+        public void UpdateItem(long id, int itemId, string itemCode, string itemTitle, short warehouseId,
+            short unitId, decimal quantity, decimal unitConversionRate, decimal unitPrice, decimal discountAmount,
+            decimal taxAmount, decimal dutyAmount, decimal additionAmount, string description)
+        {
+            var item = items.FirstOrDefault(x => x.Id == id);
+
+            item.IfNull().Throw(BusinessException.Create($"ردیف {itemTitle} ({itemCode}) وجود ندارد."));
+
+            item.Update(itemId, itemCode, itemTitle, warehouseId, unitId, quantity, unitConversionRate, unitPrice,
+                discountAmount, taxAmount, dutyAmount, additionAmount, description);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void DeleteItem(long id)
+        {
+            var item = items.FirstOrDefault(x => x.Id == id);
+
+            if (item is null)
+                return;
+
+            items.Remove(item);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void FinalizeCreation()
+        {
+            RaiseCreatedEvent();
+        }
+
+        public void FinalizeUpdate()
+        {
+            RaiseUpdatedEvent();
+        }
+
+        private void RecalculateTotlaAmounts()
+        {
+            TotalGrossAmount = items.Sum(x => x.GrossAmount);
+            TotalItemDiscountAmount = items.Sum(x => x.DiscountAmount);
+            TotalTaxAmount = items.Sum(x => x.TaxAmount);
+            TotalDutyAmount = items.Sum(x => x.DutyAmount);
+            TotalAdditionAmount = items.Sum(x => x.AdditionAmount);
+            TotalItemNetAmount = items.Sum(x => x.NetAmount);
+        }
+    }
+}

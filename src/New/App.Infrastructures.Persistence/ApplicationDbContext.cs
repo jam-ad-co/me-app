@@ -18,6 +18,7 @@ using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Sales.Invoices;
 using System.Numerics;
+using App.Core.Domain.Purchasing.PurchaseInvoices;
 
 namespace App.Infrastructures.Persistence
 {
@@ -60,6 +61,13 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<Sequence> Sequences { get; set; }
         public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+
+        #endregion
+
+        #region Purchasing
+
+        public DbSet<PurchaseInvoice> PurchaseInvoices { get; set; }
+        public DbSet<PurchaseInvoiceItem> PurchaseInvoiceItems { get; set; }
 
         #endregion
 
