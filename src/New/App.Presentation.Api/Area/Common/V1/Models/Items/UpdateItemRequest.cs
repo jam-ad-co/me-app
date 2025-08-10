@@ -6,7 +6,7 @@ namespace App.Presentation.Api.Area.Common.V1.Models.Items
     {
         public string Code { get; set; }
         public string Title { get; set; }
-        public short PrimaryUnitId { get; set; }
+        public short BaseUnitId { get; set; }
         public decimal DefaultTaxPercent { get; set; }
         public decimal DefaultDutyPercent { get; set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }

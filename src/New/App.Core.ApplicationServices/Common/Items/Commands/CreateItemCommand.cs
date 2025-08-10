@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 {
     public class CreateItemCommand : ICommand<int>
     {
-        public CreateItemCommand(string code, string title, ItemType type, short primaryUnitId,
+        public CreateItemCommand(string code, string title, ItemType type, short baseUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties,
             bool isExemptFromSalesTaxesAndDuties, decimal? minimumStockLevel, decimal? maximumStockLevel,
             string description, bool isActive, short? defaultWarehouseId,
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             Code = code;
             Title = title;
             Type = type;
-            PrimaryUnitId = primaryUnitId;
+            BaseUnitId = baseUnitId;
             DefaultTaxPercent = defaultTaxPercent;
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
@@ -34,7 +34,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public string Code { get; set; }
         public string Title { get; set; }
         public ItemType Type { get; set; }
-        public short PrimaryUnitId { get; set; }
+        public short BaseUnitId { get; set; }
         public decimal DefaultTaxPercent { get; set; }
         public decimal DefaultDutyPercent { get; set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }
@@ -74,7 +74,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
             var id = await itemsRepository.GenerateNextIdAsync(cancellationToken);
 
-            var item = new Item(id, command.Code, command.Title, command.Type, command.PrimaryUnitId, command.DefaultTaxPercent,
+            var item = new Item(id, command.Code, command.Title, command.Type, command.BaseUnitId, command.DefaultTaxPercent,
                 command.DefaultDutyPercent, command.IsExemptFromPurchaseTaxesAndDuties, command.IsExemptFromSalesTaxesAndDuties, 
                 command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultWarehouseId);
 

@@ -12,7 +12,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CreateItemRequest request, CancellationToken cancellationToken)
         {
-            var command = new CreateItemCommand(request.Code, request.Title, request.Type, request.PrimaryUnitId, request.DefaultTaxPercent,
+            var command = new CreateItemCommand(request.Code, request.Title, request.Type, request.BaseUnitId, request.DefaultTaxPercent,
                 request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
                 request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultWarehouseId, [], []);
 
@@ -30,7 +30,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdateItemRequest request, CancellationToken cancellationToken)
         {
-            var command = new UpdateItemCommand(id, request.Code, request.Title, request.PrimaryUnitId, request.DefaultTaxPercent,
+            var command = new UpdateItemCommand(id, request.Code, request.Title, request.BaseUnitId, request.DefaultTaxPercent,
                 request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
                 request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultWarehouseId,
                 [], [], request.Version);

@@ -147,6 +147,9 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
+                    b.Property<short>("BaseUnitId")
+                        .HasColumnType("smallint");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -197,9 +200,6 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<short>("ModifiedBy")
                         .HasColumnType("smallint");
 
-                    b.Property<short>("PrimaryUnitId")
-                        .HasColumnType("smallint");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -216,6 +216,9 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BaseUnitId")
+                        .HasDatabaseName("IX_Items_BaseUnitId");
+
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("UIX_Items_Code");
@@ -225,9 +228,6 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasIndex("GroupId")
                         .HasDatabaseName("IX_Items_GroupId");
-
-                    b.HasIndex("PrimaryUnitId")
-                        .HasDatabaseName("IX_Items_PrimaryUnitId");
 
                     b.HasIndex("Title")
                         .IsUnique()
@@ -881,6 +881,13 @@ namespace App.Infrastructures.Persistence.Migrations
 
             modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>
                 {
+                    b.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("BaseUnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Items_Units_BaseUnitId");
+
                     b.HasOne("App.Core.Domain.Common.Warehouses.Warehouse", null)
                         .WithMany()
                         .HasForeignKey("DefaultWarehouseId")
@@ -892,13 +899,6 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_Items_Groups_GroupId");
-
-                    b.HasOne("App.Core.Domain.Common.Units.Unit", null)
-                        .WithMany()
-                        .HasForeignKey("PrimaryUnitId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_Items_Units_PrimaryUnitId");
 
                     b.OwnsMany("App.Core.Domain.Common.Items.ItemCode", "Codes", b1 =>
                         {
@@ -960,7 +960,7 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.Property<decimal>("ConversionRate")
                                 .HasColumnType("decimal(19,4)");
 
-                            b1.Property<bool>("IsPrimary")
+                            b1.Property<bool>("IsBase")
                                 .HasColumnType("bit");
 
                             b1.Property<int>("ItemId")
@@ -973,8 +973,8 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("ItemId")
                                 .IsUnique()
-                                .HasDatabaseName("UIX_ItemUnits_ItemId_Primary")
-                                .HasFilter("[IsPrimary] = 1");
+                                .HasDatabaseName("UIX_ItemUnits_ItemId_IsBase")
+                                .HasFilter("[IsBase] = 1");
 
                             b1.HasIndex("UnitId")
                                 .HasDatabaseName("IX_ItemUnits_UnitId");

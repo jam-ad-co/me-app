@@ -36,7 +36,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
             builder.Property(x => x.GroupId)
                 .IsRequired(false);
 
-            builder.Property(x => x.PrimaryUnitId)
+            builder.Property(x => x.BaseUnitId)
                 .IsRequired();
 
             builder.Property(x => x.DefaultWarehouseId)
@@ -81,9 +81,9 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
             builder.HasOne<Unit>()
                 .WithMany()
-                .HasForeignKey(x => x.PrimaryUnitId)
+                .HasForeignKey(x => x.BaseUnitId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Items_Units_PrimaryUnitId");
+                .HasConstraintName("FK_Items_Units_BaseUnitId");
 
             builder.HasOne<Group>()
                 .WithMany()
@@ -103,8 +103,8 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
             builder.HasIndex(x => x.DefaultWarehouseId)
                 .HasDatabaseName("IX_Items_DefaultWarehouseId");
 
-            builder.HasIndex(x => x.PrimaryUnitId)
-                .HasDatabaseName("IX_Items_PrimaryUnitId");
+            builder.HasIndex(x => x.BaseUnitId)
+                .HasDatabaseName("IX_Items_BaseUnitId");
 
             builder.HasIndex(x => x.GroupId)
                 .HasDatabaseName("IX_Items_GroupId");
@@ -168,7 +168,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
                     .IsRequired()
                     .HasColumnType("decimal(19,4)");
 
-                unit.Property(x => x.IsPrimary)
+                unit.Property(x => x.IsBase)
                     .IsRequired();
 
                 unit.HasOne<Unit>()
@@ -184,8 +184,8 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
                 unit.HasIndex(x => x.ItemId)
                     .IsUnique()
-                    .HasFilter("[IsPrimary] = 1")
-                    .HasDatabaseName("UIX_ItemUnits_ItemId_Primary");
+                    .HasFilter("[IsBase] = 1")
+                    .HasDatabaseName("UIX_ItemUnits_ItemId_IsBase");
 
                 unit.HasIndex(x => x.UnitId)
                     .HasDatabaseName("IX_ItemUnits_UnitId");

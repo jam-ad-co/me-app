@@ -1,6 +1,4 @@
-﻿using App.Framework.Validation.Throw;
-using App.Shared.Domain.Entites;
-using App.Shared.Domain.Exceptions;
+﻿using App.Shared.Domain.Entites;
 
 namespace App.Core.Domain.Common.Items
 {
@@ -17,7 +15,7 @@ namespace App.Core.Domain.Common.Items
         {
         }
 
-        public Item(int id, string code, string title, ItemType type, short primaryUnitId,
+        public Item(int id, string code, string title, ItemType type, short baseUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties, 
             decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultWarehouseId)
         {
@@ -25,7 +23,7 @@ namespace App.Core.Domain.Common.Items
             Code = code;
             Title = title;
             Type = type;
-            PrimaryUnitId = primaryUnitId;
+            BaseUnitId = baseUnitId;
             DefaultTaxPercent = defaultTaxPercent;
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
@@ -46,16 +44,16 @@ namespace App.Core.Domain.Common.Items
                 DefaultWarehouseId = defaultWarehouseId;
             }
 
-            codes.Add(new(Id, Code, PrimaryUnitId, true));
+            codes.Add(new(Id, Code, BaseUnitId, true));
 
-            units.Add(new(Id, PrimaryUnitId, 1, true));
+            units.Add(new(Id, BaseUnitId, 1, true));
         }
 
         public string Code { get; private set; }
         public string Title { get; private set; }
         public ItemType Type { get; private set; }
         public short? GroupId { get; private set; }
-        public short PrimaryUnitId { get; private set; }
+        public short BaseUnitId { get; private set; }
         public short? DefaultWarehouseId { get; private set; }
         public decimal DefaultTaxPercent { get; private set; }
         public decimal DefaultDutyPercent { get; private set; }
@@ -89,9 +87,9 @@ namespace App.Core.Domain.Common.Items
                 codes.Add(new(Id, code, primaryUnitId, true));
             }
 
-            if (PrimaryUnitId != primaryUnitId) 
+            if (BaseUnitId != primaryUnitId) 
             {
-                var oldPrimaryUnit = units.FirstOrDefault(x => x.UnitId == PrimaryUnitId);
+                var oldPrimaryUnit = units.FirstOrDefault(x => x.UnitId == BaseUnitId);
                 var newPrimaryUnit = units.FirstOrDefault(x => x.UnitId == primaryUnitId);
 
                 if(oldPrimaryUnit is not null)
@@ -105,7 +103,7 @@ namespace App.Core.Domain.Common.Items
 
             Code = code;
             Title = title;
-            PrimaryUnitId = primaryUnitId;
+            BaseUnitId = primaryUnitId;
             DefaultTaxPercent = defaultTaxPercent;
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
@@ -161,7 +159,7 @@ namespace App.Core.Domain.Common.Items
 
         public void AddExtraUnit(short unitId, decimal conversionRate) 
         {
-            if(PrimaryUnitId == unitId) 
+            if(BaseUnitId == unitId) 
                 return;
 
             if (Units.Any(x => x.UnitId == unitId))
@@ -174,7 +172,7 @@ namespace App.Core.Domain.Common.Items
         {
             var entry = units.FirstOrDefault(x => x.Id == entryId);
 
-            if (entry == null || PrimaryUnitId == unitId)
+            if (entry == null || BaseUnitId == unitId)
                 return;
 
             entry.Update(unitId, conversionRate, false);

@@ -8,24 +8,24 @@ namespace App.Core.Domain.Common.Items
         {
         }
 
-        public ItemUnit(int itemId, short unitId, decimal conversionRate, bool isPrimary)
+        public ItemUnit(int itemId, short unitId, decimal conversionRate, bool isBase)
         {
             ItemId = itemId;
             UnitId = unitId;
             ConversionRate = conversionRate;
-            IsPrimary = isPrimary;
+            IsBase = isBase;
         }
 
         public int ItemId { get; private set; }
         public short UnitId { get; private set; }
         public decimal ConversionRate { get; private set; }
-        public bool IsPrimary { get; private set; }
+        public bool IsBase { get; private set; }
 
         public void Update(short unitId, decimal conversionRate, bool isPrimary)
         {
             UnitId = unitId;
             ConversionRate = conversionRate;
-            IsPrimary = isPrimary;
+            IsBase = isPrimary;
         }
     }
 }

@@ -10,7 +10,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 {
     public class UpdateItemCommand : ICommand
     {
-        public UpdateItemCommand(int id, string code, string title, short primaryUnitId,
+        public UpdateItemCommand(int id, string code, string title, short baseUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties,
             decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultWarehouseId,
             List<ExtraCode> extraCodes, List<ExtraUnit> extraUnits, int version)
@@ -18,7 +18,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             Id = id;
             Code = code;
             Title = title;
-            PrimaryUnitId = primaryUnitId;
+            BaseUnitId = baseUnitId;
             DefaultTaxPercent = defaultTaxPercent;
             DefaultDutyPercent = defaultDutyPercent;
             IsExemptFromPurchaseTaxesAndDuties = isExemptFromPurchaseTaxesAndDuties;
@@ -36,7 +36,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public int Id { get; set; }
         public string Code { get; set; }
         public string Title { get; set; }
-        public short PrimaryUnitId { get; set; }
+        public short BaseUnitId { get; set; }
         public decimal DefaultTaxPercent { get; set; }
         public decimal DefaultDutyPercent { get; set; }
         public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }
@@ -77,7 +77,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             // TODO: check group exists
             // TODO: check units exists
 
-            item.Update(command.Code, command.Title, command.PrimaryUnitId, command.DefaultTaxPercent,
+            item.Update(command.Code, command.Title, command.BaseUnitId, command.DefaultTaxPercent,
                 command.DefaultDutyPercent, command.IsExemptFromPurchaseTaxesAndDuties, command.IsExemptFromSalesTaxesAndDuties,
                 command.MinimumStockLevel, command.MaximumStockLevel, command.Description, command.IsActive, command.DefaultWarehouseId);
 
