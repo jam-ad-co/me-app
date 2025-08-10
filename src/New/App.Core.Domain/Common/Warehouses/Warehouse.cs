@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Warehouses
 {
-    public class Warehouse : AuditableVersionedApplicationAggregateRoot<Warehouse, short>
+    public class Warehouse : VersionableAuditableApplicationAggregateRoot<Warehouse, short>
     {
         public const int CodeMaxLength = 32;
         public const int TitleNameMaxLength = 256;

@@ -105,7 +105,7 @@ namespace App.Infrastructures.Persistence
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.ApplyNumberVersionedEntitiesConfiguration();
+            modelBuilder.ApplyVersionableEntitiesConfiguration();
             modelBuilder.ApplyAuditableEntitiesConfiguration();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 

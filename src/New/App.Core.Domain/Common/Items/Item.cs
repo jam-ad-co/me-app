@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Items
 {
-    public class Item : AuditableVersionedApplicationAggregateRoot<Item, int>
+    public class Item : VersionableAuditableApplicationAggregateRoot<Item, int>
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;

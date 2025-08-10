@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.SaleTypes
 {
-    public class SaleType : AuditableVersionedApplicationAggregateRoot<SaleType, short>
+    public class SaleType : VersionableAuditableApplicationAggregateRoot<SaleType, short>
     {
         public const int TitleMaxLength = 256;
 

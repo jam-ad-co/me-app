@@ -6,21 +6,21 @@ namespace App.Framework.EntityFrameworkCore.Extensions
 {
     public static class ModelBuilderExtensions
     {
-        public static void ApplyNumberVersionedEntitiesConfiguration(this ModelBuilder modelBuilder)
+        public static void ApplyVersionableEntitiesConfiguration(this ModelBuilder modelBuilder)
         {
             var entityTypes = modelBuilder.Model
                 .GetEntityTypes()
-                .Where(e => typeof(IHaveNumberVersion).IsAssignableFrom(e.ClrType) && e.ClrType != typeof(IHaveNumberVersion));
+                .Where(e => typeof(IHaveVersion).IsAssignableFrom(e.ClrType) && e.ClrType != typeof(IHaveVersion));
 
             foreach (var entityType in entityTypes)
             {
-                ConfigureAuditableProperties(modelBuilder.Entity(entityType.ClrType));
+                ConfigureVersionableProperties(modelBuilder.Entity(entityType.ClrType));
             }
         }
 
-        private static void ConfigureAuditableProperties(EntityTypeBuilder entityBuilder)
+        private static void ConfigureVersionableProperties(EntityTypeBuilder entityBuilder)
         {
-            entityBuilder.Property(nameof(IHaveNumberVersion.Version))
+            entityBuilder.Property(nameof(IHaveVersion.Version))
                 .IsRequired()
                 .IsConcurrencyToken();
         }

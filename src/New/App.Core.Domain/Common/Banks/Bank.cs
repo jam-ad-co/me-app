@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Banks
 {
-    public class Bank : AuditableVersionedApplicationAggregateRoot<Bank, short>
+    public class Bank : VersionableAuditableApplicationAggregateRoot<Bank, short>
     {
         public const int TitleMaxLength = 256;
 

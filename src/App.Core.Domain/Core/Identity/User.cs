@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace App.Core.Domain.Core.Identity
 {
-    public class User : IdentityUser<int>, IHaveNumberVersion, IAuditableEntity
+    public class User : IdentityUser<int>, IHaveVersion, IAuditableEntity
     {
         public string DisplayName { get; set; }
         public bool IsActive { get; set; }
@@ -14,13 +14,22 @@ namespace App.Core.Domain.Core.Identity
         public DateTime CreatedAt { get; set; }
         public short ModifiedBy { get; set; }
         public DateTime ModifiedAt { get; set; }
+        public void IncrementVersion()
+        {
+            Version++;
+        }
+
+        public bool IsCurrentVersion(int version)
+        {
+            return Version == version;
+        }
     }
 
     public class UserClaim : IdentityUserClaim<int> 
     {
     }
 
-    public class Role : IdentityRole<int>, IHaveNumberVersion, IAuditableEntity 
+    public class Role : IdentityRole<int>, IHaveVersion, IAuditableEntity 
     {
         public bool IsActive { get; set; }
         public int Version { get; set; }
@@ -28,6 +37,15 @@ namespace App.Core.Domain.Core.Identity
         public DateTime CreatedAt { get; set; }
         public short ModifiedBy { get; set; }
         public DateTime ModifiedAt { get; set; }
+        public void IncrementVersion()
+        {
+            Version++;
+        }
+
+        public bool IsCurrentVersion(int version)
+        {
+            return Version == version;
+        }
     }
 
     public class RoleClaim : IdentityRoleClaim<int> 

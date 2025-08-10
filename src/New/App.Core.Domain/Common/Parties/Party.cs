@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Parties
 {
-    public class Party : AuditableVersionedApplicationAggregateRoot<Party, int>
+    public class Party : VersionableAuditableApplicationAggregateRoot<Party, int>
     {
         public const int CodeMaxLength = 32;
         public const int DisplayNameMaxLength = 256;

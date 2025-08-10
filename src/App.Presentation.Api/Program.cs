@@ -47,13 +47,13 @@ builder.Services.AddFramework(options =>
 
 builder.Services.AddScoped<IDomainEventPublisher, InMemoryDomainEventPublisher>();
 builder.Services.AddScoped<TransactionalDomainEventPublisherInterceptor>();
-builder.Services.AddScoped<NumberVersionValueGeneratorInterceptor>();
+builder.Services.AddScoped<VersionableEntitySaveChangesInterceptor>();
 builder.Services.AddScoped<AuditSaveChangesInterceptor>();
 builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default"))
         .AddInterceptors(sp.GetRequiredService<TransactionalDomainEventPublisherInterceptor>())
-        .AddInterceptors(sp.GetRequiredService<NumberVersionValueGeneratorInterceptor>())
+        .AddInterceptors(sp.GetRequiredService<VersionableEntitySaveChangesInterceptor>())
         .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>());
 });
 

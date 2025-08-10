@@ -73,7 +73,7 @@ namespace App.Framework.Validation.Throw
     public static partial class Validators
     {
         public static ValidationResult IfVersionNotEqual<T>(this T value, int version, string message = null)
-            where T : IHaveNumberVersion
+            where T : IHaveVersion
         {
             if (value.Version != version)
                 return ValidationResult.Failure(message);

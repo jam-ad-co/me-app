@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.FiscalPeriods
 {
-    public class FiscalPeriod :  AuditableVersionedApplicationAggregateRoot<FiscalPeriod, short>
+    public class FiscalPeriod :  VersionableAuditableApplicationAggregateRoot<FiscalPeriod, short>
     {
         public const int TitleMaxLength = 256;
 

@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Units
 {
-    public class Unit : AuditableVersionedApplicationAggregateRoot<Unit, short>
+    public class Unit : VersionableAuditableApplicationAggregateRoot<Unit, short>
     {
         public const int TitleMaxLength = 256;
 

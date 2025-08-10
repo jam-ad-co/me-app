@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Groups
 {
-    public class Group : AuditableVersionedApplicationAggregateRoot<Group, short>
+    public class Group : VersionableAuditableApplicationAggregateRoot<Group, short>
     {
         public const int TitleMaxLength = 256;
 
