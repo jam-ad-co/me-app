@@ -15,10 +15,10 @@ namespace App.Infrastructures.Persistence.Migrations
                 name: "Common");
 
             migrationBuilder.EnsureSchema(
-                name: "Sales");
+                name: "Core");
 
             migrationBuilder.EnsureSchema(
-                name: "Core");
+                name: "Sales");
 
             migrationBuilder.CreateTable(
                 name: "Banks",
@@ -430,7 +430,7 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Invoices",
+                name: "SalesInvoices",
                 schema: "Sales",
                 columns: table => new
                 {
@@ -457,23 +457,23 @@ namespace App.Infrastructures.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Invoices", x => x.Id);
+                    table.PrimaryKey("PK_SalesInvoices", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Invoices_FiscalPeriods_FiscalPeriodId",
+                        name: "FK_SalesInvoices_FiscalPeriods_FiscalPeriodId",
                         column: x => x.FiscalPeriodId,
                         principalSchema: "Common",
                         principalTable: "FiscalPeriods",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Invoices_Parties_PartyId",
+                        name: "FK_SalesInvoices_Parties_PartyId",
                         column: x => x.PartyId,
                         principalSchema: "Common",
                         principalTable: "Parties",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Invoices_SaleTypes_SaleTypeId",
+                        name: "FK_SalesInvoices_SaleTypes_SaleTypeId",
                         column: x => x.SaleTypeId,
                         principalSchema: "Common",
                         principalTable: "SaleTypes",
@@ -544,7 +544,7 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "InvoiceItems",
+                name: "SalesInvoiceItems",
                 schema: "Sales",
                 columns: table => new
                 {
@@ -569,30 +569,30 @@ namespace App.Infrastructures.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_InvoiceItems", x => x.Id);
+                    table.PrimaryKey("PK_SalesInvoiceItems", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_InvoiceItems_Invoices_InvoiceId",
+                        name: "FK_SalesInvoiceItems_Invoices_InvoiceId",
                         column: x => x.InvoiceId,
                         principalSchema: "Sales",
-                        principalTable: "Invoices",
+                        principalTable: "SalesInvoices",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_InvoiceItems_Items_ItemId",
+                        name: "FK_SalesInvoiceItems_Items_ItemId",
                         column: x => x.ItemId,
                         principalSchema: "Common",
                         principalTable: "Items",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_InvoiceItems_Units_UnitId",
+                        name: "FK_SalesInvoiceItems_Units_UnitId",
                         column: x => x.UnitId,
                         principalSchema: "Common",
                         principalTable: "Units",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_InvoiceItems_Warehouses_WarehouseId",
+                        name: "FK_SalesInvoiceItems_Warehouses_WarehouseId",
                         column: x => x.WarehouseId,
                         principalSchema: "Common",
                         principalTable: "Warehouses",
@@ -619,50 +619,6 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common",
                 table: "Groups",
                 columns: new[] { "Type", "Title" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_InvoiceItems_InvoiceId",
-                schema: "Sales",
-                table: "InvoiceItems",
-                column: "InvoiceId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_InvoiceItems_ItemId",
-                schema: "Sales",
-                table: "InvoiceItems",
-                column: "ItemId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_InvoiceItems_UnitId",
-                schema: "Sales",
-                table: "InvoiceItems",
-                column: "UnitId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_InvoiceItems_WarehouseId",
-                schema: "Sales",
-                table: "InvoiceItems",
-                column: "WarehouseId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoices_PartyId",
-                schema: "Sales",
-                table: "Invoices",
-                column: "PartyId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoices_SaleTypeId",
-                schema: "Sales",
-                table: "Invoices",
-                column: "SaleTypeId");
-
-            migrationBuilder.CreateIndex(
-                name: "UIX_Invoices_FiscalPeriodId",
-                schema: "Sales",
-                table: "Invoices",
-                columns: new[] { "FiscalPeriodId", "Number" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -766,6 +722,50 @@ namespace App.Infrastructures.Persistence.Migrations
                 filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoiceItems_InvoiceId",
+                schema: "Sales",
+                table: "SalesInvoiceItems",
+                column: "InvoiceId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoiceItems_ItemId",
+                schema: "Sales",
+                table: "SalesInvoiceItems",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoiceItems_UnitId",
+                schema: "Sales",
+                table: "SalesInvoiceItems",
+                column: "UnitId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoiceItems_WarehouseId",
+                schema: "Sales",
+                table: "SalesInvoiceItems",
+                column: "WarehouseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoices_PartyId",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "PartyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoices_SaleTypeId",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "SaleTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_SalesInvoices_FiscalPeriodId",
+                schema: "Sales",
+                table: "SalesInvoices",
+                columns: new[] { "FiscalPeriodId", "Number" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "UIX_SaleTypes_Title",
                 schema: "Common",
                 table: "SaleTypes",
@@ -847,10 +847,6 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common");
 
             migrationBuilder.DropTable(
-                name: "InvoiceItems",
-                schema: "Sales");
-
-            migrationBuilder.DropTable(
                 name: "ItemCodes",
                 schema: "Common");
 
@@ -861,6 +857,10 @@ namespace App.Infrastructures.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "RoleClaims",
                 schema: "Core");
+
+            migrationBuilder.DropTable(
+                name: "SalesInvoiceItems",
+                schema: "Sales");
 
             migrationBuilder.DropTable(
                 name: "Sequences",
@@ -887,7 +887,7 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Core");
 
             migrationBuilder.DropTable(
-                name: "Invoices",
+                name: "SalesInvoices",
                 schema: "Sales");
 
             migrationBuilder.DropTable(

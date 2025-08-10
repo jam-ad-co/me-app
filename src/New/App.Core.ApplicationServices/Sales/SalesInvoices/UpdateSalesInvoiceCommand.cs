@@ -8,9 +8,9 @@ using App.Shared.Enums;
 
 namespace App.Core.ApplicationServices.Sales.Invoices
 {
-    public class UpdateInvoiceCommand : ICommand
+    public class UpdateSalesInvoiceCommand : ICommand
     {
-        public UpdateInvoiceCommand(long id, long number, int partyId, short saleTypeId, DateOnly issueDate,
+        public UpdateSalesInvoiceCommand(long id, long number, int partyId, short saleTypeId, DateOnly issueDate,
             decimal extraDiscountAmount, string description, int version, List<Entry> items)
         {
             Id = id;
@@ -38,19 +38,19 @@ namespace App.Core.ApplicationServices.Sales.Invoices
             decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description, ChangeType ChangeType);
     }
 
-    public class UpdateInvoiceCommandHandler : ApplicationCommandHandler<UpdateInvoiceCommand>
+    public class UpdateSalesInvoiceCommandHandler : ApplicationCommandHandler<UpdateSalesInvoiceCommand>
     {
-        private readonly IInvoicesRepository invoicesRepository;
+        private readonly ISalesInvoicesRepository invoicesRepository;
         private readonly IItemsRepository itemsRepository;
 
-        public UpdateInvoiceCommandHandler(IInvoicesRepository invoicesRepository, 
+        public UpdateSalesInvoiceCommandHandler(ISalesInvoicesRepository invoicesRepository, 
             IItemsRepository itemsRepository)
         {
             this.invoicesRepository = invoicesRepository;
             this.itemsRepository = itemsRepository;
         }
 
-        public override async Task HandleAsync(UpdateInvoiceCommand command, CancellationToken cancellationToken = default)
+        public override async Task HandleAsync(UpdateSalesInvoiceCommand command, CancellationToken cancellationToken = default)
         {
             var invoice = await invoicesRepository.GetAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();
@@ -62,7 +62,7 @@ namespace App.Core.ApplicationServices.Sales.Invoices
             if (command.Number != invoice.Number)
             {
                 var numberExists = await invoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
-                numberExists.IfTrue().Throw(InvoiceExceptions.NumberConflictException);
+                numberExists.IfTrue().Throw(SalesInvoiceExceptions.NumberConflictException);
             }
             else if (command.Number <= 0)
                 command.Number = invoice.Number;

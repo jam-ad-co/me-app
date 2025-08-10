@@ -6,9 +6,9 @@ using App.Shared.ApplicationsServices;
 
 namespace App.Core.ApplicationServices.Sales.Invoices
 {
-    public class DeleteInvoiceCommand : ICommand
+    public class DeleteSalesInvoiceCommand : ICommand
     {
-        public DeleteInvoiceCommand(long id)
+        public DeleteSalesInvoiceCommand(long id)
         {
             Id = id;
         }
@@ -16,16 +16,16 @@ namespace App.Core.ApplicationServices.Sales.Invoices
         public long Id { get; set; }
     }
 
-    public class DeleteInvoiceCommandHandler : ApplicationCommandHandler<DeleteInvoiceCommand>
+    public class DeleteSalesInvoiceCommandHandler : ApplicationCommandHandler<DeleteSalesInvoiceCommand>
     {
-        private readonly IInvoicesRepository invoicesRepository;
+        private readonly ISalesInvoicesRepository invoicesRepository;
 
-        public DeleteInvoiceCommandHandler(IInvoicesRepository invoicesRepository)
+        public DeleteSalesInvoiceCommandHandler(ISalesInvoicesRepository invoicesRepository)
         {
             this.invoicesRepository = invoicesRepository;
         }
 
-        public override async Task HandleAsync(DeleteInvoiceCommand command, CancellationToken cancellationToken = default)
+        public override async Task HandleAsync(DeleteSalesInvoiceCommand command, CancellationToken cancellationToken = default)
         {
             var invoice = await invoicesRepository.GetAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();

@@ -1,22 +1,20 @@
-﻿using App.Core.Domain.Common.Items;
-using App.Framework.Domain.Entities;
-using App.Framework.Validation.Throw;
+﻿using App.Framework.Validation.Throw;
 using App.Shared.Domain.Entites;
 using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Sales.Invoices
 {
-    public class Invoice : AuditableVersionedApplicationAggregateRoot<Invoice, long>, IHaveNumber
+    public class SalesInvoice : AuditableVersionedApplicationAggregateRoot<SalesInvoice, long>, IHaveNumber
     {
         public const int DescriptionMaxLength = 1024;
 
-        private List<InvoiceItem> items = [];
+        private List<SalesInvoiceItem> items = [];
 
-        private Invoice()
+        private SalesInvoice()
         {
         }
 
-        public Invoice(long id, long number, int partyId, short saleTypeId, DateOnly issueDate, 
+        public SalesInvoice(long id, long number, int partyId, short saleTypeId, DateOnly issueDate, 
             decimal extraDiscountAmount, string description, short fiscalPeriodId)
         {
             Id = id;
@@ -46,7 +44,7 @@ namespace App.Core.Domain.Sales.Invoices
         public string Description { get; private set; }
         public short FiscalPeriodId { get; private set; }
 
-        public ICollection<InvoiceItem> Items => items;
+        public ICollection<SalesInvoiceItem> Items => items;
 
         public void Update(long number, int partyId, short saleTypeId, DateOnly issueDate, decimal extraDiscountAmount, string description)
         {
@@ -69,7 +67,7 @@ namespace App.Core.Domain.Sales.Invoices
             short unitId, decimal quantity, decimal unitConversionRate, decimal unitPrice, decimal discountAmount,
             decimal taxAmount, decimal dutyAmount, decimal additionAmount, string description)
         {
-            var item = new InvoiceItem(Id, itemId, itemCode, itemTitle, warehouseId, unitId, quantity,
+            var item = new SalesInvoiceItem(Id, itemId, itemCode, itemTitle, warehouseId, unitId, quantity,
                 unitConversionRate, unitPrice, discountAmount, taxAmount, dutyAmount, additionAmount, description);
 
             items.Add(item);
@@ -121,79 +119,6 @@ namespace App.Core.Domain.Sales.Invoices
             TotalAdditionAmount = items.Sum(x => x.AdditionAmount);
             TotalItemNetAmount = items.Sum(x => x.NetAmount);
             PayableAmount = TotalItemNetAmount - ExtraDiscountAmount;
-        }
-    }
-
-    public class InvoiceItem : Entity<long> 
-    {
-        public const int ItemCodeMaxLength = Item.CodeMaxLength;
-        public const int ItemTitleMaxLength = Item.TitleMaxLength;
-        public const int DescriptionMaxLength = 1024;
-
-        private InvoiceItem()
-        {
-        }
-
-        public InvoiceItem(long invoiceId, int itemId, string itemCode, string itemTitle, short warehouseId, 
-            short unitId, decimal quantity, decimal unitConversionRate, decimal unitPrice, decimal discountAmount, 
-            decimal taxAmount, decimal dutyAmount, decimal additionAmount, string description)
-        {
-            InvoiceId = invoiceId;
-            ItemId = itemId;
-            ItemCode = itemCode;
-            ItemTitle = itemTitle;
-            WarehouseId = warehouseId;
-            UnitId = unitId;
-            Quantity = quantity;
-            BaseUnitQuantity = quantity * unitConversionRate;
-            UnitPrice = unitPrice;
-            DiscountAmount = discountAmount;
-            TaxAmount = taxAmount;
-            DutyAmount = dutyAmount;
-            AdditionAmount = additionAmount;
-            Description = description;
-
-            GrossAmount = quantity * unitPrice;
-            NetAmount = GrossAmount - DiscountAmount + TaxAmount + DutyAmount + AdditionAmount;
-        }
-
-        public long InvoiceId { get; private set; }
-        public int ItemId { get; private set; }
-        public string ItemCode { get; private set; }
-        public string ItemTitle { get; private set; }
-        public short WarehouseId { get; private set; }
-        public short UnitId { get; private set; }
-        public decimal Quantity { get; private set; }
-        public decimal BaseUnitQuantity { get; private set; }
-        public decimal UnitPrice { get; private set; }
-        public decimal GrossAmount { get; private set; }
-        public decimal DiscountAmount { get; private set; }
-        public decimal TaxAmount { get; private set; }
-        public decimal DutyAmount { get; private set; }
-        public decimal AdditionAmount { get; private set; }
-        public decimal NetAmount { get; private set; }
-        public string Description { get; private set; }
-
-        public void Update(int itemId, string itemCode, string itemTitle, short warehouseId,
-            short unitId, decimal quantity, decimal baseUnitConversionRate, decimal unitPrice, decimal discountAmount,
-            decimal taxAmount, decimal dutyAmount, decimal additionAmount, string description)
-        {
-            ItemId = itemId;
-            ItemCode = itemCode;
-            ItemTitle = itemTitle;
-            WarehouseId = warehouseId;
-            UnitId = unitId;
-            Quantity = quantity;
-            BaseUnitQuantity = quantity * baseUnitConversionRate;
-            UnitPrice = unitPrice;
-            DiscountAmount = discountAmount;
-            TaxAmount = taxAmount;
-            DutyAmount = dutyAmount;
-            AdditionAmount = additionAmount;
-            Description = description;
-
-            GrossAmount = quantity * unitPrice;
-            NetAmount = GrossAmount - DiscountAmount + TaxAmount + DutyAmount + AdditionAmount;
         }
     }
 }

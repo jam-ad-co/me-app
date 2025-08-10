@@ -6,9 +6,9 @@ using App.Shared.ApplicationsServices;
 
 namespace App.Core.ApplicationServices.Sales.Invoices
 {
-    public class CreateInvoiceCommand : ICommand<long>
+    public class CreateSalesInvoiceCommand : ICommand<long>
     {
-        public CreateInvoiceCommand(long number, int partyId, short saleTypeId, DateOnly issueDate, 
+        public CreateSalesInvoiceCommand(long number, int partyId, short saleTypeId, DateOnly issueDate, 
             decimal extraDiscountAmount, string description, List<Entry> items)
         {
             Number = number;
@@ -32,19 +32,19 @@ namespace App.Core.ApplicationServices.Sales.Invoices
             decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description);
     }
 
-    public class CreateInvoiceCommandHandler : ApplicationCommandHandler<CreateInvoiceCommand, long>
+    public class CreateSalesInvoiceCommandHandler : ApplicationCommandHandler<CreateSalesInvoiceCommand, long>
     {
-        private readonly IInvoicesRepository invoicesRepository;
+        private readonly ISalesInvoicesRepository invoicesRepository;
         private readonly IItemsRepository itemsRepository;
 
-        public CreateInvoiceCommandHandler(IInvoicesRepository invoicesRepository,
+        public CreateSalesInvoiceCommandHandler(ISalesInvoicesRepository invoicesRepository,
             IItemsRepository itemsRepository)
         {
             this.invoicesRepository = invoicesRepository;
             this.itemsRepository = itemsRepository;
         }
 
-        public override async Task<long> HandleAsync(CreateInvoiceCommand command, CancellationToken cancellationToken = default)
+        public override async Task<long> HandleAsync(CreateSalesInvoiceCommand command, CancellationToken cancellationToken = default)
         {
             var id = await invoicesRepository.GenerateNextIdAsync(cancellationToken);
 
@@ -53,12 +53,12 @@ namespace App.Core.ApplicationServices.Sales.Invoices
             if (command.Number > 0)
             {
                 var numberExists = await invoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
-                numberExists.IfTrue().Throw(InvoiceExceptions.NumberConflictException);
+                numberExists.IfTrue().Throw(SalesInvoiceExceptions.NumberConflictException);
             }
             else 
                 command.Number = await invoicesRepository.GenerateNextNumberAsync(FiscalPeriodId, cancellationToken);
 
-            var invoice = new Invoice(id, command.Number, command.PartyId, command.SaleTypeId, command.IssueDate,
+            var invoice = new SalesInvoice(id, command.Number, command.PartyId, command.SaleTypeId, command.IssueDate,
                 command.ExtraDiscountAmount, command.Description, FiscalPeriodId);
 
             foreach (var entry in command.Items)

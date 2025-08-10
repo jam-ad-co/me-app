@@ -1,6 +1,6 @@
 ﻿namespace App.Presentation.Api.Area.Sales.V1.Models.Invoices
 {
-    public class CreateInvoiceRequest
+    public class CreateSalesInvoiceRequest
     {
         public long Number { get; set; }
         public int PartyId { get; set; }

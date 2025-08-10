@@ -2,7 +2,7 @@
 
 namespace App.Presentation.Api.Area.Sales.V1.Models.Invoices
 {
-    public class UpdateInvoiceRequest 
+    public class UpdateSalesInvoiceRequest 
     {
         public long Number { get; set; }
         public int PartyId { get; set; }

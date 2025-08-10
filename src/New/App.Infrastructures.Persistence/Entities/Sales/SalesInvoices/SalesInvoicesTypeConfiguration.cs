@@ -10,11 +10,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
 {
-    internal class InvoicesTypeConfiguration : IEntityTypeConfiguration<Invoice>
+    internal class SalesInvoicesTypeConfiguration : IEntityTypeConfiguration<SalesInvoice>
     {
-        public void Configure(EntityTypeBuilder<Invoice> builder)
+        public void Configure(EntityTypeBuilder<SalesInvoice> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Invoices), Schemas.Sales);
+            builder.ToTable(nameof(ApplicationDbContext.SalesInvoices), Schemas.Sales);
 
             builder.HasKey(x => x.Id);
 
@@ -73,7 +73,7 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
             builder.Property(x => x.Description)
                 .IsRequired()
                 .IsUnicode()
-                .HasMaxLength(Invoice.DescriptionMaxLength);
+                .HasMaxLength(SalesInvoice.DescriptionMaxLength);
 
             builder.Property(x => x.FiscalPeriodId)
                 .IsRequired();
@@ -82,40 +82,38 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                 .WithMany()
                 .HasForeignKey(x => x.PartyId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Invoices_Parties_PartyId");
+                .HasConstraintName("FK_SalesInvoices_Parties_PartyId");
 
             builder.HasOne<SaleType>()
                 .WithMany()
                 .HasForeignKey(x => x.SaleTypeId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Invoices_SaleTypes_SaleTypeId");
+                .HasConstraintName("FK_SalesInvoices_SaleTypes_SaleTypeId");
 
             builder.HasOne<FiscalPeriod>()
                 .WithMany()
                 .HasForeignKey(x => x.FiscalPeriodId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Invoices_FiscalPeriods_FiscalPeriodId");
+                .HasConstraintName("FK_SalesInvoices_FiscalPeriods_FiscalPeriodId");
 
             builder.HasIndex(x => new { x.PartyId })
-                .HasDatabaseName("IX_Invoices_PartyId");
+                .HasDatabaseName("IX_SalesInvoices_PartyId");
 
             builder.HasIndex(x => new { x.SaleTypeId })
-                .HasDatabaseName("IX_Invoices_SaleTypeId");
+                .HasDatabaseName("IX_SalesInvoices_SaleTypeId");
 
             builder.HasIndex(x => new { x.FiscalPeriodId, x.Number })
                 .IsUnique()
-                .HasDatabaseName("UIX_Invoices_FiscalPeriodId");
+                .HasDatabaseName("UIX_SalesInvoices_FiscalPeriodId");
 
-
-            #region InvoiceItem
 
             builder.OwnsMany(x => x.Items, itemBuilder =>
             {
-                itemBuilder.ToTable(nameof(ApplicationDbContext.InvoiceItems), Schemas.Sales);
+                itemBuilder.ToTable(nameof(ApplicationDbContext.SalesInvoiceItems), Schemas.Sales);
 
                 itemBuilder.WithOwner()
                     .HasForeignKey(x => x.InvoiceId)
-                    .HasConstraintName("FK_InvoiceItems_Invoices_InvoiceId");
+                    .HasConstraintName("FK_SalesInvoiceItems_Invoices_InvoiceId");
 
                 itemBuilder.HasKey(x => x.Id);
 
@@ -131,12 +129,12 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                 itemBuilder.Property(x => x.ItemCode)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(InvoiceItem.ItemCodeMaxLength);
+                    .HasMaxLength(SalesInvoiceItem.ItemCodeMaxLength);
 
                 itemBuilder.Property(x => x.ItemTitle)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(InvoiceItem.ItemTitleMaxLength);
+                    .HasMaxLength(SalesInvoiceItem.ItemTitleMaxLength);
 
                 itemBuilder.Property(x => x.WarehouseId)
                     .IsRequired();
@@ -183,41 +181,39 @@ namespace App.Infrastructures.Persistence.Entities.Sales.Invoices
                 itemBuilder.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(InvoiceItem.DescriptionMaxLength);
+                    .HasMaxLength(SalesInvoiceItem.DescriptionMaxLength);
 
                 itemBuilder.HasOne<Item>()
                     .WithMany()
                     .HasForeignKey(x => x.ItemId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_InvoiceItems_Items_ItemId");
+                    .HasConstraintName("FK_SalesInvoiceItems_Items_ItemId");
 
                 itemBuilder.HasOne<Warehouse>()
                     .WithMany()
                     .HasForeignKey(x => x.WarehouseId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_InvoiceItems_Warehouses_WarehouseId");
+                    .HasConstraintName("FK_SalesInvoiceItems_Warehouses_WarehouseId");
 
                 itemBuilder.HasOne<Unit>()
                     .WithMany()
                     .HasForeignKey(x => x.UnitId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_InvoiceItems_Units_UnitId");
+                    .HasConstraintName("FK_SalesInvoiceItems_Units_UnitId");
 
                 itemBuilder.HasIndex(i => new { i.InvoiceId })
                     .IsUnique()
-                    .HasDatabaseName("IX_InvoiceItems_InvoiceId");
+                    .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
 
                 itemBuilder.HasIndex(i => new { i.ItemId })
-                    .HasDatabaseName("IX_InvoiceItems_ItemId");
+                    .HasDatabaseName("IX_SalesInvoiceItems_ItemId");
 
                 itemBuilder.HasIndex(i => new { i.WarehouseId })
-                    .HasDatabaseName("IX_InvoiceItems_WarehouseId");
+                    .HasDatabaseName("IX_SalesInvoiceItems_WarehouseId");
 
                 itemBuilder.HasIndex(i => new { i.UnitId })
-                    .HasDatabaseName("IX_InvoiceItems_UnitId");
+                    .HasDatabaseName("IX_SalesInvoiceItems_UnitId");
             });
-
-            #endregion
         }
     }
 }

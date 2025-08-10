@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250810093945_Zero")]
+    [Migration("20250810113030_Zero")]
     partial class Zero
     {
         /// <inheritdoc />
@@ -723,7 +723,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Sequences", "Core");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Sales.Invoices.Invoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Sales.Invoices.SalesInvoice", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
@@ -792,16 +792,16 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PartyId")
-                        .HasDatabaseName("IX_Invoices_PartyId");
+                        .HasDatabaseName("IX_SalesInvoices_PartyId");
 
                     b.HasIndex("SaleTypeId")
-                        .HasDatabaseName("IX_Invoices_SaleTypeId");
+                        .HasDatabaseName("IX_SalesInvoices_SaleTypeId");
 
                     b.HasIndex("FiscalPeriodId", "Number")
                         .IsUnique()
-                        .HasDatabaseName("UIX_Invoices_FiscalPeriodId");
+                        .HasDatabaseName("UIX_SalesInvoices_FiscalPeriodId");
 
-                    b.ToTable("Invoices", "Sales");
+                    b.ToTable("SalesInvoices", "Sales");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>
@@ -997,30 +997,30 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Sales.Invoices.Invoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Sales.Invoices.SalesInvoice", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
                         .WithMany()
                         .HasForeignKey("FiscalPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_Invoices_FiscalPeriods_FiscalPeriodId");
+                        .HasConstraintName("FK_SalesInvoices_FiscalPeriods_FiscalPeriodId");
 
                     b.HasOne("App.Core.Domain.Common.Parties.Party", null)
                         .WithMany()
                         .HasForeignKey("PartyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_Invoices_Parties_PartyId");
+                        .HasConstraintName("FK_SalesInvoices_Parties_PartyId");
 
                     b.HasOne("App.Core.Domain.Common.SaleTypes.SaleType", null)
                         .WithMany()
                         .HasForeignKey("SaleTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_Invoices_SaleTypes_SaleTypeId");
+                        .HasConstraintName("FK_SalesInvoices_SaleTypes_SaleTypeId");
 
-                    b.OwnsMany("App.Core.Domain.Sales.Invoices.InvoiceItem", "Items", b1 =>
+                    b.OwnsMany("App.Core.Domain.Sales.Invoices.SalesInvoiceItem", "Items", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1089,43 +1089,43 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("InvoiceId")
                                 .IsUnique()
-                                .HasDatabaseName("IX_InvoiceItems_InvoiceId");
+                                .HasDatabaseName("IX_SalesInvoiceItems_InvoiceId");
 
                             b1.HasIndex("ItemId")
-                                .HasDatabaseName("IX_InvoiceItems_ItemId");
+                                .HasDatabaseName("IX_SalesInvoiceItems_ItemId");
 
                             b1.HasIndex("UnitId")
-                                .HasDatabaseName("IX_InvoiceItems_UnitId");
+                                .HasDatabaseName("IX_SalesInvoiceItems_UnitId");
 
                             b1.HasIndex("WarehouseId")
-                                .HasDatabaseName("IX_InvoiceItems_WarehouseId");
+                                .HasDatabaseName("IX_SalesInvoiceItems_WarehouseId");
 
-                            b1.ToTable("InvoiceItems", "Sales");
+                            b1.ToTable("SalesInvoiceItems", "Sales");
 
                             b1.WithOwner()
                                 .HasForeignKey("InvoiceId")
-                                .HasConstraintName("FK_InvoiceItems_Invoices_InvoiceId");
+                                .HasConstraintName("FK_SalesInvoiceItems_Invoices_InvoiceId");
 
                             b1.HasOne("App.Core.Domain.Common.Items.Item", null)
                                 .WithMany()
                                 .HasForeignKey("ItemId")
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired()
-                                .HasConstraintName("FK_InvoiceItems_Items_ItemId");
+                                .HasConstraintName("FK_SalesInvoiceItems_Items_ItemId");
 
                             b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
                                 .WithMany()
                                 .HasForeignKey("UnitId")
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired()
-                                .HasConstraintName("FK_InvoiceItems_Units_UnitId");
+                                .HasConstraintName("FK_SalesInvoiceItems_Units_UnitId");
 
                             b1.HasOne("App.Core.Domain.Common.Warehouses.Warehouse", null)
                                 .WithMany()
                                 .HasForeignKey("WarehouseId")
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired()
-                                .HasConstraintName("FK_InvoiceItems_Warehouses_WarehouseId");
+                                .HasConstraintName("FK_SalesInvoiceItems_Warehouses_WarehouseId");
                         });
 
                     b.Navigation("Items");

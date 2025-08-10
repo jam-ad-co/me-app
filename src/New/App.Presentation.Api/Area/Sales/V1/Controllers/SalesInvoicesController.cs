@@ -6,13 +6,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace App.Presentation.Api.Area.Sales.V1.Controllers
 {
     [Area("Sales")]
-    [Route("api/v1/sales/invoices")]
-    public class InvoicesController : ApplicationController
+    [Route("api/v1/sales/sales-invoices")]
+    public class SalesInvoicesController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateInvoiceRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateSalesInvoiceRequest request, CancellationToken cancellationToken)
         {
-            var command = new CreateInvoiceCommand(request.Number, request.PartyId, request.SaleTypeId, request.IssueDate, 
+            var command = new CreateSalesInvoiceCommand(request.Number, request.PartyId, request.SaleTypeId, request.IssueDate, 
                 request.ExtraDiscountAmount, request.Description, []);
 
             foreach (var entry in request.Items)
@@ -25,9 +25,9 @@ namespace App.Presentation.Api.Area.Sales.V1.Controllers
         }
 
         [HttpPut("{id:long}")]
-        public async Task<IActionResult> PutAsync([FromRoute] long id, [FromBody] UpdateInvoiceRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] long id, [FromBody] UpdateSalesInvoiceRequest request, CancellationToken cancellationToken)
         {
-            var command = new UpdateInvoiceCommand(id, request.Number, request.PartyId, request.SaleTypeId, request.IssueDate,
+            var command = new UpdateSalesInvoiceCommand(id, request.Number, request.PartyId, request.SaleTypeId, request.IssueDate,
                 request.ExtraDiscountAmount, request.Description, request.Version, []);
 
             foreach (var entry in request.Items)
@@ -42,7 +42,7 @@ namespace App.Presentation.Api.Area.Sales.V1.Controllers
         [HttpDelete("{id:long}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] long id, CancellationToken cancellationToken)
         {
-            var command = new DeleteInvoiceCommand(id);
+            var command = new DeleteSalesInvoiceCommand(id);
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

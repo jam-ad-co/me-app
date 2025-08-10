@@ -17,11 +17,11 @@ SELECT II.ItemId,
 	   I.IssueDate,
 	   CAST(0 AS DECIMAL(19, 4)) InQuantity, 
 	   BaseUnitQuantity OutQuantity,
-	   N'Sales.Invoice' EntryType,
+	   N'Sales.SalesInvoice' EntryType,
 	   I.Id EntryReferenceId,  
 	   I.Number EntryReferenceNumber
-	FROM Sales.InvoiceItems II
-		INNER JOIN Sales.Invoices I ON(II.InvoiceId = I.Id);
+	FROM Sales.SalesInvoiceItems II
+		INNER JOIN Sales.SalesInvoices I ON(II.InvoiceId = I.Id);
 GO
 
 CREATE VIEW IndexedViews.ItemWarehouseSummaries
@@ -45,10 +45,10 @@ SELECT PartyId,
 	   IssueDate,
 	   PayableAmount Debit,
 	   CAST(0 AS DECIMAL(19, 4)) Credit,
-	   N'Sales.Invoice' EntryType,
+	   N'Sales.SalesInvoice' EntryType,
 	   Id EntryReferenceId,  
 	   Number EntryReferenceNumber 
-	FROM Sales.Invoices I;
+	FROM Sales.SalesInvoices I;
 GO
 
 CREATE VIEW IndexedViews.PartySummaries

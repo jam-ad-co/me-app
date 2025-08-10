@@ -65,8 +65,8 @@ namespace App.Infrastructures.Persistence
 
         #region Sales
 
-        public DbSet<Invoice> Invoices { get; set; }
-        public DbSet<InvoiceItem> InvoiceItems { get; set; }
+        public DbSet<SalesInvoice> SalesInvoices { get; set; }
+        public DbSet<SalesInvoiceItem> SalesInvoiceItems { get; set; }
 
         #endregion
 
