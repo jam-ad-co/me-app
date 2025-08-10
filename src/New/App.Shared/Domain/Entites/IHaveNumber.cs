@@ -5,4 +5,6 @@
         long Number { get; }
         short FiscalPeriodId { get; }
     }
+
+
 }

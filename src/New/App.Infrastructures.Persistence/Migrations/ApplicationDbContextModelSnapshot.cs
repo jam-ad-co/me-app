@@ -758,6 +758,9 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<decimal>("PayableAmount")
                         .HasColumnType("decimal(19, 4)");
 
+                    b.Property<short>("ProcessedFlags")
+                        .HasColumnType("smallint");
+
                     b.Property<string>("SecondaryNumber")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -838,6 +841,9 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<decimal>("PayableAmount")
                         .HasColumnType("decimal(19, 4)");
+
+                    b.Property<short>("ProcessedFlags")
+                        .HasColumnType("smallint");
 
                     b.Property<short>("SaleTypeId")
                         .HasColumnType("smallint");

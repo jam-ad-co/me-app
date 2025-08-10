@@ -85,6 +85,7 @@ namespace App.Infrastructures.Persistence
 
             modelBuilder.ApplyNumberVersionedEntitiesConfiguration();
             modelBuilder.ApplyAuditableEntitiesConfiguration();
+            modelBuilder.ApplyProccesableEntitiesConfiguration();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
 

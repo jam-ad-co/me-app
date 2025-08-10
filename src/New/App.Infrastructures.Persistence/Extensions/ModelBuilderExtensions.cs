@@ -1,4 +1,5 @@
 ﻿using App.Shared.Domain.Entites;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -33,6 +34,23 @@ namespace App.Infrastructures.Persistence.Extensions
             entityBuilder.Property(nameof(IAuditableEntity.ModifiedAt))
                 .IsRequired()
                 .HasColumnType("datetime2(0)");
+        }
+
+        public static void ApplyProccesableEntitiesConfiguration(this ModelBuilder modelBuilder)
+        {
+            var entityTypes = modelBuilder.Model
+                .GetEntityTypes()
+                .Where(e => typeof(IHaveProcessedFlags).IsAssignableFrom(e.ClrType) && e.ClrType != typeof(IHaveProcessedFlags));
+
+            foreach (var entityType in entityTypes)
+                ConfigureProcessableProperties(modelBuilder.Entity(entityType.ClrType));
+        }
+
+        private static void ConfigureProcessableProperties(EntityTypeBuilder entityBuilder)
+        {
+            entityBuilder.Property(nameof(IHaveProcessedFlags.ProcessedFlags))
+                .IsRequired()
+                .HasConversion<short>();
         }
     }
 }

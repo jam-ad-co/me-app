@@ -4,7 +4,7 @@ using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Purchasing.PurchaseInvoices
 {
-    public class PurchaseInvoice : AuditableVersionedApplicationAggregateRoot<PurchaseInvoice, long>, IHaveNumber
+    public class PurchaseInvoice : ProcessableAuditableAggregateRoot<PurchaseInvoice, long>, IHaveNumber
     {
         public const int SecondaryNumberMaxLength = 64;
         public const int DescriptionMaxLength = 1024;
