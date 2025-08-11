@@ -7,7 +7,7 @@ namespace App.Core.Domain.Treasury.Receipts
         public const int SecondaryNumberMaxLength = 64;
         public const int DescriptionMaxLength = 1024;
 
-        private List<ReceiptCashItem> cashItems = [];
+        private List<ReceiptCashLine> cashLines = [];
 
         public Receipt(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, 
             short fiscalPeriodId, string description)
@@ -45,36 +45,36 @@ namespace App.Core.Domain.Treasury.Receipts
             RaiseDeletedEvent();
         }
 
-        public IReadOnlyCollection<ReceiptCashItem> CasheItems => cashItems;
+        public IReadOnlyCollection<ReceiptCashLine> CashLines => cashLines;
 
-        public void AddCashItem(int cashDeskId, decimal amount, string description) 
+        public void AddCashLine(int cashDeskId, decimal amount, string description) 
         {
-            var item = new ReceiptCashItem(Id, cashDeskId, amount, description);
-            cashItems.Add(item);
+            var line = new ReceiptCashLine(Id, cashDeskId, amount, description);
+            cashLines.Add(line);
 
             RecalculateTotlaAmounts();
         }
 
-        public void UpdateCashItem(long itemId, int cashDeskId, decimal amount, string description)
+        public void UpdateCashLine(long lineId, int cashDeskId, decimal amount, string description)
         {
-            var item = cashItems.FirstOrDefault(x => x.Id == itemId);
+            var line = cashLines.FirstOrDefault(x => x.Id == lineId);
 
-            if (item == null)
+            if (line == null)
                 return;
 
-            item.Update(cashDeskId, amount, description);
+            line.Update(cashDeskId, amount, description);
 
             RecalculateTotlaAmounts();
         }
 
-        public void DeleteCashItem(long itemId)
+        public void DeleteCashLine(long lineId)
         {
-            var item = cashItems.FirstOrDefault(x => x.Id == itemId);
+            var line = cashLines.FirstOrDefault(x => x.Id == lineId);
 
-            if (item == null)
+            if (line == null)
                 return;
 
-            cashItems.Remove(item);
+            cashLines.Remove(line);
 
             RecalculateTotlaAmounts();
         }
@@ -91,7 +91,7 @@ namespace App.Core.Domain.Treasury.Receipts
 
         private void RecalculateTotlaAmounts()
         {
-            var totalAmount = cashItems.Sum(x => x.Amount);
+            var totalAmount = cashLines.Sum(x => x.Amount);
 
             TotalAmount = totalAmount;
         }

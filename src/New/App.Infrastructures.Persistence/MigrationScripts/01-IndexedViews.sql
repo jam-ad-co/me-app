@@ -4,10 +4,10 @@ GO
 
 DROP VIEW IF EXISTS IndexedViews.ItemWarehouseSummaries;
 DROP VIEW IF EXISTS IndexedViews.ItemWarehouseHistories;
+DROP VIEW IF EXISTS IndexedViews.CashDeskSummaries;
 DROP VIEW IF EXISTS IndexedViews.PartySummaries;
 DROP VIEW IF EXISTS IndexedViews.PartyHistories;
 DROP VIEW IF EXISTS IndexedViews.CashDeskHistories;
-DROP VIEW IF EXISTS IndexedViews.CashDeskSummaries;
 GO
 
 CREATE OR ALTER VIEW IndexedViews.ItemWarehouseHistories
@@ -111,16 +111,16 @@ GO
 CREATE OR ALTER VIEW IndexedViews.CashDeskHistories
 WITH SCHEMABINDING
 AS
-SELECT RCI.CashDeskId, 
+SELECT RCL.CashDeskId, 
 	   R.FiscalPeriodId FiscalPeriodId,
 	   R.IssueDate,
-	   RCI.Amount Debit,
+	   RCL.Amount Debit,
 	   CAST(0 AS DECIMAL(19, 4)) Credit,
 	   N'Treasury.Receipt' EntryType,
 	   R.Id EntryReferenceId,  
 	   R.Number EntryReferenceNumber
-	FROM Treasury.ReceiptCashItems RCI
-		INNER JOIN Treasury.Receipts R ON(R.Id = RCI.ReceiptId)
+	FROM Treasury.ReceiptCashLines RCL
+		INNER JOIN Treasury.Receipts R ON(R.Id = RCL.ReceiptId)
 GO
 
 CREATE OR ALTER VIEW IndexedViews.CashDeskSummaries

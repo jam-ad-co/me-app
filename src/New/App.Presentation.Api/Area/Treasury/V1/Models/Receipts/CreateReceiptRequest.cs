@@ -8,8 +8,8 @@
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
 
-        public List<CashItem> CashItems { get; set; } = [];
+        public List<CashLine> CashLines { get; set; } = [];
 
-        public record CashItem(int CashDeskId, decimal Amount, string Description);
+        public record CashLine(int CashDeskId, decimal Amount, string Description);
     }
 }

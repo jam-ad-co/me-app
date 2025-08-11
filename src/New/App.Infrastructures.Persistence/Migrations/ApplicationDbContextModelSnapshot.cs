@@ -1504,7 +1504,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Receipts_Parties_PartyId");
 
-                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptCashItem", "CasheItems", b1 =>
+                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptCashLine", "CashLines", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1533,21 +1533,21 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("ReceiptId");
 
-                            b1.ToTable("ReceiptCashItems", "Treasury");
+                            b1.ToTable("ReceiptCashLines", "Treasury");
 
                             b1.HasOne("App.Core.Domain.Common.CashDesks.CashDesk", null)
                                 .WithMany()
                                 .HasForeignKey("CashDeskId")
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired()
-                                .HasConstraintName("FK_ReceiptCasheItems_CashDesks_CashDeskId");
+                                .HasConstraintName("FK_ReceiptCashLines_CashDesks_CashDeskId");
 
                             b1.WithOwner()
                                 .HasForeignKey("ReceiptId")
-                                .HasConstraintName("FK_ReceiptCasheItems_Receipts_ReceiptId");
+                                .HasConstraintName("FK_ReceiptCashLines_Receipts_ReceiptId");
                         });
 
-                    b.Navigation("CasheItems");
+                    b.Navigation("CashLines");
                 });
 #pragma warning restore 612, 618
         }

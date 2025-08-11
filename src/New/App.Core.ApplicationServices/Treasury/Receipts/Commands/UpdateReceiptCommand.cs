@@ -10,7 +10,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class UpdateReceiptCommand : ICommand
     {
         public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description,
-            int version, List<CashItem> cashItems = null)
+            int version, List<CashLine> cashLines = null)
         {
             Id = id;
             Number = number;
@@ -19,7 +19,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             IssueDate = issueDate;
             Description = description;
             Version = version;
-            CashItems = cashItems ?? [];
+            CashLines = cashLines ?? [];
         }
 
         public long Id { get; set; }
@@ -30,9 +30,9 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public string Description { get; set; }
         public int Version { get; set; }
 
-        public List<CashItem> CashItems { get; set; } = [];
+        public List<CashLine> CashLines { get; set; } = [];
 
-        public record CashItem(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
+        public record CashLine(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
     }
 
     public class UpdateReceiptCommandHandler : ApplicationCommandHandler<UpdateReceiptCommand>
@@ -63,28 +63,28 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             receipt.Update(command.Number, command.SecondaryNumber, command.PartyId, command.IssueDate, command.Description);
 
-            UpdateCashItems(command, receipt);
+            UpdateCashLines(command, receipt);
 
             receipt.FinalizeUpdate();
 
             await receiptsRepository.UpdateAsync(receipt, cancellationToken);
         }
 
-        private static void UpdateCashItems(UpdateReceiptCommand command, Receipt receipt)
+        private static void UpdateCashLines(UpdateReceiptCommand command, Receipt receipt)
         {
-            foreach (var item in command.CashItems)
+            foreach (var line in command.CashLines)
             {
-                if (item.ChangeType == ChangeType.Added)
+                if (line.ChangeType == ChangeType.Added)
                 {
-                    receipt.AddCashItem(item.CashDeskId, item.Amount, item.Description);
+                    receipt.AddCashLine(line.CashDeskId, line.Amount, line.Description);
                 }
-                else if (item.ChangeType == ChangeType.Updated)
+                else if (line.ChangeType == ChangeType.Updated)
                 {
-                    receipt.UpdateCashItem(item.Id, item.CashDeskId, item.Amount, item.Description);
+                    receipt.UpdateCashLine(line.Id, line.CashDeskId, line.Amount, line.Description);
                 }
-                else if (item.ChangeType == ChangeType.Deleted)
+                else if (line.ChangeType == ChangeType.Deleted)
                 {
-                    receipt.DeleteCashItem(item.Id);
+                    receipt.DeleteCashLine(line.Id);
                 }
             }
         }

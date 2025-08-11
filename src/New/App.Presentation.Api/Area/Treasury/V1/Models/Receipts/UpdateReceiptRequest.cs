@@ -11,8 +11,8 @@ namespace App.Presentation.Api.Area.Treasury.V1.Models.Receipts
         public string Description { get; set; }
         public int Version { get; set; }
 
-        public List<CashItem> CashItems { get; set; } = [];
+        public List<CashLine> CashLines { get; set; } = [];
 
-        public record CashItem(long id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
+        public record CashLine(long id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
     }
 }

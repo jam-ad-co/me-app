@@ -84,7 +84,7 @@ namespace App.Infrastructures.Persistence
         #region Treasury
 
         public DbSet<Receipt> Receipts { get; set; }
-        public DbSet<ReceiptCashItem> ReceiptCashItems { get; set; }
+        public DbSet<ReceiptCashLine> ReceiptCashLines { get; set; }
 
         #endregion
 

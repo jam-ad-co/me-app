@@ -15,8 +15,8 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
         {
             var command = new CreateReceiptCommand(request.Number, request.SecondaryNumber, request.PartyId, request.IssueDate, request.Description);
 
-            foreach (var item in request.CashItems)
-                command.CashItems.Add(new(item.CashDeskId, item.Amount, item.Description));
+            foreach (var line in request.CashLines)
+                command.CashLines.Add(new(line.CashDeskId, line.Amount, line.Description));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -29,8 +29,8 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
             var command = new UpdateReceiptCommand(id, request.Number, request.SecondaryNumber, request.PartyId, request.IssueDate, 
                 request.Description, request.Version);
 
-            foreach (var item in request.CashItems)
-                command.CashItems.Add(new(item.id, item.CashDeskId, item.Amount, item.Description, item.ChangeType));
+            foreach (var line in request.CashLines)
+                command.CashLines.Add(new(line.id, line.CashDeskId, line.Amount, line.Description, line.ChangeType));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 

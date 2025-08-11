@@ -2,15 +2,15 @@
 
 namespace App.Core.Domain.Treasury.Receipts
 {
-    public class ReceiptCashItem : Entity<long>
+    public class ReceiptCashLine : Entity<long>
     {
         public const int DescriptionMaxLength = 1024;
 
-        private ReceiptCashItem()
+        private ReceiptCashLine()
         {
         }
 
-        public ReceiptCashItem(long receiptId, int cashDeskId, decimal amount, string description)
+        public ReceiptCashLine(long receiptId, int cashDeskId, decimal amount, string description)
         {
             ReceiptId = receiptId;
             CashDeskId = cashDeskId;

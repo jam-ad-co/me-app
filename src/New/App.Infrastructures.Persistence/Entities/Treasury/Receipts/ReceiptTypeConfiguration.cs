@@ -68,33 +68,33 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
             builder.HasIndex(x => new { x.PartyId })
                 .HasDatabaseName("IX_Receipts_PartyId");
 
-            builder.OwnsMany(x => x.CasheItems, cashItem =>
+            builder.OwnsMany(x => x.CashLines, cashLine =>
             {
-                cashItem.ToTable(nameof(ApplicationDbContext.ReceiptCashItems), Schemas.Treasury);
+                cashLine.ToTable(nameof(ApplicationDbContext.ReceiptCashLines), Schemas.Treasury);
 
-                cashItem.WithOwner()
+                cashLine.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
-                    .HasConstraintName("FK_ReceiptCasheItems_Receipts_ReceiptId");
+                    .HasConstraintName("FK_ReceiptCashLines_Receipts_ReceiptId");
 
-                cashItem.HasKey(x => x.Id);
+                cashLine.HasKey(x => x.Id);
 
-                cashItem.Property(x => x.CashDeskId)
+                cashLine.Property(x => x.CashDeskId)
                     .IsRequired();
 
-                cashItem.Property(x => x.Amount)
+                cashLine.Property(x => x.Amount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                cashItem.Property(x => x.Description)
+                cashLine.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptCashItem.DescriptionMaxLength);
+                    .HasMaxLength(ReceiptCashLine.DescriptionMaxLength);
 
-                cashItem.HasOne<CashDesk>()
+                cashLine.HasOne<CashDesk>()
                     .WithMany()
                     .HasForeignKey(x => x.CashDeskId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptCasheItems_CashDesks_CashDeskId");
+                    .HasConstraintName("FK_ReceiptCashLines_CashDesks_CashDeskId");
             });
         }
     }

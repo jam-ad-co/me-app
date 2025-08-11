@@ -8,14 +8,14 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class CreateReceiptCommand : ICommand<long>
     {
         public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, 
-            List<CashItem> cashItems = null)
+            List<CashLine> cashLines = null)
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
             PartyId = partyId;
             IssueDate = issueDate;
             Description = description;
-            CashItems = cashItems ?? [];
+            CashLines = cashLines ?? [];
         }
 
         public long Number { get; set; }
@@ -24,9 +24,9 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
 
-        public List<CashItem> CashItems { get; set; } = [];
+        public List<CashLine> CashLines { get; set; } = [];
 
-        public record CashItem(int CashDeskId, decimal Amount, string Description);
+        public record CashLine(int CashDeskId, decimal Amount, string Description);
     }
 
     public class CreateReceiptCommandHandler : ApplicationCommandHandler<CreateReceiptCommand, long>
@@ -53,7 +53,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             var receipt = new Receipt(id, command.Number, command.SecondaryNumber, command.PartyId, command.IssueDate,
                 FiscalPeriodId, command.Description);
 
-            AddCashItems(command, receipt);
+            AddCashLines(command, receipt);
 
             receipt.FinalizeCreation();
 
@@ -62,10 +62,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             return id;
         }
 
-        private static void AddCashItems(CreateReceiptCommand command, Receipt receipt)
+        private static void AddCashLines(CreateReceiptCommand command, Receipt receipt)
         {
-            foreach (var item in command.CashItems)
-                receipt.AddCashItem(item.CashDeskId, item.Amount, item.Description);
+            foreach (var line in command.CashLines)
+                receipt.AddCashLine(line.CashDeskId, line.Amount, line.Description);
         }
     }
 }
