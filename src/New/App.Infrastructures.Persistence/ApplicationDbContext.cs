@@ -19,6 +19,7 @@ using App.Core.Domain.Common.Items;
 using System.Numerics;
 using App.Core.Domain.Purchasing.PurchaseInvoices;
 using App.Core.Domain.Sales.SalesInvoices;
+using App.Core.Domain.Common.CashDesks;
 
 namespace App.Infrastructures.Persistence
 {
@@ -33,7 +34,7 @@ namespace App.Infrastructures.Persistence
         //public DbSet<BankAccount> BankAccounts { get; set; }
         //public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
         //public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
-        //public DbSet<CashBox> CashBoxes { get; set; }
+        public DbSet<CashDesk> CashDesks { get; set; }
         //public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
         //public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
         //public DbSet<CostCenter> CostCenters { get; set; }

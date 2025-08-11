@@ -1,0 +1,60 @@
+﻿using App.Core.Domain.Common.CashDesks;
+using App.Framework.ApplicationServices;
+using App.Framework.Exceptions;
+using App.Framework.Validation.Throw;
+using App.Shared.ApplicationsServices;
+
+namespace App.Core.ApplicationServices.Common.CashDesks.Commands
+{
+    public class UpdateCashDeskCommand : ICommand
+    {
+        public UpdateCashDeskCommand(int id, string code, string title, bool isActive, int version)
+        {
+            Id = id;
+            Code = code;
+            Title = title;
+            IsActive = isActive;
+            Version = version;
+        }
+
+        public int Id { get; set; }
+        public string Code { get; set; }
+        public string Title { get; set; }
+        public bool IsActive { get; set; }
+        public int Version { get; set; }
+    }
+
+    public class UpdateCashDeskCommandHandler : ApplicationCommandHandler<UpdateCashDeskCommand>
+    {
+        private readonly ICashDesksRepository cashDesksRepository;
+
+        public UpdateCashDeskCommandHandler(ICashDesksRepository cashDesksRepository)
+        {
+            this.cashDesksRepository = cashDesksRepository;
+        }
+
+        public override async Task HandleAsync(UpdateCashDeskCommand command, CancellationToken cancellationToken = default)
+        {
+            var cashDesk = await cashDesksRepository.GetAsync(command.Id, cancellationToken);
+            cashDesk.IfNull().Throw<NotFoundException>();
+
+            cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+
+            if (command.Code != cashDesk.Code)
+            {
+                var codeIsDuplicate = await cashDesksRepository.CodeExistsAsync(command.Code, cancellationToken);
+                codeIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxCodeConflictException);
+            }
+
+            if (command.Title != cashDesk.Title)
+            {
+                var codeIsDuplicate = await cashDesksRepository.TitleExistsAsync(command.Title, cancellationToken);
+                codeIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxCodeConflictException);
+            }
+
+            cashDesk.Update(command.Code, command.Title, command.IsActive);
+
+            await cashDesksRepository.UpdateAsync(cashDesk, cancellationToken);
+        }
+    }
+}
