@@ -6,6 +6,8 @@ DROP VIEW IF EXISTS IndexedViews.ItemWarehouseSummaries;
 DROP VIEW IF EXISTS IndexedViews.ItemWarehouseHistories;
 DROP VIEW IF EXISTS IndexedViews.PartySummaries;
 DROP VIEW IF EXISTS IndexedViews.PartyHistories;
+DROP VIEW IF EXISTS IndexedViews.CashDeskHistories;
+DROP VIEW IF EXISTS IndexedViews.CashDeskSummaries;
 GO
 
 CREATE OR ALTER VIEW IndexedViews.ItemWarehouseHistories
@@ -71,10 +73,22 @@ SELECT PartyId,
 	   IssueDate,
 	   CAST(0 AS DECIMAL(19, 4)) Credit,
 	   PayableAmount Debit,
-	   N'Purchasing.PurchaseInvoices' EntryType,
+	   N'Purchasing.PurchaseInvoice' EntryType,
 	   Id EntryReferenceId,  
 	   Number EntryReferenceNumber 
 	FROM Purchasing.PurchaseInvoices
+
+UNION ALL
+
+SELECT R.PartyId, 
+	   R.FiscalPeriodId FiscalPeriodId,
+	   R.IssueDate,
+	   CAST(0 AS DECIMAL(19, 4)) Credit,
+	   R.TotalAmount Debit,
+	   N'Treasury.Receipt' EntryType,
+	   Id EntryReferenceId,  
+	   Number EntryReferenceNumber 
+	FROM Treasury.Receipts R
 GO
 
 CREATE OR ALTER VIEW IndexedViews.PartySummaries
@@ -92,4 +106,31 @@ SELECT FiscalPeriodId,
 		END AS CurrentBalanceStatus
 	FROM IndexedViews.PartyHistories
 	GROUP BY FiscalPeriodId, PartyId
+GO
+
+CREATE OR ALTER VIEW IndexedViews.CashDeskHistories
+WITH SCHEMABINDING
+AS
+SELECT RCI.CashDeskId, 
+	   R.FiscalPeriodId FiscalPeriodId,
+	   R.IssueDate,
+	   RCI.Amount Debit,
+	   CAST(0 AS DECIMAL(19, 4)) Credit,
+	   N'Treasury.Receipt' EntryType,
+	   R.Id EntryReferenceId,  
+	   R.Number EntryReferenceNumber
+	FROM Treasury.ReceiptCashItems RCI
+		INNER JOIN Treasury.Receipts R ON(R.Id = RCI.ReceiptId)
+GO
+
+CREATE OR ALTER VIEW IndexedViews.CashDeskSummaries
+WITH SCHEMABINDING
+AS
+SELECT FiscalPeriodId,
+		CashDeskId, 
+		SUM(Debit) TotalDebit, 
+		SUM(Credit) TotalCredit, 
+		SUM(Debit) - SUM(Credit) CurrentBalance
+	FROM IndexedViews.CashDeskHistories
+	GROUP BY FiscalPeriodId, CashDeskId
 GO
