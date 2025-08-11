@@ -15,7 +15,6 @@
   </ItemGroup>
 	
   <ItemGroup>
-    <Folder Include="Inventory\" />
     <Folder Include="Sales\SalesProformaInvoices\" />
   </ItemGroup>
 

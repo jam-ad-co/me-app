@@ -63,13 +63,15 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
 
             var items = await itemsRepository.GetAsync(command.Items.Select(x => x.ItemId));
 
-            if (command.Number != invoice.Number)
+            if (command.Number <= 0)
+            {
+                command.Number = invoice.Number;
+            }
+            else if (command.Number != invoice.Number)
             {
                 var numberExists = await salesInvoicesRepository.NumberExistsAsync(FiscalPeriodId, command.Number, cancellationToken);
                 numberExists.IfTrue().Throw(SalesInvoiceExceptions.NumberConflictException);
             }
-            else if (command.Number <= 0)
-                command.Number = invoice.Number;
 
             invoice.Update(command.Number, command.PartyId, command.SaleTypeId, command.IssueDate, command.ExtraDiscountAmount, command.Description);
 

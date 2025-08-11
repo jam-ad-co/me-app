@@ -107,142 +107,142 @@ namespace App.Infrastructures.Persistence.Entities.Sales.SalesInvoices
                 .HasDatabaseName("UIX_SalesInvoices_FiscalPeriodId");
 
 
-            builder.OwnsMany(x => x.Items, itemBuilder =>
+            builder.OwnsMany(x => x.Items, item =>
             {
-                itemBuilder.ToTable(nameof(ApplicationDbContext.SalesInvoiceItems), Schemas.Sales);
+                item.ToTable(nameof(ApplicationDbContext.SalesInvoiceItems), Schemas.Sales);
 
-                itemBuilder.WithOwner()
+                item.WithOwner()
                     .HasForeignKey(x => x.SalesInvoiceId)
                     .HasConstraintName("FK_SalesInvoiceItems_SalesInvoices_SalesInvoiceId");
 
-                itemBuilder.HasKey(x => x.Id);
+                item.HasKey(x => x.Id);
 
-                itemBuilder.Property(x => x.Id)
+                item.Property(x => x.Id)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.SalesInvoiceId)
+                item.Property(x => x.SalesInvoiceId)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.ItemId)
+                item.Property(x => x.ItemId)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.ItemCode)
+                item.Property(x => x.ItemCode)
                     .IsRequired()
                     .IsUnicode()
                     .HasMaxLength(SalesInvoiceItem.ItemCodeMaxLength);
 
-                itemBuilder.Property(x => x.ItemTitle)
+                item.Property(x => x.ItemTitle)
                     .IsRequired()
                     .IsUnicode()
                     .HasMaxLength(SalesInvoiceItem.ItemTitleMaxLength);
 
-                itemBuilder.Property(x => x.WarehouseId)
+                item.Property(x => x.WarehouseId)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.UnitId)
+                item.Property(x => x.UnitId)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.Quantity)
+                item.Property(x => x.Quantity)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Inventory);
 
-                itemBuilder.Property(x => x.BaseUnitQuantity)
+                item.Property(x => x.BaseUnitQuantity)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Inventory);
 
-                itemBuilder.Property(x => x.UnitPrice)
+                item.Property(x => x.UnitPrice)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.GrossAmount)
+                item.Property(x => x.GrossAmount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.DiscountAmount)
+                item.Property(x => x.DiscountAmount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.TaxAmount)
+                item.Property(x => x.TaxAmount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.DutyAmount)
+                item.Property(x => x.DutyAmount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.AdditionAmount)
+                item.Property(x => x.AdditionAmount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.NetAmount)
+                item.Property(x => x.NetAmount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                itemBuilder.Property(x => x.Description)
+                item.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
                     .HasMaxLength(SalesInvoiceItem.DescriptionMaxLength);
 
-                itemBuilder.HasOne<Item>()
+                item.HasOne<Item>()
                     .WithMany()
                     .HasForeignKey(x => x.ItemId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_SalesInvoiceItems_Items_ItemId");
 
-                itemBuilder.HasOne<Warehouse>()
+                item.HasOne<Warehouse>()
                     .WithMany()
                     .HasForeignKey(x => x.WarehouseId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_SalesInvoiceItems_Warehouses_WarehouseId");
 
-                itemBuilder.HasOne<Unit>()
+                item.HasOne<Unit>()
                     .WithMany()
                     .HasForeignKey(x => x.UnitId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_SalesInvoiceItems_Units_UnitId");
 
-                itemBuilder.HasIndex(i => new { i.SalesInvoiceId })
+                item.HasIndex(i => new { i.SalesInvoiceId })
                     .IsUnique()
                     .HasDatabaseName("IX_SalesInvoiceItems_SalesInvoiceId");
 
-                itemBuilder.HasIndex(i => new { i.ItemId })
+                item.HasIndex(i => new { i.ItemId })
                     .HasDatabaseName("IX_SalesInvoiceItems_ItemId");
 
-                itemBuilder.HasIndex(i => new { i.WarehouseId })
+                item.HasIndex(i => new { i.WarehouseId })
                     .HasDatabaseName("IX_SalesInvoiceItems_WarehouseId");
 
-                itemBuilder.HasIndex(i => new { i.UnitId })
+                item.HasIndex(i => new { i.UnitId })
                     .HasDatabaseName("IX_SalesInvoiceItems_UnitId");
             });
 
 
-            builder.OwnsMany(x => x.Claims, itemBuilder =>
+            builder.OwnsMany(x => x.Claims, claim =>
             {
-                itemBuilder.ToTable(nameof(ApplicationDbContext.SalesInvoiceClaims), Schemas.Sales);
+                claim.ToTable(nameof(ApplicationDbContext.SalesInvoiceClaims), Schemas.Sales);
 
-                itemBuilder.WithOwner()
+                claim.WithOwner()
                     .HasForeignKey(x => x.SalesInvoiceId)
                     .HasConstraintName("FK_SalesInvoiceClaims_SalesInvoices_SalesInvoiceId");
 
-                itemBuilder.HasKey(x => x.Id);
+                claim.HasKey(x => x.Id);
 
-                itemBuilder.Property(x => x.Id)
+                claim.Property(x => x.Id)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.SalesInvoiceId)
+                claim.Property(x => x.SalesInvoiceId)
                     .IsRequired();
 
-                itemBuilder.Property(x => x.Key)
+                claim.Property(x => x.Key)
                     .IsRequired()
                     .IsUnicode()
                     .HasMaxLength(SalesInvoiceCliam.KeyMaxLength);
 
-                itemBuilder.Property(x => x.Value)
+                claim.Property(x => x.Value)
                     .IsRequired()
                     .IsUnicode()
                     .HasMaxLength(SalesInvoiceCliam.ValueMaxLenght);
 
-                itemBuilder.HasIndex(x => new { x.SalesInvoiceId, x.Key })
+                claim.HasIndex(x => new { x.SalesInvoiceId, x.Key })
                     .HasDatabaseName("IX_SalesInvoiceClaims_SalesInvoiceId_Key");
             });
         }

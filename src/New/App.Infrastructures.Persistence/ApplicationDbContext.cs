@@ -20,6 +20,7 @@ using System.Numerics;
 using App.Core.Domain.Purchasing.PurchaseInvoices;
 using App.Core.Domain.Sales.SalesInvoices;
 using App.Core.Domain.Common.CashDesks;
+using App.Core.Domain.Treasury.Receipts;
 
 namespace App.Infrastructures.Persistence
 {
@@ -77,6 +78,13 @@ namespace App.Infrastructures.Persistence
         public DbSet<SalesInvoice> SalesInvoices { get; set; }
         public DbSet<SalesInvoiceItem> SalesInvoiceItems { get; set; }
         public DbSet<SalesInvoiceCliam> SalesInvoiceClaims { get; set; }
+
+        #endregion
+
+        #region Treasury
+
+        public DbSet<Receipt> Receipts { get; set; }
+        public DbSet<ReceiptCashItem> ReceiptCashItems { get; set; }
 
         #endregion
 
