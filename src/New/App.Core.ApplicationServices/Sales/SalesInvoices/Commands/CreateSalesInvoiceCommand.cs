@@ -65,6 +65,25 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
             var invoice = new SalesInvoice(id, command.Number, command.PartyId, command.SaleTypeId, command.IssueDate,
                 command.ExtraDiscountAmount, command.Description, FiscalPeriodId);
 
+            AddItems(command, items, invoice);
+
+            AddClaims(command, invoice);
+
+            invoice.FinalizeCreation();
+
+            await salesInvoicesRepository.AddAsync(invoice, cancellationToken);
+
+            return id;
+        }
+
+        private static void AddClaims(CreateSalesInvoiceCommand command, SalesInvoice invoice)
+        {
+            foreach (var claim in command.Claims)
+                invoice.AddClaim(claim.key, claim.value);
+        }
+
+        private static void AddItems(CreateSalesInvoiceCommand command, IReadOnlyList<Item> items, SalesInvoice invoice)
+        {
             foreach (var entry in command.Items)
             {
                 var item = items.FirstOrDefault(x => x.Id == entry.ItemId);
@@ -73,15 +92,6 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
                 invoice.AddItem(entry.ItemId, entry.ItemCode, item.Title, entry.WarehouseId, entry.UnitId, entry.Quantity, unit.ConversionRate,
                     entry.UnitPrice, entry.DiscountAmount, entry.TaxAmount, entry.DutyAmount, entry.AdditionAmount, entry.Description);
             }
-
-            foreach (var claim in command.Claims)
-                invoice.AddClaim(claim.key, claim.value);
-
-            invoice.FinalizeCreation();
-
-            await salesInvoicesRepository.AddAsync(invoice, cancellationToken);
-
-            return id;
         }
     }
 }

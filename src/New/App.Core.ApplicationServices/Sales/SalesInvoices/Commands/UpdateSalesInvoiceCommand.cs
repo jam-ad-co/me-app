@@ -75,6 +75,30 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
 
             invoice.Update(command.Number, command.PartyId, command.SaleTypeId, command.IssueDate, command.ExtraDiscountAmount, command.Description);
 
+            UpdateItems(command, invoice, items);
+
+            UpdateClaims(command, invoice);
+
+            invoice.FinalizeUpdate();
+
+            await salesInvoicesRepository.UpdateAsync(invoice, cancellationToken);
+        }
+
+        private static void UpdateClaims(UpdateSalesInvoiceCommand command, SalesInvoice invoice)
+        {
+            foreach (var claim in command.Claims)
+            {
+                if (claim.ChangeType == ChangeType.Added)
+                    invoice.AddClaim(claim.key, claim.value);
+                else if (claim.ChangeType == ChangeType.Updated)
+                    invoice.UpdateClaim(claim.id, claim.key, claim.value);
+                if (claim.ChangeType == ChangeType.Deleted)
+                    invoice.DeleteClaim(claim.id);
+            }
+        }
+
+        private static void UpdateItems(UpdateSalesInvoiceCommand command, SalesInvoice invoice, IReadOnlyList<Item> items)
+        {
             foreach (var entry in command.Items)
             {
                 if (entry.ChangeType == ChangeType.Added)
@@ -98,20 +122,6 @@ namespace App.Core.ApplicationServices.Sales.SalesInvoices.Commands
                     invoice.DeleteItem(entry.id);
                 }
             }
-
-            foreach (var claim in command.Claims)
-            {
-                if (claim.ChangeType == ChangeType.Added)
-                    invoice.AddClaim(claim.key, claim.value);
-                else if (claim.ChangeType == ChangeType.Updated)
-                    invoice.UpdateClaim(claim.id, claim.key, claim.value);
-                if (claim.ChangeType == ChangeType.Deleted)
-                    invoice.DeleteClaim(claim.id);
-            }
-
-            invoice.FinalizeUpdate();
-
-            await salesInvoicesRepository.UpdateAsync(invoice, cancellationToken);
         }
     }
 }
