@@ -21,6 +21,7 @@ using App.Core.Domain.Purchasing.PurchaseInvoices;
 using App.Core.Domain.Sales.SalesInvoices;
 using App.Core.Domain.Common.CashDesks;
 using App.Core.Domain.Treasury.Receipts;
+using App.Core.Domain.Common.BankAccounts;
 
 namespace App.Infrastructures.Persistence
 {
@@ -31,8 +32,8 @@ namespace App.Infrastructures.Persistence
         }
 
         #region Common
+        public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<Bank> Banks { get; set; }
-        //public DbSet<BankAccount> BankAccounts { get; set; }
         //public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
         //public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
         public DbSet<CashDesk> CashDesks { get; set; }

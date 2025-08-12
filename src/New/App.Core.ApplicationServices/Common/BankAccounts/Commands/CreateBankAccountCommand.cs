@@ -1,0 +1,65 @@
+﻿using App.Core.Domain.Common.BankAccounts;
+using App.Framework.ApplicationServices;
+using App.Framework.Validation.Throw;
+using App.Shared.ApplicationsServices;
+
+namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
+{
+    public class CreateBankAccountCommand : ICommand<int>
+    {
+        public CreateBankAccountCommand(string code, string title, short bankId, string branchName, string branchCode, string type, 
+            string accountNumber, string cardNumber, string iban, string ownerName, bool isActive)
+        {
+            Code = code;
+            Title = title;
+            BankId = bankId;
+            BranchName = branchName;
+            BranchCode = branchCode;
+            Type = type;
+            AccountNumber = accountNumber;
+            CardNumber = cardNumber;
+            Iban = iban;
+            OwnerName = ownerName;
+            IsActive = isActive;
+        }
+
+        public string Code { get; set; }
+        public string Title { get; set; }
+        public short BankId { get; set; }
+        public string BranchName { get; set; }
+        public string BranchCode { get; set; }
+        public string Type { get; set; }
+        public string AccountNumber { get; set; }
+        public string CardNumber { get; set; }
+        public string Iban { get; set; }
+        public string OwnerName { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+    public class CreateBankAccountCommandHandler : ApplicationCommandHandler<CreateBankAccountCommand, int>
+    {
+        private readonly IBankAccountsRepository bankAccountsRepository;
+
+        public CreateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository)
+        {
+            this.bankAccountsRepository = bankAccountsRepository;
+        }
+
+        public override async Task<int> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
+        {
+            var codeExists = await bankAccountsRepository.CodeExistsAsync(command.Code, cancellationToken);
+            codeExists.IfTrue().Throw(BankAccountExceptions.BankAccountCodeConflictException());
+
+            var titleExists = await bankAccountsRepository.TitleExistsAsync(command.Title, cancellationToken);
+            titleExists.IfTrue().Throw(BankAccountExceptions.BankAccountTitleConflictException());
+
+            var id = await bankAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            var bankAccount = new BankAccount(id, command.Code, command.Title, command.BankId, command.BranchName, command.BranchCode, 
+                command.Type, command.AccountNumber, command.CardNumber, command.Iban, command.OwnerName, command.IsActive);
+
+            await bankAccountsRepository.AddAsync(bankAccount, cancellationToken);
+
+            return id;
+        }
+    }
+}
