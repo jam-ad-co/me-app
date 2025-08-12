@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Treasury.Receipts;
+using App.Core.Domain.Treasury.ReceivableCheques;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -19,10 +20,13 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class DeleteReceiptCommandHandler : ApplicationCommandHandler<DeleteReceiptCommand>
     {
         private readonly IReceiptsRepository receiptsRepository;
+        private readonly IReceivableChequeRepository receivableChequeRepository;
 
-        public DeleteReceiptCommandHandler(IReceiptsRepository receiptsRepository)
+        public DeleteReceiptCommandHandler(IReceiptsRepository receiptsRepository,
+            IReceivableChequeRepository receivableChequeRepository)
         {
             this.receiptsRepository = receiptsRepository;
+            this.receivableChequeRepository = receivableChequeRepository;
         }
 
         public async override Task HandleAsync(DeleteReceiptCommand command, CancellationToken cancellationToken = default)
@@ -30,9 +34,24 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             var receipt = await receiptsRepository.GetAsync(command.Id, cancellationToken);
             receipt.IfNull().Throw<NotFoundException>();
 
-            receipt.Delete();
+            if (receipt.Cheques.Any())
+            {
+                var receivableCheques = await receivableChequeRepository.GetAsync(receipt.Cheques.Select(x => x.ReceivableChequeId));
 
-            await receiptsRepository.RemoveAsync(receipt, cancellationToken);
+                foreach (var item in receivableCheques)
+                    item.Delete();
+
+                receipt.Delete();
+
+                await receiptsRepository.RemoveAsync(receipt, cancellationToken);
+                await receivableChequeRepository.RemoveAsync(receivableCheques);
+            }
+            else 
+            {
+                receipt.Delete();
+
+                await receiptsRepository.RemoveAsync(receipt, cancellationToken);
+            }
         }
     }
 }

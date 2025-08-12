@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Treasury.Receipts;
+using App.Core.Domain.Treasury.ReceivableCheques;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
@@ -8,18 +9,19 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class CreateReceiptCommand : ICommand<long>
     {
         public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, 
-            List<CashLine> cashLines = null, List<PosLine> posLines = null, List<BankTransferLine> bankTransferLines = null, 
-            List<DiscountLine> discountLines = null )
+            List<Cash> cashes = null, List<PosTransaction> posTransactions = null, List<BankTransfer> bankTransfers = null, 
+            List<Discount> discounts = null, List<Cheque> cheques = null)
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
             PartyId = partyId;
             IssueDate = issueDate;
             Description = description;
-            CashLines = cashLines ?? [];
-            PosLines = posLines ?? [];
-            BankTransferLines = bankTransferLines ?? [];
-            DiscountLines = discountLines ?? [];
+            Cashes = cashes ?? [];
+            PosTransactions = posTransactions ?? [];
+            BankTransfers = bankTransfers ?? [];
+            Discounts = discounts ?? [];
+            Cheques = cheques ?? [];
         }
 
         public long Number { get; set; }
@@ -28,24 +30,30 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
 
-        public List<CashLine> CashLines { get; set; } = [];
-        public List<PosLine> PosLines { get; set; } = [];
-        public List<BankTransferLine> BankTransferLines { get; set; } = [];
-        public List<DiscountLine> DiscountLines { get; set; } = [];
+        public List<Cash> Cashes { get; set; } = [];
+        public List<PosTransaction> PosTransactions { get; set; } = [];
+        public List<BankTransfer> BankTransfers { get; set; } = [];
+        public List<Discount> Discounts { get; set; } = [];
+        public List<Cheque> Cheques { get; set; } = [];
 
-        public record CashLine(int CashDeskId, decimal Amount, string Description);
-        public record PosLine(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
-        public record BankTransferLine(int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
-        public record DiscountLine(decimal Amount, string Description);
+        public record Cash(int CashDeskId, decimal Amount, string Description);
+        public record PosTransaction(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
+        public record BankTransfer(int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
+        public record Discount(decimal Amount, string Description);
+        public record Cheque(short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode, 
+            string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description);
     }
 
     public class CreateReceiptCommandHandler : ApplicationCommandHandler<CreateReceiptCommand, long>
     {
         private readonly IReceiptsRepository receiptsRepository;
+        private readonly IReceivableChequeRepository receivableChequeRepository;
 
-        public CreateReceiptCommandHandler(IReceiptsRepository receiptsRepository)
+        public CreateReceiptCommandHandler(IReceiptsRepository receiptsRepository,
+            IReceivableChequeRepository receivableChequeRepository)
         {
             this.receiptsRepository = receiptsRepository;
+            this.receivableChequeRepository = receivableChequeRepository;
         }
 
         public async override Task<long> HandleAsync(CreateReceiptCommand command, CancellationToken cancellationToken = default)
@@ -63,13 +71,15 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             var receipt = new Receipt(id, command.Number, command.SecondaryNumber, command.PartyId, command.IssueDate,
                 FiscalPeriodId, command.Description);
 
-            AddCashLines(command, receipt);
+            AddCashes(command, receipt);
 
-            AddPosLines(command, receipt);
+            AddPosTransactions(command, receipt);
 
-            AddBankTransferLines(command, receipt);
+            AddBankTransfers(command, receipt);
 
-            AddDiscountLines(command, receipt);
+            AddDiscounts(command, receipt);
+
+            await AddChequesAsync(command, receipt, cancellationToken);
 
             receipt.FinalizeCreation();
 
@@ -78,28 +88,44 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             return id;
         }
 
-        private static void AddCashLines(CreateReceiptCommand command, Receipt receipt)
+        private void AddCashes(CreateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.CashLines)
-                receipt.AddCashLine(line.CashDeskId, line.Amount, line.Description);
+            foreach (var item in command.Cashes)
+                receipt.AddCash(item.CashDeskId, item.Amount, item.Description);
         }
 
-        private static void AddPosLines(CreateReceiptCommand command, Receipt receipt)
+        private void AddPosTransactions(CreateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.PosLines)
-                receipt.AddPosLine(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+            foreach (var item in command.PosTransactions)
+                receipt.AddPosTransaction(item.PosId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description);
         }
 
-        private static void AddBankTransferLines(CreateReceiptCommand command, Receipt receipt)
+        private void AddBankTransfers(CreateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.BankTransferLines)
-                receipt.AddBankTransferLine(line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+            foreach (var item in command.BankTransfers)
+                receipt.AddBankTransfer(item.BankAccountId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description);
         }
 
-        private static void AddDiscountLines(CreateReceiptCommand command, Receipt receipt)
+        private void AddDiscounts(CreateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.DiscountLines)
-                receipt.AddDiscountLine(line.Amount, line.Description);
+            foreach (var item in command.Discounts)
+                receipt.AddDiscount(item.Amount, item.Description);
+        }
+
+        private async Task AddChequesAsync(CreateReceiptCommand command, Receipt receipt, CancellationToken cancellationToken)
+        {
+            foreach (var item in command.Cheques) 
+            {
+                var id = await receivableChequeRepository.GenerateNextIdAsync(cancellationToken);
+
+                var receivableCheque = new ReceivableCheque(id, receipt.PartyId, item.BankId, item.Number, item.SecondaryNumber, 
+                    item.Serial, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, 
+                    item.Description);
+
+                await receivableChequeRepository.AddAsync(receivableCheque);
+
+                receipt.AddCheque(id, item.Amount, item.Description);
+            }
         }
     }
 }

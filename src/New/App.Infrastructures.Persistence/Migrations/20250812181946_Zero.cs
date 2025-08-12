@@ -15,6 +15,12 @@ namespace App.Infrastructures.Persistence.Migrations
                 name: "Common");
 
             migrationBuilder.EnsureSchema(
+                name: "Purchasing");
+
+            migrationBuilder.EnsureSchema(
+                name: "Treasury");
+
+            migrationBuilder.EnsureSchema(
                 name: "Core");
 
             migrationBuilder.EnsureSchema(
@@ -36,6 +42,26 @@ namespace App.Infrastructures.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Banks", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CashDesks",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "varchar(32)", unicode: false, maxLength: 32, nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CashDesks", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -202,6 +228,41 @@ namespace App.Infrastructures.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Warehouses", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "BankAccounts",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    BankId = table.Column<short>(type: "smallint", nullable: false),
+                    BranchName = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    BranchCode = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    AccountNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    CardNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    Iban = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    OwnerName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BankAccounts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BankAccouonts_Banks_BankId",
+                        column: x => x.BankId,
+                        principalSchema: "Common",
+                        principalTable: "Banks",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -387,7 +448,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     GroupId = table.Column<short>(type: "smallint", nullable: true),
-                    PrimaryUnitId = table.Column<short>(type: "smallint", nullable: false),
+                    BaseUnitId = table.Column<short>(type: "smallint", nullable: false),
                     DefaultWarehouseId = table.Column<short>(type: "smallint", nullable: true),
                     DefaultTaxPercent = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
                     DefaultDutyPercent = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
@@ -414,8 +475,8 @@ namespace App.Infrastructures.Persistence.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Items_Units_PrimaryUnitId",
-                        column: x => x.PrimaryUnitId,
+                        name: "FK_Items_Units_BaseUnitId",
+                        column: x => x.BaseUnitId,
                         principalSchema: "Common",
                         principalTable: "Units",
                         principalColumn: "Id",
@@ -425,6 +486,162 @@ namespace App.Infrastructures.Persistence.Migrations
                         column: x => x.DefaultWarehouseId,
                         principalSchema: "Common",
                         principalTable: "Warehouses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Poses",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
+                    TerminalNumber = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    BankAccountId = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Poses", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Poses_BankAccounts_BankAccountId",
+                        column: x => x.BankAccountId,
+                        principalSchema: "Common",
+                        principalTable: "BankAccounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PurchaseInvoices",
+                schema: "Purchasing",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false),
+                    Number = table.Column<long>(type: "bigint", nullable: false),
+                    SecondaryNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    PartyId = table.Column<int>(type: "int", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    TotalGrossAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    TotalItemDiscountAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    TotalTaxAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    TotalDutyAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    TotalAdditionAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    TotalItemNetAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    PayableAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
+                    FiscalPeriodId = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false),
+                    ProcessedFlags = table.Column<short>(type: "smallint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PurchaseInvoices", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PurchaseInvoices_FiscalPeriods_FiscalPeriodId",
+                        column: x => x.FiscalPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FiscalPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PurchaseInvoices_Parties_PartyId",
+                        column: x => x.PartyId,
+                        principalSchema: "Common",
+                        principalTable: "Parties",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Receipts",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false),
+                    Number = table.Column<long>(type: "bigint", nullable: false),
+                    SecondaryNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    PartyId = table.Column<int>(type: "int", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    FiscalPeriodId = table.Column<short>(type: "smallint", nullable: false),
+                    TotalAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false),
+                    ProcessedFlags = table.Column<short>(type: "smallint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Receipts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Receipts_FiscalPeriods_FiscalPeriodId",
+                        column: x => x.FiscalPeriodId,
+                        principalSchema: "Common",
+                        principalTable: "FiscalPeriods",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Receipts_Parties_PartyId",
+                        column: x => x.PartyId,
+                        principalSchema: "Common",
+                        principalTable: "Parties",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceivableCheques",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false),
+                    PartyId = table.Column<int>(type: "int", nullable: false),
+                    BankId = table.Column<short>(type: "smallint", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    SecondaryNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Serial = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    BranchTitle = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    BranchCode = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    AccountNumber = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    AccountOwner = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    DueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
+                    State = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceivableCheques", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceivableCheques_Banks_BankId",
+                        column: x => x.BankId,
+                        principalSchema: "Common",
+                        principalTable: "Banks",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReceivableCheques_Parties_PartyId",
+                        column: x => x.PartyId,
+                        principalSchema: "Common",
+                        principalTable: "Parties",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -453,7 +670,8 @@ namespace App.Infrastructures.Persistence.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
                     ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
                     ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    Version = table.Column<int>(type: "int", nullable: false)
+                    Version = table.Column<int>(type: "int", nullable: false),
+                    ProcessedFlags = table.Column<short>(type: "smallint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -522,7 +740,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     ItemId = table.Column<int>(type: "int", nullable: false),
                     UnitId = table.Column<short>(type: "smallint", nullable: false),
                     ConversionRate = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
-                    IsPrimary = table.Column<bool>(type: "bit", nullable: false)
+                    IsBase = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -544,13 +762,244 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PurchaseInvoiceItems",
+                schema: "Purchasing",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PurchaseInvoiceId = table.Column<long>(type: "bigint", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    ItemCode = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
+                    ItemTitle = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    WarehouseId = table.Column<short>(type: "smallint", nullable: false),
+                    UnitId = table.Column<short>(type: "smallint", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    BaseUnitQuantity = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    GrossAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    DiscountAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    TaxAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    DutyAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    AdditionAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    NetAmount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PurchaseInvoiceItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PurchaseInvoiceItems_Invoices_InvoiceId",
+                        column: x => x.PurchaseInvoiceId,
+                        principalSchema: "Purchasing",
+                        principalTable: "PurchaseInvoices",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PurchaseInvoiceItems_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalSchema: "Common",
+                        principalTable: "Items",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PurchaseInvoiceItems_Units_UnitId",
+                        column: x => x.UnitId,
+                        principalSchema: "Common",
+                        principalTable: "Units",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PurchaseInvoiceItems_Warehouses_WarehouseId",
+                        column: x => x.WarehouseId,
+                        principalSchema: "Common",
+                        principalTable: "Warehouses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceiptBankTransfers",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReceiptId = table.Column<long>(type: "bigint", nullable: false),
+                    BankAccountId = table.Column<int>(type: "int", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ReferenceNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceiptBankTransfers", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceiptBankTransfers_BankAccounts_BankAccountId",
+                        column: x => x.BankAccountId,
+                        principalSchema: "Common",
+                        principalTable: "BankAccounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReceiptBankTransfers_Receipts_ReceiptId",
+                        column: x => x.ReceiptId,
+                        principalSchema: "Treasury",
+                        principalTable: "Receipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceiptCashes",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReceiptId = table.Column<long>(type: "bigint", nullable: false),
+                    CashDeskId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceiptCashes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceiptCashes_CashDesks_CashDeskId",
+                        column: x => x.CashDeskId,
+                        principalSchema: "Common",
+                        principalTable: "CashDesks",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReceiptCashes_Receipts_ReceiptId",
+                        column: x => x.ReceiptId,
+                        principalSchema: "Treasury",
+                        principalTable: "Receipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceiptDiscounts",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReceiptId = table.Column<long>(type: "bigint", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceiptDiscounts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceiptDiscounts_Receipts_ReceiptId",
+                        column: x => x.ReceiptId,
+                        principalSchema: "Treasury",
+                        principalTable: "Receipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceiptPosTransactions",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReceiptId = table.Column<long>(type: "bigint", nullable: false),
+                    PosId = table.Column<int>(type: "int", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ReferenceNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceiptPosTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceiptPosTransactions_Poses_PosId",
+                        column: x => x.PosId,
+                        principalSchema: "Common",
+                        principalTable: "Poses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReceiptPosTransactions_Receipts_ReceiptId",
+                        column: x => x.ReceiptId,
+                        principalSchema: "Treasury",
+                        principalTable: "Receipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReceiptCheques",
+                schema: "Treasury",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReceiptId = table.Column<long>(type: "bigint", nullable: false),
+                    ReceivableChequeId = table.Column<long>(type: "bigint", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(19,4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReceiptCheques", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReceiptCheques_Receipts_ReceiptId",
+                        column: x => x.ReceiptId,
+                        principalSchema: "Treasury",
+                        principalTable: "Receipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ReceiptCheques_ReceivableCheques_ReceivableChequeId",
+                        column: x => x.ReceivableChequeId,
+                        principalSchema: "Treasury",
+                        principalTable: "ReceivableCheques",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SalesInvoiceClaims",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SalesInvoiceId = table.Column<long>(type: "bigint", nullable: false),
+                    Key = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SalesInvoiceClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoiceClaims_SalesInvoices_SalesInvoiceId",
+                        column: x => x.SalesInvoiceId,
+                        principalSchema: "Sales",
+                        principalTable: "SalesInvoices",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "SalesInvoiceItems",
                 schema: "Sales",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    InvoiceId = table.Column<long>(type: "bigint", nullable: false),
+                    SalesInvoiceId = table.Column<long>(type: "bigint", nullable: false),
                     ItemId = table.Column<int>(type: "int", nullable: false),
                     ItemCode = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     ItemTitle = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
@@ -571,19 +1020,19 @@ namespace App.Infrastructures.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_SalesInvoiceItems", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_SalesInvoiceItems_Invoices_InvoiceId",
-                        column: x => x.InvoiceId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesInvoices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_SalesInvoiceItems_Items_ItemId",
                         column: x => x.ItemId,
                         principalSchema: "Common",
                         principalTable: "Items",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoiceItems_SalesInvoices_SalesInvoiceId",
+                        column: x => x.SalesInvoiceId,
+                        principalSchema: "Sales",
+                        principalTable: "SalesInvoices",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_SalesInvoiceItems_Units_UnitId",
                         column: x => x.UnitId,
@@ -601,9 +1050,43 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_BankAccounts_BankId",
+                schema: "Common",
+                table: "BankAccounts",
+                column: "BankId");
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_BankAccounts_Code",
+                schema: "Common",
+                table: "BankAccounts",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_BankAccounts_Title",
+                schema: "Common",
+                table: "BankAccounts",
+                column: "Title",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "UIX_Banks_Title",
                 schema: "Common",
                 table: "Banks",
+                column: "Title",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_CashDesks_Code",
+                schema: "Common",
+                table: "CashDesks",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_CashDesks_Title",
+                schema: "Common",
+                table: "CashDesks",
                 column: "Title",
                 unique: true);
 
@@ -642,6 +1125,12 @@ namespace App.Infrastructures.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Items_BaseUnitId",
+                schema: "Common",
+                table: "Items",
+                column: "BaseUnitId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Items_DefaultWarehouseId",
                 schema: "Common",
                 table: "Items",
@@ -652,12 +1141,6 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common",
                 table: "Items",
                 column: "GroupId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Items_PrimaryUnitId",
-                schema: "Common",
-                table: "Items",
-                column: "PrimaryUnitId");
 
             migrationBuilder.CreateIndex(
                 name: "UIX_Items_Code",
@@ -680,12 +1163,12 @@ namespace App.Infrastructures.Persistence.Migrations
                 column: "UnitId");
 
             migrationBuilder.CreateIndex(
-                name: "UIX_ItemUnits_ItemId_Primary",
+                name: "UIX_ItemUnits_ItemId_IsBase",
                 schema: "Common",
                 table: "ItemUnits",
                 column: "ItemId",
                 unique: true,
-                filter: "[IsPrimary] = 1");
+                filter: "[IsBase] = 1");
 
             migrationBuilder.CreateIndex(
                 name: "UIX_ItemUnits_ItemId_UnitId",
@@ -708,6 +1191,143 @@ namespace App.Infrastructures.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Poses_BankAccountId",
+                schema: "Common",
+                table: "Poses",
+                column: "BankAccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_Poses_Code",
+                schema: "Common",
+                table: "Poses",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_Poses_TerminalNumber",
+                schema: "Common",
+                table: "Poses",
+                column: "TerminalNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PurchaseInvoiceItems_InvoiceId",
+                schema: "Purchasing",
+                table: "PurchaseInvoiceItems",
+                column: "PurchaseInvoiceId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PurchaseInvoiceItems_ItemId",
+                schema: "Purchasing",
+                table: "PurchaseInvoiceItems",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PurchaseInvoiceItems_UnitId",
+                schema: "Purchasing",
+                table: "PurchaseInvoiceItems",
+                column: "UnitId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PurchaseInvoiceItems_WarehouseId",
+                schema: "Purchasing",
+                table: "PurchaseInvoiceItems",
+                column: "WarehouseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PurchaseInvoices_PartyId",
+                schema: "Purchasing",
+                table: "PurchaseInvoices",
+                column: "PartyId");
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_PurchaseInvoices_FiscalPeriodId",
+                schema: "Purchasing",
+                table: "PurchaseInvoices",
+                columns: new[] { "FiscalPeriodId", "Number" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptBankTransfers_BankAccountId",
+                schema: "Treasury",
+                table: "ReceiptBankTransfers",
+                column: "BankAccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptBankTransfers_ReceiptId",
+                schema: "Treasury",
+                table: "ReceiptBankTransfers",
+                column: "ReceiptId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptCashes_CashDeskId",
+                schema: "Treasury",
+                table: "ReceiptCashes",
+                column: "CashDeskId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptCashes_ReceiptId",
+                schema: "Treasury",
+                table: "ReceiptCashes",
+                column: "ReceiptId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptCheques_ReceiptId",
+                schema: "Treasury",
+                table: "ReceiptCheques",
+                column: "ReceiptId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptCheques_ReceivableChequeId",
+                schema: "Treasury",
+                table: "ReceiptCheques",
+                column: "ReceivableChequeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptDiscounts_ReceiptId",
+                schema: "Treasury",
+                table: "ReceiptDiscounts",
+                column: "ReceiptId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptPosTransactions_PosId",
+                schema: "Treasury",
+                table: "ReceiptPosTransactions",
+                column: "PosId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceiptPosTransactions_ReceiptId",
+                schema: "Treasury",
+                table: "ReceiptPosTransactions",
+                column: "ReceiptId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Receipts_PartyId",
+                schema: "Treasury",
+                table: "Receipts",
+                column: "PartyId");
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_Receipts_FiscalPeriodId_Number",
+                schema: "Treasury",
+                table: "Receipts",
+                columns: new[] { "FiscalPeriodId", "Number" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceivableCheque_BankId",
+                schema: "Treasury",
+                table: "ReceivableCheques",
+                column: "BankId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReceivableCheque_PartyId",
+                schema: "Treasury",
+                table: "ReceivableCheques",
+                column: "PartyId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_RoleClaims_RoleId",
                 schema: "Core",
                 table: "RoleClaims",
@@ -722,17 +1342,23 @@ namespace App.Infrastructures.Persistence.Migrations
                 filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SalesInvoiceItems_InvoiceId",
+                name: "IX_SalesInvoiceClaims_SalesInvoiceId_Key",
                 schema: "Sales",
-                table: "SalesInvoiceItems",
-                column: "InvoiceId",
-                unique: true);
+                table: "SalesInvoiceClaims",
+                columns: new[] { "SalesInvoiceId", "Key" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoiceItems_ItemId",
                 schema: "Sales",
                 table: "SalesInvoiceItems",
                 column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoiceItems_SalesInvoiceId",
+                schema: "Sales",
+                table: "SalesInvoiceItems",
+                column: "SalesInvoiceId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoiceItems_UnitId",
@@ -843,10 +1469,6 @@ namespace App.Infrastructures.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Banks",
-                schema: "Common");
-
-            migrationBuilder.DropTable(
                 name: "ItemCodes",
                 schema: "Common");
 
@@ -855,8 +1477,36 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common");
 
             migrationBuilder.DropTable(
+                name: "PurchaseInvoiceItems",
+                schema: "Purchasing");
+
+            migrationBuilder.DropTable(
+                name: "ReceiptBankTransfers",
+                schema: "Treasury");
+
+            migrationBuilder.DropTable(
+                name: "ReceiptCashes",
+                schema: "Treasury");
+
+            migrationBuilder.DropTable(
+                name: "ReceiptCheques",
+                schema: "Treasury");
+
+            migrationBuilder.DropTable(
+                name: "ReceiptDiscounts",
+                schema: "Treasury");
+
+            migrationBuilder.DropTable(
+                name: "ReceiptPosTransactions",
+                schema: "Treasury");
+
+            migrationBuilder.DropTable(
                 name: "RoleClaims",
                 schema: "Core");
+
+            migrationBuilder.DropTable(
+                name: "SalesInvoiceClaims",
+                schema: "Sales");
 
             migrationBuilder.DropTable(
                 name: "SalesInvoiceItems",
@@ -887,12 +1537,32 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Core");
 
             migrationBuilder.DropTable(
-                name: "SalesInvoices",
-                schema: "Sales");
+                name: "PurchaseInvoices",
+                schema: "Purchasing");
+
+            migrationBuilder.DropTable(
+                name: "CashDesks",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "ReceivableCheques",
+                schema: "Treasury");
+
+            migrationBuilder.DropTable(
+                name: "Poses",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "Receipts",
+                schema: "Treasury");
 
             migrationBuilder.DropTable(
                 name: "Items",
                 schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "SalesInvoices",
+                schema: "Sales");
 
             migrationBuilder.DropTable(
                 name: "Roles",
@@ -901,6 +1571,18 @@ namespace App.Infrastructures.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "Users",
                 schema: "Core");
+
+            migrationBuilder.DropTable(
+                name: "BankAccounts",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "Units",
+                schema: "Common");
+
+            migrationBuilder.DropTable(
+                name: "Warehouses",
+                schema: "Common");
 
             migrationBuilder.DropTable(
                 name: "FiscalPeriods",
@@ -915,11 +1597,7 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common");
 
             migrationBuilder.DropTable(
-                name: "Units",
-                schema: "Common");
-
-            migrationBuilder.DropTable(
-                name: "Warehouses",
+                name: "Banks",
                 schema: "Common");
 
             migrationBuilder.DropTable(

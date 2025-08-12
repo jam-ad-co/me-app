@@ -23,6 +23,7 @@ using App.Core.Domain.Common.CashDesks;
 using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Poses;
+using App.Core.Domain.Treasury.ReceivableCheques;
 
 namespace App.Infrastructures.Persistence
 {
@@ -86,10 +87,12 @@ namespace App.Infrastructures.Persistence
         #region Treasury
 
         public DbSet<Receipt> Receipts { get; set; }
-        public DbSet<ReceiptCashLine> ReceiptCashLines { get; set; }
-        public DbSet<ReceiptPosLine> ReceiptPosLines { get; set; }
-        public DbSet<ReceiptBankTransferLine> ReceiptBankTransferLines { get; set; }
-        public DbSet<ReceiptDiscountLine> ReceiptDiscountLines { get; set; }
+        public DbSet<ReceiptCash> ReceiptCashes { get; set; }
+        public DbSet<ReceiptPosTransaction> ReceiptPosTransactions { get; set; }
+        public DbSet<ReceiptBankTransfer> ReceiptBankTransfers { get; set; }
+        public DbSet<ReceiptDiscount> ReceiptDiscounts { get; set; }
+        public DbSet<ReceiptCheque> ReceiptCheques { get; set; }
+        public DbSet<ReceivableCheque> ReceivableCheques { get; set; }
 
         #endregion
 

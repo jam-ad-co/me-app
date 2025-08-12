@@ -7,10 +7,11 @@ namespace App.Core.Domain.Treasury.Receipts
         public const int SecondaryNumberMaxLength = 64;
         public const int DescriptionMaxLength = 1024;
 
-        private List<ReceiptCashLine> cashLines = [];
-        private List<ReceiptPosLine> posLines = [];
-        private List<ReceiptBankTransferLine> bankTransferLines = [];
-        private List<ReceiptDiscountLine> discountLines = [];
+        private List<ReceiptCash> cashes = [];
+        private List<ReceiptPosTransaction> posTransactions = [];
+        private List<ReceiptBankTransfer> bankTransfers = [];
+        private List<ReceiptDiscount> discounts = [];
+        private List<ReceiptCheque> cheques = [];
 
         public Receipt(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, 
             short fiscalPeriodId, string description)
@@ -33,10 +34,11 @@ namespace App.Core.Domain.Treasury.Receipts
         public decimal TotalAmount { get; private set; }
         public string Description { get; private set; }
 
-        public IReadOnlyCollection<ReceiptCashLine> CashLines => cashLines;
-        public IReadOnlyCollection<ReceiptPosLine> PosLines => posLines;
-        public IReadOnlyCollection<ReceiptBankTransferLine> BankTransferLines => bankTransferLines;
-        public IReadOnlyCollection<ReceiptDiscountLine> DiscountLines => discountLines;
+        public IReadOnlyCollection<ReceiptCash> Cashes => cashes;
+        public IReadOnlyCollection<ReceiptPosTransaction> PosTransactions => posTransactions;
+        public IReadOnlyCollection<ReceiptBankTransfer> BankTransfers => bankTransfers;
+        public IReadOnlyCollection<ReceiptDiscount> Discounts => discounts;
+        public IReadOnlyCollection<ReceiptCheque> Cheques => cheques;
 
         public void Update(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description)
         {
@@ -53,134 +55,166 @@ namespace App.Core.Domain.Treasury.Receipts
             RaiseDeletedEvent();
         }
 
-        public void AddCashLine(int cashDeskId, decimal amount, string description) 
+        public void AddCash(int cashDeskId, decimal amount, string description) 
         {
-            var line = new ReceiptCashLine(Id, cashDeskId, amount, description);
+            var cash = new ReceiptCash(Id, cashDeskId, amount, description);
 
-            cashLines.Add(line);
+            cashes.Add(cash);
 
             RecalculateTotlaAmounts();
         }
 
-        public void UpdateCashLine(long lineId, int cashDeskId, decimal amount, string description)
+        public void UpdateCash(long entryId, int cashDeskId, decimal amount, string description)
         {
-            var line = cashLines.FirstOrDefault(x => x.Id == lineId);
+            var cash = cashes.FirstOrDefault(x => x.Id == entryId);
 
-            if (line == null)
+            if (cash == null)
                 return;
 
-            line.Update(cashDeskId, amount, description);
+            cash.Update(cashDeskId, amount, description);
 
             RecalculateTotlaAmounts();
         }
 
-        public void DeleteCashLine(long lineId)
+        public void DeleteCash(long entryId)
         {
-            var line = cashLines.FirstOrDefault(x => x.Id == lineId);
+            var cash = cashes.FirstOrDefault(x => x.Id == entryId);
 
-            if (line == null)
+            if (cash == null)
                 return;
 
-            cashLines.Remove(line);
+            cashes.Remove(cash);
 
             RecalculateTotlaAmounts();
         }
 
-        public void AddPosLine(int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
+        public void AddPosTransaction(int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
         {
-            var line = new ReceiptPosLine(Id, posId, issueDate, referenceNumber, amount, description);
+            var posTransaction = new ReceiptPosTransaction(Id, posId, issueDate, referenceNumber, amount, description);
 
-            posLines.Add(line);
+            posTransactions.Add(posTransaction);
 
             RecalculateTotlaAmounts();
         }
 
-        public void UpdatePosLine(long lineId, int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
+        public void UpdatePosTransaction(long entryId, int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
         {
-            var line = posLines.FirstOrDefault(x => x.Id == lineId);
+            var posTransaction = posTransactions.FirstOrDefault(x => x.Id == entryId);
 
-            if (line is null)
+            if (posTransaction is null)
                 return;
 
-            line.Update(posId, issueDate, referenceNumber, amount, description);
+            posTransaction.Update(posId, issueDate, referenceNumber, amount, description);
 
             RecalculateTotlaAmounts();
         }
 
-        public void DeletePosLine(long lineId)
+        public void DeletePosTransaction(long entryId)
         {
-            var line = posLines.FirstOrDefault(x => x.Id == lineId);
+            var posTransaction = posTransactions.FirstOrDefault(x => x.Id == entryId);
 
-            if (line is null)
+            if (posTransaction is null)
                 return;
 
-            posLines.Remove(line);
+            posTransactions.Remove(posTransaction);
 
             RecalculateTotlaAmounts();
         }
 
-        public void AddBankTransferLine(int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
+        public void AddBankTransfer(int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
         {
-            var line = new ReceiptBankTransferLine(Id, bankAccountId, issueDate, referenceNumber, amount, description);
+            var bankTransfer = new ReceiptBankTransfer(Id, bankAccountId, issueDate, referenceNumber, amount, description);
 
-            bankTransferLines.Add(line);
+            bankTransfers.Add(bankTransfer);
 
             RecalculateTotlaAmounts();
         }
 
-        public void UpdateBankTransferLine(long lineId, int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
+        public void UpdateBankTransfer(long entryId, int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
         {
-            var line = bankTransferLines.FirstOrDefault(x => x.Id == lineId);
+            var bankTransfer = bankTransfers.FirstOrDefault(x => x.Id == entryId);
 
-            if (line is null)
+            if (bankTransfer is null)
                 return;
 
-            line.Update(bankAccountId, issueDate, referenceNumber, amount, description);
+            bankTransfer.Update(bankAccountId, issueDate, referenceNumber, amount, description);
 
             RecalculateTotlaAmounts();
         }
 
-        public void DeleteBankTransferLine(long lineId)
+        public void DeleteBankTransfer(long entryId)
         {
-            var line = bankTransferLines.FirstOrDefault(x => x.Id == lineId);
+            var bankTransfer = bankTransfers.FirstOrDefault(x => x.Id == entryId);
 
-            if (line is null)
+            if (bankTransfer is null)
                 return;
             
-            bankTransferLines.Remove(line);
+            bankTransfers.Remove(bankTransfer);
 
             RecalculateTotlaAmounts();
         }
 
-        public void AddDiscountLine(decimal amount, string description) 
+        public void AddDiscount(decimal amount, string description) 
         {
-            var line = new ReceiptDiscountLine(Id, amount, description);    
+            var discount = new ReceiptDiscount(Id, amount, description);    
 
-            discountLines.Add(line);
+            discounts.Add(discount);
 
             RecalculateTotlaAmounts();
         }
 
-        public void UpdateDiscountLine(long lineId, decimal amount, string description)
+        public void UpdateDiscount(long entryId, decimal amount, string description)
         {
-            var line = discountLines.FirstOrDefault(x => x.Id == lineId);
+            var discount = discounts.FirstOrDefault(x => x.Id == entryId);
 
-            if (line is null)
+            if (discount is null)
                 return;
 
-            line.Update(amount, description);
+            discount.Update(amount, description);
 
             RecalculateTotlaAmounts();
         }
 
-        public void DeleteDiscountLine(long lineId)
+        public void DeleteDiscount(long entryId)
         {
-            var line = discountLines.FirstOrDefault(x => x.Id == lineId);
+            var discount = discounts.FirstOrDefault(x => x.Id == entryId);
 
-            if (line is null)
+            if (discount is null)
                 return;
 
-            discountLines.Remove(line);
+            discounts.Remove(discount);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void AddCheque(long receivableChequeId, decimal amount, string description) 
+        {
+            var cheque = new ReceiptCheque(Id, receivableChequeId, amount, description);
+            cheques.Add(cheque);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void UpdateCheque(long entryId, decimal amount, string description)
+        {
+            var cheque = cheques.FirstOrDefault(x => x.Id == entryId);
+
+            if (cheque is null)
+                return;
+
+            cheque.Update(amount, description);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void DeleteCheque(long entryId)
+        {
+            var cheque = cheques.FirstOrDefault(x => x.Id == entryId);
+
+            if (cheque is null)
+                return;
+
+            cheques.Remove(cheque);
 
             RecalculateTotlaAmounts();
         }
@@ -197,12 +231,13 @@ namespace App.Core.Domain.Treasury.Receipts
 
         private void RecalculateTotlaAmounts()
         {
-            var cashAmount = cashLines.Sum(x => x.Amount);
-            var posAmount = posLines.Sum(x => x.Amount);
-            var bankTransferAmount = bankTransferLines.Sum(x => x.Amount);
-            var discountAmount = discountLines.Sum(x => x.Amount);
+            var cashAmount = cashes.Sum(x => x.Amount);
+            var posAmount = posTransactions.Sum(x => x.Amount);
+            var bankTransferAmount = bankTransfers.Sum(x => x.Amount);
+            var discountAmount = discounts.Sum(x => x.Amount);
+            var chequeAmount = cheques.Sum(x => x.Amount);
 
-            TotalAmount = cashAmount + posAmount + bankTransferAmount + discountAmount;
+            TotalAmount = cashAmount + posAmount + bankTransferAmount + discountAmount + chequeAmount;
         }
     }
 }

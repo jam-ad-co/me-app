@@ -8,14 +8,17 @@
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
 
-        public List<CashLine> CashLines { get; set; } = [];
-        public List<PosLine> PosLines { get; set; } = [];
-        public List<BankTransferLine> BankTransferLines { get; set; } = [];
-        public List<DiscountLine> DiscountLines { get; set; } = [];
+        public List<Cash> Cashes { get; set; } = [];
+        public List<PosTransaction> PosTransactions { get; set; } = [];
+        public List<BankTransfer> BankTransfers { get; set; } = [];
+        public List<Discount> Discounts { get; set; } = [];
+        public List<Cheque> Cheques { get; set; } = [];
 
-        public record CashLine(int CashDeskId, decimal Amount, string Description);
-        public record PosLine(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
-        public record BankTransferLine(int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
-        public record DiscountLine(decimal Amount, string Description);
+        public record Cash(int CashDeskId, decimal Amount, string Description);
+        public record PosTransaction(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
+        public record BankTransfer(int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
+        public record Discount(decimal Amount, string Description);
+        public record Cheque(short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode,
+            string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description);
     }
 }

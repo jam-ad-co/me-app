@@ -15,6 +15,7 @@ namespace App.Shared.Domain
         Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task RemoveAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
     }
 
     public interface IRepositoryForNumberedEntity<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>

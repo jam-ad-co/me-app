@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Treasury.Receipts;
+using App.Core.Domain.Treasury.ReceivableCheques;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -9,9 +10,9 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 {
     public class UpdateReceiptCommand : ICommand
     {
-        public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description,
-            int version, List<CashLine> cashLines = null, List<PosLine> posLines = null, List<BankTransferLine> bankTransferLines = null,
-            List<DiscountLine> discountLines = null)
+        public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, int version, 
+            List<Cash> cashes = null, List<PosTransaction> posTransactions = null, List<BankTransfer> bankTransfers = null,
+            List<Discount> discounts = null, List<Cheque> cheques = null)
         {
             Id = id;
             Number = number;
@@ -20,10 +21,11 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             IssueDate = issueDate;
             Description = description;
             Version = version;
-            CashLines = cashLines ?? [];
-            PosLines = posLines ?? [];
-            BankTransferLines = bankTransferLines ?? [];    
-            DiscountLines = discountLines ?? [];
+            CashLines = cashes ?? [];
+            PosLines = posTransactions ?? [];
+            BankTransferLines = bankTransfers ?? [];    
+            DiscountLines = discounts ?? [];
+            Cheques = cheques ?? [];
         }
 
         public long Id { get; set; }
@@ -34,24 +36,30 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public string Description { get; set; }
         public int Version { get; set; }
 
-        public List<CashLine> CashLines { get; set; } = [];
-        public List<PosLine> PosLines { get; set; } = [];
-        public List<BankTransferLine> BankTransferLines { get; set; } = [];
-        public List<DiscountLine> DiscountLines { get; set; } = [];
+        public List<Cash> CashLines { get; set; } = [];
+        public List<PosTransaction> PosLines { get; set; } = [];
+        public List<BankTransfer> BankTransferLines { get; set; } = [];
+        public List<Discount> DiscountLines { get; set; } = [];
+        public List<Cheque> Cheques { get; set; } = [];
 
-        public record CashLine(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
-        public record PosLine(long Id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
-        public record BankTransferLine(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
-        public record DiscountLine(long Id, decimal Amount, string Description, ChangeType ChangeType);
+        public record Cash(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
+        public record PosTransaction(long Id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
+        public record BankTransfer(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
+        public record Discount(long Id, decimal Amount, string Description, ChangeType ChangeType);
+        public record Cheque(long Id, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode, 
+            string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description, ChangeType ChangeType);
     }
 
     public class UpdateReceiptCommandHandler : ApplicationCommandHandler<UpdateReceiptCommand>
     {
         private readonly IReceiptsRepository receiptsRepository;
+        private readonly IReceivableChequeRepository receivableChequeRepository;
 
-        public UpdateReceiptCommandHandler(IReceiptsRepository receiptsRepository)
+        public UpdateReceiptCommandHandler(IReceiptsRepository receiptsRepository,
+            IReceivableChequeRepository receivableChequeRepository)
         {
             this.receiptsRepository = receiptsRepository;
+            this.receivableChequeRepository = receivableChequeRepository;
         }
 
         public async override Task HandleAsync(UpdateReceiptCommand command, CancellationToken cancellationToken = default)
@@ -73,91 +81,135 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             receipt.Update(command.Number, command.SecondaryNumber, command.PartyId, command.IssueDate, command.Description);
 
-            UpdateCashLines(command, receipt);
+            UpdateCashes(command, receipt);
 
-            UpdatePosLines(command, receipt);
+            UpdatePosTransactions(command, receipt);
 
-            UpdateBankTransferLines(command, receipt);
+            UpdateBankTransfers(command, receipt);
 
-            UpdateDiscountLines(command, receipt);
+            UpdateDiscounts(command, receipt);
+
+            await UpdateChequesAsync(command, receipt, cancellationToken);
 
             receipt.FinalizeUpdate();
 
             await receiptsRepository.UpdateAsync(receipt, cancellationToken);
         }
 
-        private static void UpdateCashLines(UpdateReceiptCommand command, Receipt receipt)
+        private void UpdateCashes(UpdateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.CashLines)
+            foreach (var item in command.CashLines)
             {
-                if (line.ChangeType == ChangeType.Added)
+                if (item.ChangeType == ChangeType.Added)
                 {
-                    receipt.AddCashLine(line.CashDeskId, line.Amount, line.Description);
+                    receipt.AddCash(item.CashDeskId, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Updated)
+                else if (item.ChangeType == ChangeType.Updated)
                 {
-                    receipt.UpdateCashLine(line.Id, line.CashDeskId, line.Amount, line.Description);
+                    receipt.UpdateCash(item.Id, item.CashDeskId, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Deleted)
+                else if (item.ChangeType == ChangeType.Deleted)
                 {
-                    receipt.DeleteCashLine(line.Id);
+                    receipt.DeleteCash(item.Id);
                 }
             }
         }
 
-        private static void UpdatePosLines(UpdateReceiptCommand command, Receipt receipt)
+        private void UpdatePosTransactions(UpdateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.PosLines)
+            foreach (var item in command.PosLines)
             {
-                if (line.ChangeType == ChangeType.Added)
+                if (item.ChangeType == ChangeType.Added)
                 {
-                    receipt.AddPosLine(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                    receipt.AddPosTransaction(item.PosId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Updated)
+                else if (item.ChangeType == ChangeType.Updated)
                 {
-                    receipt.UpdatePosLine(line.Id, line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                    receipt.UpdatePosTransaction(item.Id, item.PosId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Deleted)
+                else if (item.ChangeType == ChangeType.Deleted)
                 {
-                    receipt.DeletePosLine(line.Id);
+                    receipt.DeletePosTransaction(item.Id);
                 }
             }
         }
 
-        private static void UpdateBankTransferLines(UpdateReceiptCommand command, Receipt receipt)
+        private void UpdateBankTransfers(UpdateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.BankTransferLines)
+            foreach (var item in command.BankTransferLines)
             {
-                if (line.ChangeType == ChangeType.Added)
+                if (item.ChangeType == ChangeType.Added)
                 {
-                    receipt.AddBankTransferLine(line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                    receipt.AddBankTransfer(item.BankAccountId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Updated)
+                else if (item.ChangeType == ChangeType.Updated)
                 {
-                    receipt.UpdateBankTransferLine(line.Id, line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                    receipt.UpdateBankTransfer(item.Id, item.BankAccountId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Deleted)
+                else if (item.ChangeType == ChangeType.Deleted)
                 {
-                    receipt.DeletePosLine(line.Id);
+                    receipt.DeletePosTransaction(item.Id);
                 }
             }
         }
 
-        private static void UpdateDiscountLines(UpdateReceiptCommand command, Receipt receipt)
+        private void UpdateDiscounts(UpdateReceiptCommand command, Receipt receipt)
         {
-            foreach (var line in command.DiscountLines)
+            foreach (var item in command.DiscountLines)
             {
-                if (line.ChangeType == ChangeType.Added)
+                if (item.ChangeType == ChangeType.Added)
                 {
-                    receipt.AddDiscountLine(line.Amount, line.Description);
+                    receipt.AddDiscount(item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Updated)
+                else if (item.ChangeType == ChangeType.Updated)
                 {
-                    receipt.UpdateDiscountLine(line.Id, line.Amount, line.Description);
+                    receipt.UpdateDiscount(item.Id, item.Amount, item.Description);
                 }
-                else if (line.ChangeType == ChangeType.Deleted)
+                else if (item.ChangeType == ChangeType.Deleted)
                 {
-                    receipt.DeletePosLine(line.Id);
+                    receipt.DeletePosTransaction(item.Id);
+                }
+            }
+        }
+
+        private async Task UpdateChequesAsync(UpdateReceiptCommand command, Receipt receipt, CancellationToken cancellationToken)
+        {
+            foreach (var item in command.Cheques)
+            {
+                if (item.ChangeType == ChangeType.Added)
+                {
+                    var id = await receivableChequeRepository.GenerateNextIdAsync(cancellationToken);
+
+                    var receivableCheque = new ReceivableCheque(id, receipt.PartyId, item.BankId, item.Number, item.SecondaryNumber,
+                        item.Serial, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount,
+                        item.Description);
+
+                    await receivableChequeRepository.AddAsync(receivableCheque);
+
+                    receipt.AddCheque(id, item.Amount, item.Description);
+                }
+                else if (item.ChangeType == ChangeType.Updated)
+                {
+                    var receiptCheque = receipt.Cheques.FirstOrDefault(x => x.Id == item.Id);
+                    var receivableCheque = await receivableChequeRepository.GetAsync(receiptCheque.ReceivableChequeId, cancellationToken);
+
+                    receivableCheque.Update(receipt.PartyId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle,
+                        item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description);
+
+                    await receivableChequeRepository.UpdateAsync(receivableCheque, cancellationToken);
+
+                    receipt.UpdateCheque(item.Id, item.Amount, item.Description);
+
+                }
+                else if (item.ChangeType == ChangeType.Deleted)
+                {
+                    var receiptCheque = receipt.Cheques.FirstOrDefault(x => x.Id == item.Id);
+                    var receivableCheque = await receivableChequeRepository.GetAsync(receiptCheque.ReceivableChequeId, cancellationToken);
+
+                    receivableCheque.Delete();
+                    await receivableChequeRepository.RemoveAsync(receivableCheque, cancellationToken);
+
+                    receipt.DeleteCheque(item.Id);
                 }
             }
         }

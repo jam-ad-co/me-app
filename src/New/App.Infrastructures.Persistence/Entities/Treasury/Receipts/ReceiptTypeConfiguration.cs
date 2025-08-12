@@ -4,6 +4,7 @@ using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.Receipts;
+using App.Core.Domain.Treasury.ReceivableCheques;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -70,135 +71,176 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
             builder.HasIndex(x => new { x.PartyId })
                 .HasDatabaseName("IX_Receipts_PartyId");
 
-            builder.OwnsMany(x => x.CashLines, cashLine =>
+            builder.OwnsMany(x => x.Cashes, cash =>
             {
-                cashLine.ToTable(nameof(ApplicationDbContext.ReceiptCashLines), Schemas.Treasury);
+                cash.ToTable(nameof(ApplicationDbContext.ReceiptCashes), Schemas.Treasury);
 
-                cashLine.WithOwner()
+                cash.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
-                    .HasConstraintName("FK_ReceiptCashLines_Receipts_ReceiptId");
+                    .HasConstraintName("FK_ReceiptCashes_Receipts_ReceiptId");
 
-                cashLine.HasKey(x => x.Id);
+                cash.HasKey(x => x.Id);
 
-                cashLine.Property(x => x.CashDeskId)
+                cash.Property(x => x.CashDeskId)
                     .IsRequired();
 
-                cashLine.Property(x => x.Amount)
+                cash.Property(x => x.Amount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                cashLine.Property(x => x.Description)
+                cash.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptCashLine.DescriptionMaxLength);
+                    .HasMaxLength(ReceiptCash.DescriptionMaxLength);
 
-                cashLine.HasOne<CashDesk>()
+                cash.HasOne<CashDesk>()
                     .WithMany()
                     .HasForeignKey(x => x.CashDeskId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptCashLines_CashDesks_CashDeskId");
+                    .HasConstraintName("FK_ReceiptCashes_CashDesks_CashDeskId");
+
+                cash.HasIndex(x => x.CashDeskId)
+                    .HasDatabaseName("IX_ReceiptCashes_CashDeskId");
             });
 
-            builder.OwnsMany(x => x.PosLines, posLine =>
+            builder.OwnsMany(x => x.PosTransactions, posTransaction =>
             {
-                posLine.ToTable(nameof(ApplicationDbContext.ReceiptPosLines), Schemas.Treasury);
+                posTransaction.ToTable(nameof(ApplicationDbContext.ReceiptPosTransactions), Schemas.Treasury);
 
-                posLine.WithOwner()
+                posTransaction.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
-                    .HasConstraintName("FK_ReceiptPosLines_Receipts_ReceiptId");
+                    .HasConstraintName("FK_ReceiptPosTransactions_Receipts_ReceiptId");
 
-                posLine.HasKey(x => x.Id);
+                posTransaction.HasKey(x => x.Id);
 
-                posLine.Property(x => x.PosId)
+                posTransaction.Property(x => x.PosId)
                     .IsRequired();
 
-                posLine.Property(x => x.IssueDate)
+                posTransaction.Property(x => x.IssueDate)
                     .IsRequired()
                     .HasColumnType("date")
                     .HasConversion(
                         date => date.ToDateTime(TimeOnly.MinValue),
                         dateTime => DateOnly.FromDateTime(dateTime));
 
-                posLine.Property(x => x.ReferenceNumber)
+                posTransaction.Property(x => x.ReferenceNumber)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptPosLine.ReferenceNumberMaxLength);
+                    .HasMaxLength(ReceiptPosTransaction.ReferenceNumberMaxLength);
 
-                posLine.Property(x => x.Amount)
+                posTransaction.Property(x => x.Amount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                posLine.Property(x => x.Description)
+                posTransaction.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptPosLine.DescriptionMaxLength);
+                    .HasMaxLength(ReceiptPosTransaction.DescriptionMaxLength);
 
-                posLine.HasOne<Pos>()
+                posTransaction.HasOne<Pos>()
                     .WithMany()
                     .HasForeignKey(x => x.PosId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptPosLines_Poses_PosId");
+                    .HasConstraintName("FK_ReceiptPosTransactions_Poses_PosId");
+
+                posTransaction.HasIndex(x => x.PosId)
+                    .HasDatabaseName("IX_ReceiptPosTransactions_PosId");
             });
 
-            builder.OwnsMany(x => x.BankTransferLines, bankTransferLine =>
+            builder.OwnsMany(x => x.BankTransfers, bankTransfer =>
             {
-                bankTransferLine.ToTable(nameof(ApplicationDbContext.ReceiptBankTransferLines), Schemas.Treasury);
+                bankTransfer.ToTable(nameof(ApplicationDbContext.ReceiptBankTransfers), Schemas.Treasury);
 
-                bankTransferLine.WithOwner()
+                bankTransfer.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
-                    .HasConstraintName("FK_ReceiptBankTransferLines_Receipts_ReceiptId");
+                    .HasConstraintName("FK_ReceiptBankTransfers_Receipts_ReceiptId");
 
-                bankTransferLine.HasKey(x => x.Id);
+                bankTransfer.HasKey(x => x.Id);
 
-                bankTransferLine.Property(x => x.BankAccountId)
+                bankTransfer.Property(x => x.BankAccountId)
                     .IsRequired();
 
-                bankTransferLine.Property(x => x.IssueDate)
+                bankTransfer.Property(x => x.IssueDate)
                     .IsRequired()
                     .HasColumnType("date")
                     .HasConversion(
                         date => date.ToDateTime(TimeOnly.MinValue),
                         dateTime => DateOnly.FromDateTime(dateTime));
 
-                bankTransferLine.Property(x => x.ReferenceNumber)
+                bankTransfer.Property(x => x.ReferenceNumber)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptBankTransferLine.ReferenceNumberMaxLength);
+                    .HasMaxLength(ReceiptBankTransfer.ReferenceNumberMaxLength);
 
-                bankTransferLine.Property(x => x.Amount)
+                bankTransfer.Property(x => x.Amount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                bankTransferLine.Property(x => x.Description)
+                bankTransfer.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptBankTransferLine.DescriptionMaxLength);
+                    .HasMaxLength(ReceiptBankTransfer.DescriptionMaxLength);
 
-                bankTransferLine.HasOne<BankAccount>()
+                bankTransfer.HasOne<BankAccount>()
                     .WithMany()
                     .HasForeignKey(x => x.BankAccountId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptBankTransferLines_BankAccounts_BankAccountId");
+                    .HasConstraintName("FK_ReceiptBankTransfers_BankAccounts_BankAccountId");
+
+                bankTransfer.HasIndex(x => x.BankAccountId)
+                    .HasDatabaseName("IX_ReceiptBankTransfers_BankAccountId");
             });
 
-            builder.OwnsMany(x => x.DiscountLines, bankTransferLine =>
+            builder.OwnsMany(x => x.Discounts, discount =>
             {
-                bankTransferLine.ToTable(nameof(ApplicationDbContext.ReceiptDiscountLines), Schemas.Treasury);
+                discount.ToTable(nameof(ApplicationDbContext.ReceiptDiscounts), Schemas.Treasury);
 
-                bankTransferLine.WithOwner()
+                discount.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
-                    .HasConstraintName("FK_ReceiptDiscountLines_Receipts_ReceiptId");
+                    .HasConstraintName("FK_ReceiptDiscounts_Receipts_ReceiptId");
 
-                bankTransferLine.HasKey(x => x.Id);
+                discount.HasKey(x => x.Id);
 
-                bankTransferLine.Property(x => x.Amount)
+                discount.Property(x => x.Amount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                bankTransferLine.Property(x => x.Description)
+                discount.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptBankTransferLine.DescriptionMaxLength);
+                    .HasMaxLength(ReceiptBankTransfer.DescriptionMaxLength);
+            });
+
+            builder.OwnsMany(x => x.Cheques, cheque =>
+            {
+                cheque.ToTable(nameof(ApplicationDbContext.ReceiptCheques), Schemas.Treasury);
+
+                cheque.WithOwner()
+                    .HasForeignKey(x => x.ReceiptId)
+                    .HasConstraintName("FK_ReceiptCheques_Receipts_ReceiptId");
+
+                cheque.HasKey(x => x.Id);
+
+                cheque.Property(x => x.ReceivableChequeId)
+                    .IsRequired();
+
+                cheque.Property(x => x.Amount)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                cheque.Property(x => x.Description)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(ReceiptCheque.DescriptionMaxLength);
+
+                cheque.HasOne<ReceivableCheque>()
+                    .WithMany()
+                    .HasForeignKey(x => x.ReceivableChequeId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_ReceiptCheques_ReceivableCheques_ReceivableChequeId");
+
+                cheque.HasIndex(x => x.ReceivableChequeId)
+                    .HasDatabaseName("IX_ReceiptCheques_ReceivableChequeId");
             });
         }
     }

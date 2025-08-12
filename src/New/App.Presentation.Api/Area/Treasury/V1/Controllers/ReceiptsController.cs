@@ -15,17 +15,21 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
         {
             var command = new CreateReceiptCommand(request.Number, request.SecondaryNumber, request.PartyId, request.IssueDate, request.Description);
 
-            foreach (var line in request.CashLines)
-                command.CashLines.Add(new(line.CashDeskId, line.Amount, line.Description));
+            foreach (var item in request.Cashes)
+                command.Cashes.Add(new(item.CashDeskId, item.Amount, item.Description));
 
-            foreach (var line in request.PosLines)
-                command.PosLines.Add(new(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description));
+            foreach (var item in request.PosTransactions)
+                command.PosTransactions.Add(new(item.PosId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description));
 
-            foreach (var line in request.BankTransferLines)
-                command.BankTransferLines.Add(new(line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description));
+            foreach (var item in request.BankTransfers)
+                command.BankTransfers.Add(new(item.BankAccountId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description));
 
-            foreach (var line in request.DiscountLines)
-                command.DiscountLines.Add(new(line.Amount, line.Description));
+            foreach (var item in request.Discounts)
+                command.Discounts.Add(new(item.Amount, item.Description));
+
+            foreach (var item in request.Cheques)
+                command.Cheques.Add(new(item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode, 
+                    item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -38,17 +42,21 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
             var command = new UpdateReceiptCommand(id, request.Number, request.SecondaryNumber, request.PartyId, request.IssueDate, 
                 request.Description, request.Version);
 
-            foreach (var line in request.CashLines)
-                command.CashLines.Add(new(line.id, line.CashDeskId, line.Amount, line.Description, line.ChangeType));
+            foreach (var item in request.Cashes)
+                command.CashLines.Add(new(item.id, item.CashDeskId, item.Amount, item.Description, item.ChangeType));
 
-            foreach (var line in request.PosLines)
-                command.PosLines.Add(new(line.id, line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description, line.ChangeType));
+            foreach (var item in request.PosTransactions)
+                command.PosLines.Add(new(item.id, item.PosId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description, item.ChangeType));
 
-            foreach (var line in request.BankTransferLines)
-                command.BankTransferLines.Add(new(line.Id, line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description, line.ChangeType));
+            foreach (var item in request.BankTransfers)
+                command.BankTransferLines.Add(new(item.Id, item.BankAccountId, item.IssueDate, item.ReferenceNumber, item.Amount, item.Description, item.ChangeType));
 
-            foreach (var line in request.DiscountLines)
-                command.DiscountLines.Add(new(line.Id, line.Amount, line.Description, line.ChangeType));
+            foreach (var item in request.Discounts)
+                command.DiscountLines.Add(new(item.Id, item.Amount, item.Description, item.ChangeType));
+
+            foreach (var item in request.Cheques)
+                command.Cheques.Add(new(item.Id, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode,
+                    item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description, item.ChangeType));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 

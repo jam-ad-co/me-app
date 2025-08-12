@@ -11,14 +11,17 @@ namespace App.Presentation.Api.Area.Treasury.V1.Models.Receipts
         public string Description { get; set; }
         public int Version { get; set; }
 
-        public List<CashLine> CashLines { get; set; } = [];
-        public List<PosLine> PosLines { get; set; } = [];
-        public List<BankTransferLine> BankTransferLines { get; set; } = [];
-        public List<DiscountLine> DiscountLines { get; set; } = [];
+        public List<Cash> Cashes { get; set; } = [];
+        public List<PosTransaction> PosTransactions { get; set; } = [];
+        public List<BankTransfer> BankTransfers { get; set; } = [];
+        public List<Discount> Discounts { get; set; } = [];
+        public List<Cheque> Cheques { get; set; } = [];
 
-        public record CashLine(long id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
-        public record PosLine(long id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
-        public record BankTransferLine(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
-        public record DiscountLine(long Id, decimal Amount, string Description, ChangeType ChangeType);
+        public record Cash(long id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
+        public record PosTransaction(long id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
+        public record BankTransfer(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
+        public record Discount(long Id, decimal Amount, string Description, ChangeType ChangeType);
+        public record Cheque(long Id, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode,
+            string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description, ChangeType ChangeType);
     }
 }

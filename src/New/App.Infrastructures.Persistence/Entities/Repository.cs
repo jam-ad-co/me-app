@@ -60,5 +60,11 @@ namespace App.Infrastructures.Persistence.Entities
             DbSet.Remove(entity);
             return Task.CompletedTask;
         }
+
+        public Task RemoveAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default)
+        {
+            DbSet.RemoveRange(entites);
+            return Task.CompletedTask;
+        }
     }
 }

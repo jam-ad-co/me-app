@@ -2,19 +2,19 @@
 
 namespace App.Core.Domain.Treasury.Receipts
 {
-    public class ReceiptPosLine : Entity<long> 
+    public class ReceiptBankTransfer : Entity<long>
     {
         public const int ReferenceNumberMaxLength = 64;
         public const int DescriptionMaxLength = 1024;
 
-        private ReceiptPosLine()
-        { 
+        private ReceiptBankTransfer()
+        {
         }
 
-        public ReceiptPosLine(long receiptId, int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
+        public ReceiptBankTransfer(long receiptId, int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
         {
             ReceiptId = receiptId;
-            PosId = posId;
+            BankAccountId = bankAccountId;
             IssueDate = issueDate;
             ReferenceNumber = referenceNumber;
             Amount = amount;
@@ -22,15 +22,15 @@ namespace App.Core.Domain.Treasury.Receipts
         }
 
         public long ReceiptId { get; private set; }
-        public int PosId { get; private set; }
+        public int BankAccountId { get; private set; }
         public DateOnly IssueDate { get; private set; }
         public string ReferenceNumber { get; private set; }
         public decimal Amount { get; private set; }
         public string Description { get; private set; }
 
-        public void Update(int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
+        public void Update(int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
         {
-            PosId = posId;
+            BankAccountId = bankAccountId;
             IssueDate = issueDate;
             ReferenceNumber = referenceNumber;
             Amount = amount;
