@@ -18,6 +18,9 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
             foreach (var line in request.CashLines)
                 command.CashLines.Add(new(line.CashDeskId, line.Amount, line.Description));
 
+            foreach (var line in request.PosLines)
+                command.PosLines.Add(new(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description));
+
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);
@@ -31,6 +34,9 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
 
             foreach (var line in request.CashLines)
                 command.CashLines.Add(new(line.id, line.CashDeskId, line.Amount, line.Description, line.ChangeType));
+
+            foreach (var line in request.PosLines)
+                command.PosLines.Add(new(line.id, line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description, line.ChangeType));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 

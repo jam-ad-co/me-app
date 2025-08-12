@@ -10,7 +10,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class UpdateReceiptCommand : ICommand
     {
         public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description,
-            int version, List<CashLine> cashLines = null)
+            int version, List<CashLine> cashLines = null, List<PosLine> posLines = null)
         {
             Id = id;
             Number = number;
@@ -20,6 +20,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             Description = description;
             Version = version;
             CashLines = cashLines ?? [];
+            PosLines = posLines ?? [];
         }
 
         public long Id { get; set; }
@@ -31,8 +32,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public int Version { get; set; }
 
         public List<CashLine> CashLines { get; set; } = [];
+        public List<PosLine> PosLines { get; set; } = [];
 
         public record CashLine(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
+        public record PosLine(long Id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
     }
 
     public class UpdateReceiptCommandHandler : ApplicationCommandHandler<UpdateReceiptCommand>
@@ -65,6 +68,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             UpdateCashLines(command, receipt);
 
+            UpdatePosLines(command, receipt);
+
             receipt.FinalizeUpdate();
 
             await receiptsRepository.UpdateAsync(receipt, cancellationToken);
@@ -85,6 +90,25 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 else if (line.ChangeType == ChangeType.Deleted)
                 {
                     receipt.DeleteCashLine(line.Id);
+                }
+            }
+        }
+
+        private static void UpdatePosLines(UpdateReceiptCommand command, Receipt receipt)
+        {
+            foreach (var line in command.PosLines)
+            {
+                if (line.ChangeType == ChangeType.Added)
+                {
+                    receipt.AddPosLine(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                }
+                else if (line.ChangeType == ChangeType.Updated)
+                {
+                    receipt.UpdatePosLine(line.Id, line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                }
+                else if (line.ChangeType == ChangeType.Deleted)
+                {
+                    receipt.DeletePosLine(line.Id);
                 }
             }
         }

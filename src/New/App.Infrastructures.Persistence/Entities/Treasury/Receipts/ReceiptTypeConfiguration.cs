@@ -1,6 +1,7 @@
 ﻿using App.Core.Domain.Common.CashDesks;
 using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Parties;
+using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.Receipts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -95,6 +96,47 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .HasForeignKey(x => x.CashDeskId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_ReceiptCashLines_CashDesks_CashDeskId");
+            });
+
+            builder.OwnsMany(x => x.PosLines, posLine =>
+            {
+                posLine.ToTable(nameof(ApplicationDbContext.ReceiptPosLines), Schemas.Treasury);
+
+                posLine.WithOwner()
+                    .HasForeignKey(x => x.ReceiptId)
+                    .HasConstraintName("FK_ReceiptPosLines_Receipts_ReceiptId");
+
+                posLine.HasKey(x => x.Id);
+
+                posLine.Property(x => x.PosId)
+                    .IsRequired();
+
+                posLine.Property(x => x.IssueDate)
+                    .IsRequired()
+                    .HasColumnType("date")
+                    .HasConversion(
+                        date => date.ToDateTime(TimeOnly.MinValue),
+                        dateTime => DateOnly.FromDateTime(dateTime));
+
+                posLine.Property(x => x.ReferenceNumber)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(ReceiptPosLine.ReferenceNumberMaxLength);
+
+                posLine.Property(x => x.Amount)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                posLine.Property(x => x.Description)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(ReceiptPosLine.DescriptionMaxLength);
+
+                posLine.HasOne<Pos>()
+                    .WithMany()
+                    .HasForeignKey(x => x.PosId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_ReceiptPosLines_Poses_PosId");
             });
         }
     }

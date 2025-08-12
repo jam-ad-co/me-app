@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class CreateReceiptCommand : ICommand<long>
     {
         public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, 
-            List<CashLine> cashLines = null)
+            List<CashLine> cashLines = null, List<PosLine> posLines = null)
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
@@ -16,6 +16,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             IssueDate = issueDate;
             Description = description;
             CashLines = cashLines ?? [];
+            PosLines = posLines ?? [];
         }
 
         public long Number { get; set; }
@@ -25,8 +26,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public string Description { get; set; }
 
         public List<CashLine> CashLines { get; set; } = [];
+        public List<PosLine> PosLines { get; set; } = [];
 
         public record CashLine(int CashDeskId, decimal Amount, string Description);
+        public record PosLine(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
     }
 
     public class CreateReceiptCommandHandler : ApplicationCommandHandler<CreateReceiptCommand, long>
@@ -55,6 +58,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             AddCashLines(command, receipt);
 
+            AddPosLines(command, receipt);
+
             receipt.FinalizeCreation();
 
             await receiptsRepository.AddAsync(receipt, cancellationToken);
@@ -66,6 +71,12 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         {
             foreach (var line in command.CashLines)
                 receipt.AddCashLine(line.CashDeskId, line.Amount, line.Description);
+        }
+
+        private static void AddPosLines(CreateReceiptCommand command, Receipt receipt)
+        {
+            foreach (var line in command.PosLines)
+                receipt.AddPosLine(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
         }
     }
 }

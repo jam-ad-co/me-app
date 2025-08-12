@@ -1,5 +1,4 @@
-﻿using App.Core.Domain.Sales.SalesInvoices;
-using App.Core.Domain.Treasury.Receipts;
+﻿using App.Core.Domain.Treasury.Receipts;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;

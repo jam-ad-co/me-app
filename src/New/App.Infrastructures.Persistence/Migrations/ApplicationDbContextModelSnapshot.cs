@@ -1709,7 +1709,61 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasConstraintName("FK_ReceiptCashLines_Receipts_ReceiptId");
                         });
 
+                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptPosLine", "PosLines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<DateTime>("IssueDate")
+                                .HasColumnType("date");
+
+                            b1.Property<int>("PosId")
+                                .HasColumnType("int");
+
+                            b1.Property<long>("ReceiptId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("ReferenceNumber")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PosId");
+
+                            b1.HasIndex("ReceiptId");
+
+                            b1.ToTable("ReceiptPosLines", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Common.Poses.Pos", null)
+                                .WithMany()
+                                .HasForeignKey("PosId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_ReceiptPosLines_Poses_PosId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceiptId")
+                                .HasConstraintName("FK_ReceiptPosLines_Receipts_ReceiptId");
+                        });
+
                     b.Navigation("CashLines");
+
+                    b.Navigation("PosLines");
                 });
 #pragma warning restore 612, 618
         }

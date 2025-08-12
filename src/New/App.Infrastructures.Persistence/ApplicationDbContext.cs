@@ -87,6 +87,7 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<Receipt> Receipts { get; set; }
         public DbSet<ReceiptCashLine> ReceiptCashLines { get; set; }
+        public DbSet<ReceiptPosLine> ReceiptPosLines { get; set; }
 
         #endregion
 
