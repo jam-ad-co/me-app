@@ -21,6 +21,12 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
             foreach (var line in request.PosLines)
                 command.PosLines.Add(new(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description));
 
+            foreach (var line in request.BankTransferLines)
+                command.BankTransferLines.Add(new(line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description));
+
+            foreach (var line in request.DiscountLines)
+                command.DiscountLines.Add(new(line.Amount, line.Description));
+
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);
@@ -37,6 +43,12 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
 
             foreach (var line in request.PosLines)
                 command.PosLines.Add(new(line.id, line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description, line.ChangeType));
+
+            foreach (var line in request.BankTransferLines)
+                command.BankTransferLines.Add(new(line.Id, line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description, line.ChangeType));
+
+            foreach (var line in request.DiscountLines)
+                command.DiscountLines.Add(new(line.Id, line.Amount, line.Description, line.ChangeType));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 

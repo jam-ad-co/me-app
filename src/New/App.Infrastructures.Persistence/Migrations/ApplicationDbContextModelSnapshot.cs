@@ -1666,6 +1666,58 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Receipts_Parties_PartyId");
 
+                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptBankTransferLine", "BankTransferLines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<int>("BankAccountId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<DateTime>("IssueDate")
+                                .HasColumnType("date");
+
+                            b1.Property<long>("ReceiptId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("ReferenceNumber")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("BankAccountId");
+
+                            b1.HasIndex("ReceiptId");
+
+                            b1.ToTable("ReceiptBankTransferLines", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Common.BankAccounts.BankAccount", null)
+                                .WithMany()
+                                .HasForeignKey("BankAccountId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_ReceiptBankTransferLines_BankAccounts_BankAccountId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceiptId")
+                                .HasConstraintName("FK_ReceiptBankTransferLines_Receipts_ReceiptId");
+                        });
+
                     b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptCashLine", "CashLines", b1 =>
                         {
                             b1.Property<long>("Id")
@@ -1707,6 +1759,37 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("ReceiptId")
                                 .HasConstraintName("FK_ReceiptCashLines_Receipts_ReceiptId");
+                        });
+
+                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptDiscountLine", "DiscountLines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<long>("ReceiptId")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ReceiptId");
+
+                            b1.ToTable("ReceiptDiscountLines", "Treasury");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceiptId")
+                                .HasConstraintName("FK_ReceiptDiscountLines_Receipts_ReceiptId");
                         });
 
                     b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptPosLine", "PosLines", b1 =>
@@ -1761,7 +1844,11 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasConstraintName("FK_ReceiptPosLines_Receipts_ReceiptId");
                         });
 
+                    b.Navigation("BankTransferLines");
+
                     b.Navigation("CashLines");
+
+                    b.Navigation("DiscountLines");
 
                     b.Navigation("PosLines");
                 });

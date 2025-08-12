@@ -9,6 +9,8 @@ namespace App.Core.Domain.Treasury.Receipts
 
         private List<ReceiptCashLine> cashLines = [];
         private List<ReceiptPosLine> posLines = [];
+        private List<ReceiptBankTransferLine> bankTransferLines = [];
+        private List<ReceiptDiscountLine> discountLines = [];
 
         public Receipt(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, 
             short fiscalPeriodId, string description)
@@ -33,6 +35,8 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public IReadOnlyCollection<ReceiptCashLine> CashLines => cashLines;
         public IReadOnlyCollection<ReceiptPosLine> PosLines => posLines;
+        public IReadOnlyCollection<ReceiptBankTransferLine> BankTransferLines => bankTransferLines;
+        public IReadOnlyCollection<ReceiptDiscountLine> DiscountLines => discountLines;
 
         public void Update(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description)
         {
@@ -115,6 +119,72 @@ namespace App.Core.Domain.Treasury.Receipts
             RecalculateTotlaAmounts();
         }
 
+        public void AddBankTransferLine(int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
+        {
+            var line = new ReceiptBankTransferLine(Id, bankAccountId, issueDate, referenceNumber, amount, description);
+
+            bankTransferLines.Add(line);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void UpdateBankTransferLine(long lineId, int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description)
+        {
+            var line = bankTransferLines.FirstOrDefault(x => x.Id == lineId);
+
+            if (line is null)
+                return;
+
+            line.Update(bankAccountId, issueDate, referenceNumber, amount, description);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void DeleteBankTransferLine(long lineId)
+        {
+            var line = bankTransferLines.FirstOrDefault(x => x.Id == lineId);
+
+            if (line is null)
+                return;
+            
+            bankTransferLines.Remove(line);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void AddDiscountLine(decimal amount, string description) 
+        {
+            var line = new ReceiptDiscountLine(Id, amount, description);    
+
+            discountLines.Add(line);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void UpdateDiscountLine(long lineId, decimal amount, string description)
+        {
+            var line = discountLines.FirstOrDefault(x => x.Id == lineId);
+
+            if (line is null)
+                return;
+
+            line.Update(amount, description);
+
+            RecalculateTotlaAmounts();
+        }
+
+        public void DeleteDiscountLine(long lineId)
+        {
+            var line = discountLines.FirstOrDefault(x => x.Id == lineId);
+
+            if (line is null)
+                return;
+
+            discountLines.Remove(line);
+
+            RecalculateTotlaAmounts();
+        }
+
         public void FinalizeCreation()
         {
             RaiseCreatedEvent();
@@ -129,8 +199,10 @@ namespace App.Core.Domain.Treasury.Receipts
         {
             var cashAmount = cashLines.Sum(x => x.Amount);
             var posAmount = posLines.Sum(x => x.Amount);
+            var bankTransferAmount = bankTransferLines.Sum(x => x.Amount);
+            var discountAmount = discountLines.Sum(x => x.Amount);
 
-            TotalAmount = cashAmount + posAmount;
+            TotalAmount = cashAmount + posAmount + bankTransferAmount + discountAmount;
         }
     }
 }

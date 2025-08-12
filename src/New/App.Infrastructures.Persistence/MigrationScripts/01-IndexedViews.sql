@@ -3,13 +3,15 @@
 GO
 
 DROP VIEW IF EXISTS IndexedViews.ItemWarehouseSummaries;
-DROP VIEW IF EXISTS IndexedViews.ItemWarehouseHistories;
+DROP VIEW IF EXISTS IndexedViews.PartySummaries;
 DROP VIEW IF EXISTS IndexedViews.CashDeskSummaries;
 DROP VIEW IF EXISTS IndexedViews.PosSummaries;
-DROP VIEW IF EXISTS IndexedViews.PartySummaries;
+DROP VIEW IF EXISTS IndexedViews.BankAccountSummaries
+DROP VIEW IF EXISTS IndexedViews.ItemWarehouseHistories;
 DROP VIEW IF EXISTS IndexedViews.PartyHistories;
 DROP VIEW IF EXISTS IndexedViews.CashDeskHistories;
 DROP VIEW IF EXISTS IndexedViews.PosHistories;
+DROP VIEW IF EXISTS IndexedViews.BankAccountHistories;
 GO
 
 CREATE OR ALTER VIEW IndexedViews.ItemWarehouseHistories
@@ -162,4 +164,31 @@ SELECT FiscalPeriodId,
 		SUM(Debit) - SUM(Credit) CurrentBalance
 	FROM IndexedViews.PosHistories
 	GROUP BY FiscalPeriodId, PosId
+GO
+
+CREATE OR ALTER VIEW IndexedViews.BankAccountHistories
+WITH SCHEMABINDING
+AS
+SELECT RBL.BankAccountId, 
+	   R.FiscalPeriodId FiscalPeriodId,
+	   R.IssueDate,
+	   RBL.Amount Debit,
+	   CAST(0 AS DECIMAL(19, 4)) Credit,
+	   N'Treasury.Receipt' EntryType,
+	   R.Id EntryReferenceId,  
+	   R.Number EntryReferenceNumber
+	FROM Treasury.ReceiptBankTransferLines RBL
+		INNER JOIN Treasury.Receipts R ON(R.Id = RBL.ReceiptId)
+GO
+
+CREATE OR ALTER VIEW IndexedViews.BankAccountSummaries
+WITH SCHEMABINDING
+AS
+SELECT FiscalPeriodId,
+		BankAccountId, 
+		SUM(Debit) TotalDebit, 
+		SUM(Credit) TotalCredit, 
+		SUM(Debit) - SUM(Credit) CurrentBalance
+	FROM IndexedViews.BankAccountHistories
+	GROUP BY FiscalPeriodId, BankAccountId
 GO

@@ -10,7 +10,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class UpdateReceiptCommand : ICommand
     {
         public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description,
-            int version, List<CashLine> cashLines = null, List<PosLine> posLines = null)
+            int version, List<CashLine> cashLines = null, List<PosLine> posLines = null, List<BankTransferLine> bankTransferLines = null,
+            List<DiscountLine> discountLines = null)
         {
             Id = id;
             Number = number;
@@ -21,6 +22,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             Version = version;
             CashLines = cashLines ?? [];
             PosLines = posLines ?? [];
+            BankTransferLines = bankTransferLines ?? [];    
+            DiscountLines = discountLines ?? [];
         }
 
         public long Id { get; set; }
@@ -33,9 +36,13 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
         public List<CashLine> CashLines { get; set; } = [];
         public List<PosLine> PosLines { get; set; } = [];
+        public List<BankTransferLine> BankTransferLines { get; set; } = [];
+        public List<DiscountLine> DiscountLines { get; set; } = [];
 
         public record CashLine(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
         public record PosLine(long Id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
+        public record BankTransferLine(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
+        public record DiscountLine(long Id, decimal Amount, string Description, ChangeType ChangeType);
     }
 
     public class UpdateReceiptCommandHandler : ApplicationCommandHandler<UpdateReceiptCommand>
@@ -69,6 +76,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             UpdateCashLines(command, receipt);
 
             UpdatePosLines(command, receipt);
+
+            UpdateBankTransferLines(command, receipt);
+
+            UpdateDiscountLines(command, receipt);
 
             receipt.FinalizeUpdate();
 
@@ -105,6 +116,44 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 else if (line.ChangeType == ChangeType.Updated)
                 {
                     receipt.UpdatePosLine(line.Id, line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                }
+                else if (line.ChangeType == ChangeType.Deleted)
+                {
+                    receipt.DeletePosLine(line.Id);
+                }
+            }
+        }
+
+        private static void UpdateBankTransferLines(UpdateReceiptCommand command, Receipt receipt)
+        {
+            foreach (var line in command.BankTransferLines)
+            {
+                if (line.ChangeType == ChangeType.Added)
+                {
+                    receipt.AddBankTransferLine(line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                }
+                else if (line.ChangeType == ChangeType.Updated)
+                {
+                    receipt.UpdateBankTransferLine(line.Id, line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+                }
+                else if (line.ChangeType == ChangeType.Deleted)
+                {
+                    receipt.DeletePosLine(line.Id);
+                }
+            }
+        }
+
+        private static void UpdateDiscountLines(UpdateReceiptCommand command, Receipt receipt)
+        {
+            foreach (var line in command.DiscountLines)
+            {
+                if (line.ChangeType == ChangeType.Added)
+                {
+                    receipt.AddDiscountLine(line.Amount, line.Description);
+                }
+                else if (line.ChangeType == ChangeType.Updated)
+                {
+                    receipt.UpdateDiscountLine(line.Id, line.Amount, line.Description);
                 }
                 else if (line.ChangeType == ChangeType.Deleted)
                 {

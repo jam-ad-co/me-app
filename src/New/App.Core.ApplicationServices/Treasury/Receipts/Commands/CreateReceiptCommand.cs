@@ -8,7 +8,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class CreateReceiptCommand : ICommand<long>
     {
         public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, 
-            List<CashLine> cashLines = null, List<PosLine> posLines = null)
+            List<CashLine> cashLines = null, List<PosLine> posLines = null, List<BankTransferLine> bankTransferLines = null, 
+            List<DiscountLine> discountLines = null )
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
@@ -17,6 +18,8 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             Description = description;
             CashLines = cashLines ?? [];
             PosLines = posLines ?? [];
+            BankTransferLines = bankTransferLines ?? [];
+            DiscountLines = discountLines ?? [];
         }
 
         public long Number { get; set; }
@@ -27,9 +30,13 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
         public List<CashLine> CashLines { get; set; } = [];
         public List<PosLine> PosLines { get; set; } = [];
+        public List<BankTransferLine> BankTransferLines { get; set; } = [];
+        public List<DiscountLine> DiscountLines { get; set; } = [];
 
         public record CashLine(int CashDeskId, decimal Amount, string Description);
         public record PosLine(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
+        public record BankTransferLine(int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
+        public record DiscountLine(decimal Amount, string Description);
     }
 
     public class CreateReceiptCommandHandler : ApplicationCommandHandler<CreateReceiptCommand, long>
@@ -60,6 +67,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             AddPosLines(command, receipt);
 
+            AddBankTransferLines(command, receipt);
+
+            AddDiscountLines(command, receipt);
+
             receipt.FinalizeCreation();
 
             await receiptsRepository.AddAsync(receipt, cancellationToken);
@@ -77,6 +88,18 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         {
             foreach (var line in command.PosLines)
                 receipt.AddPosLine(line.PosId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+        }
+
+        private static void AddBankTransferLines(CreateReceiptCommand command, Receipt receipt)
+        {
+            foreach (var line in command.BankTransferLines)
+                receipt.AddBankTransferLine(line.BankAccountId, line.IssueDate, line.ReferenceNumber, line.Amount, line.Description);
+        }
+
+        private static void AddDiscountLines(CreateReceiptCommand command, Receipt receipt)
+        {
+            foreach (var line in command.DiscountLines)
+                receipt.AddDiscountLine(line.Amount, line.Description);
         }
     }
 }
