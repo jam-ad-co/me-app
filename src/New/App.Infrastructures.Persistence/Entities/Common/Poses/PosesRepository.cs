@@ -1,0 +1,27 @@
+﻿using App.Core.Domain.Common.Poses;
+using App.Framework.DI;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace App.Infrastructures.Persistence.Entities.Common.Poses
+{
+    [ServiceRegistration(serviceType: typeof(IPosesRepository), lifetime: ServiceLifetime.Scoped)]
+    public class PosesRepository : Repository<Pos, int>, IPosesRepository
+    {
+        public PosesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        {
+        }
+
+        public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
+        {
+            return await ApplicationDbContext.Poses
+                .AnyAsync(x => x.Code == code, cancellationToken);
+        }
+
+        public async Task<bool> TerminalNumberExistsAsync(string terminalNumber, CancellationToken cancellationToken = default)
+        {
+            return await ApplicationDbContext.Poses
+                .AnyAsync(x => x.TerminalNumber == terminalNumber, cancellationToken);
+        }
+    }
+}

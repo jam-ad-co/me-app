@@ -22,6 +22,7 @@ using App.Core.Domain.Sales.SalesInvoices;
 using App.Core.Domain.Common.CashDesks;
 using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.Poses;
 
 namespace App.Infrastructures.Persistence
 {
@@ -48,7 +49,7 @@ namespace App.Infrastructures.Persistence
         public DbSet<Party> Parties { get; set; }
         //public DbSet<PartyOpening> PartyOpenings { get; set; }
         //public DbSet<PartySummary> PartySummaries { get; set; }
-        //public DbSet<Pos> Poses { get; set; }
+        public DbSet<Pos> Poses { get; set; }
         //public DbSet<PosOpening> PosOpenings { get; set; }
         //public DbSet<PosSummery> PosSummaries { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }

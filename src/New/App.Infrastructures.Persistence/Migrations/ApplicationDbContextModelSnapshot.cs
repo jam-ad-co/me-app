@@ -96,8 +96,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BankId")
-                        .IsUnique()
-                        .HasDatabaseName("UIX_BankAccounts_BankId");
+                        .HasDatabaseName("IX_BankAccounts_BankId");
 
                     b.HasIndex("Code")
                         .IsUnique()
@@ -435,6 +434,61 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasDatabaseName("IX_Parties_GroupId");
 
                     b.ToTable("Parties", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BankAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("TerminalNumber")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BankAccountId")
+                        .HasDatabaseName("IX_Poses_BankAccountId");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Poses_Code");
+
+                    b.HasIndex("TerminalNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Poses_TerminalNumber");
+
+                    b.ToTable("Poses", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.SaleTypes.SaleType", b =>
@@ -1225,6 +1279,16 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_Parties_Groups_GroupId");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.BankAccounts.BankAccount", null)
+                        .WithMany()
+                        .HasForeignKey("BankAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Poses_BankAccounts_BankAccountId");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>

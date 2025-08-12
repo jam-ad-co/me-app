@@ -95,8 +95,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
                 .HasDatabaseName("UIX_BankAccounts_Title");
 
             builder.HasIndex(x => x.BankId)
-                .IsUnique()
-                .HasDatabaseName("UIX_BankAccounts_BankId");
+                .HasDatabaseName("IX_BankAccounts_BankId");
         }
     }
 }
