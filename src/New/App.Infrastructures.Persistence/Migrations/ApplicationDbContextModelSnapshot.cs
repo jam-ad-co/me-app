@@ -372,6 +372,48 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Items", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Nodes.Node", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Nodes_Type_Code");
+
+                    b.ToTable("Nodes", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
                 {
                     b.Property<int>("Id")
@@ -469,6 +511,11 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<int>("Version")
@@ -1242,6 +1289,23 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_BankAccouonts_Banks_BankId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_BankAccounts_Nodes_Id");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.CashDesks.CashDesk", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_CashDesks_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>
@@ -1374,6 +1438,13 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_Parties_Groups_GroupId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Parties_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
@@ -1384,6 +1455,13 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Poses_BankAccounts_BankAccountId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Poses_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>

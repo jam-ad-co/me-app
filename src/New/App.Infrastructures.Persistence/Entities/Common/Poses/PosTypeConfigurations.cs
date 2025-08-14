@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Common.Poses;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -22,6 +23,10 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
                 .IsUnicode()
                 .HasMaxLength(Pos.CodeMaxLength);
 
+            builder.Property(x => x.Title)
+                .IsRequired()
+                .HasMaxLength(Pos.TitleMaxLength);
+
             builder.Property(x => x.TerminalNumber)
                 .IsRequired()
                 .IsUnicode()
@@ -32,6 +37,12 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
 
             builder.Property(x => x.BankAccountId)
                 .IsRequired();
+
+            builder.HasOne<Node>()
+                .WithMany()
+                .HasForeignKey(x => x.Id)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Poses_Nodes_Id");
 
             builder.HasOne<BankAccount>()
                 .WithMany()

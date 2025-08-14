@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -44,16 +45,21 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
     public class UpdateBankAccountCommandHandler : ApplicationCommandHandler<UpdateBankAccountCommand>
     {
         private readonly IBankAccountsRepository bankAccountsRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public UpdateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository)
+        public UpdateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository,
+            INodesRepository nodesRepository)
         {
             this.bankAccountsRepository = bankAccountsRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task HandleAsync(UpdateBankAccountCommand command, CancellationToken cancellationToken = default)
         {
+            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
             var bankAccount = await bankAccountsRepository.GetAsync(command.Id, cancellationToken);
-            bankAccount.IfNull().Throw<NotFoundException>();
+
+            (node is null || bankAccount is null).IfTrue().Throw<NotFoundException>();
 
             bankAccount.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
@@ -69,10 +75,12 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
                 titleExists.IfTrue().Throw(BankAccountExceptions.BankAccountTitleConflictException());
             }
 
+            node.Update(command.Code, command.Title, command.IsActive);
             bankAccount.Update(command.Code, command.Title, command.BankId, command.BranchName,
                 command.BranchCode, command.Type, command.AccountNumber, command.CardNumber,
                 command.Iban, command.OwnerName, command.IsActive);
 
+            await nodesRepository.UpdateAsync(node, cancellationToken);
             await bankAccountsRepository.UpdateAsync(bankAccount, cancellationToken);
         }
     }

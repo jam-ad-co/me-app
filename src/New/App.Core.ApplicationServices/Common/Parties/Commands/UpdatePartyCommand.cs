@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.Parties;
+﻿using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.Parties;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -35,16 +36,21 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
     public class UpdatePartyCommandHandler : ApplicationCommandHandler<UpdatePartyCommand>
     {
         private readonly IPartiesRepository partiesRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public UpdatePartyCommandHandler(IPartiesRepository partiesRepository)
+        public UpdatePartyCommandHandler(IPartiesRepository partiesRepository,
+            INodesRepository nodesRepository)
         {
             this.partiesRepository = partiesRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task HandleAsync(UpdatePartyCommand command, CancellationToken cancellationToken = default)
         {
+            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
             var party = await partiesRepository.GetAsync(command.Id, cancellationToken);
-            party.IfNull().Throw<NotFoundException>();
+
+            (node is null || party is null).IfTrue().Throw<NotFoundException>();
 
             party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
@@ -54,9 +60,11 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
                 codeExists.IfTrue().Throw(PartyExceptions.PartyCodeConflictException);
             }
 
+            node.Update(command.Code, command.DisplayName, command.IsActive);
             party.Update(command.DisplayName, command.Code, command.GroupId, command.Type, 
                 command.NationalIdentityCode, command.EconomicCode, command.IsActive);
 
+            await nodesRepository.UpdateAsync(node, cancellationToken);
             await partiesRepository.UpdateAsync(party, cancellationToken);
         }
     }

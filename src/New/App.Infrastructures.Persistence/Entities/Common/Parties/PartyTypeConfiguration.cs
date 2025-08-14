@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 using App.Core.Domain.Common.Groups;
+using App.Core.Domain.Common.Nodes;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
@@ -44,6 +45,12 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
 
             builder.Property(x => x.IsActive)
                 .IsRequired();
+
+            builder.HasOne<Node>()
+                .WithMany()
+                .HasForeignKey(x => x.Id)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Parties_Nodes_Id");
 
             builder.HasOne<Group>()
                 .WithMany()

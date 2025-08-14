@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.CashDesks;
+using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -27,16 +28,21 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
     public class UpdateCashDeskCommandHandler : ApplicationCommandHandler<UpdateCashDeskCommand>
     {
         private readonly ICashDesksRepository cashDesksRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public UpdateCashDeskCommandHandler(ICashDesksRepository cashDesksRepository)
+        public UpdateCashDeskCommandHandler(ICashDesksRepository cashDesksRepository,
+            INodesRepository nodesRepository)
         {
             this.cashDesksRepository = cashDesksRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task HandleAsync(UpdateCashDeskCommand command, CancellationToken cancellationToken = default)
         {
+            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
             var cashDesk = await cashDesksRepository.GetAsync(command.Id, cancellationToken);
-            cashDesk.IfNull().Throw<NotFoundException>();
+
+            (node is null || cashDesk is null).IfTrue().Throw<NotFoundException>();
 
             cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
@@ -52,8 +58,10 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
                 codeIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxCodeConflictException);
             }
 
+            node.Update(command.Code, command.Title, command.IsActive);
             cashDesk.Update(command.Code, command.Title, command.IsActive);
 
+            await nodesRepository.UpdateAsync(node, cancellationToken);
             await cashDesksRepository.UpdateAsync(cashDesk, cancellationToken);
         }
     }

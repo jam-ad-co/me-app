@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.Parties;
+﻿using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.Parties;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
@@ -31,10 +32,13 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
     public class CreatePartyCommandHandler : ApplicationCommandHandler<CreatePartyCommand, int>
     {
         private readonly IPartiesRepository partiesRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public CreatePartyCommandHandler(IPartiesRepository partiesRepository)
+        public CreatePartyCommandHandler(IPartiesRepository partiesRepository, 
+            INodesRepository nodesRepository)
         {
             this.partiesRepository = partiesRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task<int> HandleAsync(CreatePartyCommand command, CancellationToken cancellationToken = default)
@@ -42,11 +46,13 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
             var codeIsDuplicate = await partiesRepository.CodeExistsAsync(command.Code, cancellationToken);
             codeIsDuplicate.IfTrue().Throw(PartyExceptions.PartyCodeConflictException);
 
-            var id = await partiesRepository.GenerateNextIdAsync(cancellationToken);
+            var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
 
+            var node = new Node(id, command.Code, command.DisplayName, NodeType.Party, command.IsActive);
             var party = new Party(id, command.DisplayName, command.Code, command.GroupId, command.Type, 
                 command.NationalIdentityCode, command.EconomicCode, command.IsActive);
 
+            await nodesRepository.AddAsync(node, cancellationToken);
             await partiesRepository.AddAsync(party, cancellationToken);
 
             return id;

@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.CashDesks;
+using App.Core.Domain.Common.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -25,6 +26,12 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
                 .IsRequired()
                 .IsUnicode()
                 .HasMaxLength(CashDesk.TitleMaxLength);
+
+            builder.HasOne<Node>()
+                .WithMany()
+                .HasForeignKey(x => x.Id)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_CashDesks_Nodes_Id");
 
             builder.HasIndex(x => x.Code)
                 .IsUnique()

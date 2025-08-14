@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
@@ -39,10 +40,13 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
     public class CreateBankAccountCommandHandler : ApplicationCommandHandler<CreateBankAccountCommand, int>
     {
         private readonly IBankAccountsRepository bankAccountsRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public CreateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository)
+        public CreateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository,
+            INodesRepository nodesRepository)
         {
             this.bankAccountsRepository = bankAccountsRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task<int> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
@@ -53,10 +57,14 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             var titleExists = await bankAccountsRepository.TitleExistsAsync(command.Title, cancellationToken);
             titleExists.IfTrue().Throw(BankAccountExceptions.BankAccountTitleConflictException());
 
-            var id = await bankAccountsRepository.GenerateNextIdAsync(cancellationToken);
+            var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
+            
+            var node = new Node(id, command.Code, command.Title, NodeType.BankAccount, command.IsActive);
+
             var bankAccount = new BankAccount(id, command.Code, command.Title, command.BankId, command.BranchName, command.BranchCode, 
                 command.Type, command.AccountNumber, command.CardNumber, command.Iban, command.OwnerName, command.IsActive);
 
+            await nodesRepository.AddAsync(node, cancellationToken);
             await bankAccountsRepository.AddAsync(bankAccount, cancellationToken);
 
             return id;

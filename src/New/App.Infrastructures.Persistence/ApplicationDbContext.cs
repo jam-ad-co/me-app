@@ -24,6 +24,7 @@ using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.Domain.Common.Nodes;
 
 namespace App.Infrastructures.Persistence
 {
@@ -45,6 +46,7 @@ namespace App.Infrastructures.Persistence
         public DbSet<FiscalPeriod> FiscalPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Item> Items { get; set; }
+        public DbSet<Node> Nodes { get; set; }
         public DbSet<ItemCode> ItemCodes { get; set; }
         public DbSet<ItemUnit> ItemUnits { get; set; }
         public DbSet<Party> Parties { get; set; }

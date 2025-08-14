@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.Poses;
+﻿using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.Poses;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -19,20 +20,27 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
     public class DeletePosCommandHandler : ApplicationCommandHandler<DeletePosCommand>
     {
         private readonly IPosesRepository posesRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public DeletePosCommandHandler(IPosesRepository posesRepository)
+        public DeletePosCommandHandler(IPosesRepository posesRepository,
+            INodesRepository nodesRepository)
         {
             this.posesRepository = posesRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task HandleAsync(DeletePosCommand command, CancellationToken cancellationToken = default)
         {
+            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
             var pos = await posesRepository.GetAsync(command.Id, cancellationToken);
-            pos.IfNull().Throw<NotFoundException>();
+
+            (node is null || pos is null).IfTrue().Throw<NotFoundException>();
 
             pos.Delete();
+            node.Delete();
 
             await posesRepository.RemoveAsync(pos, cancellationToken);
+            await nodesRepository.RemoveAsync(node, cancellationToken);
         }
     }
 }

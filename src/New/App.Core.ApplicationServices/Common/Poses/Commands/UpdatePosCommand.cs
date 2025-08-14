@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.Poses;
+﻿using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.Poses;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -8,10 +9,11 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 {
     public class UpdatePosCommand : ICommand
     {
-        public UpdatePosCommand(int id, string code, string terminalNumber, bool isActive, int bankAccountId, int version)
+        public UpdatePosCommand(int id, string code, string title, string terminalNumber, bool isActive, int bankAccountId, int version)
         {
             Id = id;
             Code = code;
+            Title = title;
             TerminalNumber = terminalNumber;
             IsActive = isActive;
             BankAccountId = bankAccountId;
@@ -20,6 +22,7 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 
         public int Id { get; set; }
         public string Code { get; set; }
+        public string Title { get; set; }
         public string TerminalNumber { get; set; }
         public bool IsActive { get; set; }
         public int BankAccountId { get; set; }
@@ -29,16 +32,21 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
     public class UpdatePosCommandHandler : ApplicationCommandHandler<UpdatePosCommand>
     {
         private readonly IPosesRepository posesRepository;
+        private readonly INodesRepository nodesRepository;
 
-        public UpdatePosCommandHandler(IPosesRepository posesRepository)
+        public UpdatePosCommandHandler(IPosesRepository posesRepository,
+            INodesRepository nodesRepository)
         {
             this.posesRepository = posesRepository;
+            this.nodesRepository = nodesRepository;
         }
 
         public override async Task HandleAsync(UpdatePosCommand command, CancellationToken cancellationToken = default)
         {
+            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
             var pos = await posesRepository.GetAsync(command.Id, cancellationToken);
-            pos.IfNull().Throw<NotFoundException>();
+
+            (node is null || pos is null).IfTrue().Throw<NotFoundException>();
 
             pos.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
@@ -54,7 +62,8 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
                 titleIsDuplicate.IfTrue().Throw(PosExceptions.PosTitleConflictException);
             }
 
-            pos.Update(command.Code, command.TerminalNumber, command.IsActive, command.BankAccountId);
+            node.Update(command.Code, command.Title, command.IsActive);
+            pos.Update(command.Code, command.Title, command.TerminalNumber, command.IsActive, command.BankAccountId);
 
             await posesRepository.UpdateAsync(pos, cancellationToken);
         }
