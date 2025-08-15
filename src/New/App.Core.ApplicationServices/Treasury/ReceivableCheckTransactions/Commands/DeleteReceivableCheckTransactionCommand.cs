@@ -45,7 +45,7 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
             receivableCheckTransaction.Delete();
             
             await receivableCheckRepository.UpdateAsync(receivableCheck, cancellationToken);
-            await receivableCheckTransactionsRepository.UpdateAsync(receivableCheckTransaction, cancellationToken);
+            await receivableCheckTransactionsRepository.RemoveAsync(receivableCheckTransaction, cancellationToken);
         }
     }
 }

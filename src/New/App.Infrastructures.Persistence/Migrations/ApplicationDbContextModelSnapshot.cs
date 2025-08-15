@@ -1200,7 +1200,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<int>("CreditorNodeId")
                         .HasColumnType("int");
 
-                    b.Property<int>("DebtorNpodeId")
+                    b.Property<int>("DebtorNodeId")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -1245,8 +1245,8 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasIndex("CreditorNodeId")
                         .HasDatabaseName("IX_ReceivableCheckTransactions_CreditorNodeId");
 
-                    b.HasIndex("DebtorNpodeId")
-                        .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNpodeId");
+                    b.HasIndex("DebtorNodeId")
+                        .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNodeId");
 
                     b.HasIndex("ReceivableCheckId")
                         .HasDatabaseName("IX_ReceivableCheckTransactions_ReceivableCheckId");
@@ -2188,10 +2188,10 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
                         .WithMany()
-                        .HasForeignKey("DebtorNpodeId")
+                        .HasForeignKey("DebtorNodeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNpodeId");
+                        .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNodeId");
 
                     b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
                         .WithMany()

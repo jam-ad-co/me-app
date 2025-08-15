@@ -12,12 +12,13 @@ namespace App.Core.Domain.Treasury.ReceivableCheckBankings
         }
 
         public ReceivableCheckTransaction(long id, long number, string secondaryNumber, long receivableCheckId, 
-            ReceivableCheckTransactionType type, int debtorNpodeId, int creditorNodeId, DateOnly issueDate, 
+            ReceivableCheckTransactionType type, int debtorNodeId, int creditorNodeId, DateOnly issueDate, 
             string description, short fiscalPeriodId)
         {
+            Id = id;
             ReceivableCheckId = receivableCheckId;
             Type = type;
-            DebtorNpodeId = debtorNpodeId;
+            DebtorNodeId = debtorNodeId;
             CreditorNodeId = creditorNodeId;
             Number = number;
             SecondaryNumber = secondaryNumber;
@@ -32,7 +33,7 @@ namespace App.Core.Domain.Treasury.ReceivableCheckBankings
         public string SecondaryNumber { get; private set; }
         public  long ReceivableCheckId { get; private set; }
         public ReceivableCheckTransactionType Type { get; private set; }
-        public int DebtorNpodeId { get; private set; }
+        public int DebtorNodeId { get; private set; }
         public int CreditorNodeId { get; private set; }
         public DateOnly IssueDate { get; private set; }
         public string Description { get; private set; }

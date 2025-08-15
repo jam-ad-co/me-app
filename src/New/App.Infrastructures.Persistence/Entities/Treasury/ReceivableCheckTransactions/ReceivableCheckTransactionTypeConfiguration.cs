@@ -30,7 +30,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTrans
             builder.Property(x => x.ReceivableCheckId)
                 .IsRequired();
 
-            builder.Property(x => x.DebtorNpodeId)
+            builder.Property(x => x.DebtorNodeId)
                 .IsRequired();
 
             builder.Property(x => x.CreditorNodeId)
@@ -59,9 +59,9 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTrans
 
             builder.HasOne<Node>()
                 .WithMany()
-                .HasForeignKey(x => x.DebtorNpodeId)
+                .HasForeignKey(x => x.DebtorNodeId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNpodeId");
+                .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNodeId");
 
             builder.HasOne<Node>()
                 .WithMany()
@@ -81,8 +81,8 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTrans
             builder.HasIndex(x => x.ReceivableCheckId)
                 .HasDatabaseName("IX_ReceivableCheckTransactions_ReceivableCheckId");
 
-            builder.HasIndex(x => x.DebtorNpodeId)
-                .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNpodeId");
+            builder.HasIndex(x => x.DebtorNodeId)
+                .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNodeId");
 
             builder.HasIndex(x => x.CreditorNodeId)
                 .HasDatabaseName("IX_ReceivableCheckTransactions_CreditorNodeId");

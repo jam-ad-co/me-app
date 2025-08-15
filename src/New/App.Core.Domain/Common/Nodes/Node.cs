@@ -42,13 +42,4 @@ namespace App.Core.Domain.Common.Nodes
             RaiseDeletedEvent();
         }
     }
-
-    public enum NodeType 
-    {
-        CashDesk,
-        BankAccount,
-        Pos,
-        Party,
-        CostCenter
-    }
 }

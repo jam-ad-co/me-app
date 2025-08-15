@@ -76,11 +76,14 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
             else if (command.Type == ReceivableCheckTransactionType.ReturnEndorsement)
                 ReturnEndorsement(command, receivableCheck, debtorNode, id);
             else
-                BusinessException.Create("عملیات انتخاب شده پیاده سازی نشده است.");
+                throw BusinessException.Create("عملیات انتخاب شده پیاده سازی نشده است.");
 
-            var receivableCheckBanking = new ReceivableCheckTransaction(id, command.Number, command.SecondaryNumber,
+            var receivableCheckTransaction = new ReceivableCheckTransaction(id, command.Number, command.SecondaryNumber,
                 command.ReceivableCheckId, command.Type, command.DebtorNodeId, creditorNodeId, command.IssueDate,
                 command.Description, FiscalPeriodId);
+
+            await receivableCheckTransactionsRepository.AddAsync(receivableCheckTransaction, cancellationToken);
+            await receivableCheckRepository.UpdateAsync(receivableCheck, cancellationToken);
 
             return id;
         }
@@ -97,7 +100,7 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
         {
             if (receivableCheck.State is ReceivableCheckState.Deposited && debtorNode.Type is not NodeType.BankAccount)
                 throw ReceivableCheckTransactionExceptions.InvalidDebtorNodeException(ReceivableCheckTransactionType.Clear, NodeType.BankAccount);
-            else if (debtorNode.Type is NodeType.BankAccount or NodeType.CashDesk)
+            else if (debtorNode.Type is not NodeType.BankAccount or NodeType.CashDesk)
                 throw ReceivableCheckTransactionExceptions.InvalidDebtorNodeException(ReceivableCheckTransactionType.Clear, NodeType.BankAccount, NodeType.CashDesk);
 
             receivableCheck.Clear(id, command.DebtorNodeId, command.IssueDate);
