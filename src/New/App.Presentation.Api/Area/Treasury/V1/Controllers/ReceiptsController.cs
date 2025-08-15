@@ -27,8 +27,8 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
             foreach (var item in request.Discounts)
                 command.Discounts.Add(new(item.Amount, item.Description));
 
-            foreach (var item in request.Cheques)
-                command.Cheques.Add(new(item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode, 
+            foreach (var item in request.Checks)
+                command.Checks.Add(new(item.CashDeskId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode, 
                     item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
@@ -54,8 +54,8 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
             foreach (var item in request.Discounts)
                 command.DiscountLines.Add(new(item.Id, item.Amount, item.Description, item.ChangeType));
 
-            foreach (var item in request.Cheques)
-                command.Cheques.Add(new(item.Id, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode,
+            foreach (var item in request.Checks)
+                command.Checks.Add(new(item.Id, item.CashDeskId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode,
                     item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description, item.ChangeType));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);

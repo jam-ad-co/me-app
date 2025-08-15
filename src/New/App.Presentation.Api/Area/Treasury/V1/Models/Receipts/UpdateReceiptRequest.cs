@@ -15,13 +15,13 @@ namespace App.Presentation.Api.Area.Treasury.V1.Models.Receipts
         public List<PosTransaction> PosTransactions { get; set; } = [];
         public List<BankTransfer> BankTransfers { get; set; } = [];
         public List<Discount> Discounts { get; set; } = [];
-        public List<Cheque> Cheques { get; set; } = [];
+        public List<Check> Checks { get; set; } = [];
 
         public record Cash(long id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
         public record PosTransaction(long id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
         public record BankTransfer(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
         public record Discount(long Id, decimal Amount, string Description, ChangeType ChangeType);
-        public record Cheque(long Id, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode,
+        public record Check(long Id, int CashDeskId, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode,
             string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description, ChangeType ChangeType);
     }
 }

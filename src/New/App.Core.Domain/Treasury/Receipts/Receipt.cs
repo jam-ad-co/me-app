@@ -11,7 +11,7 @@ namespace App.Core.Domain.Treasury.Receipts
         private List<ReceiptPosTransaction> posTransactions = [];
         private List<ReceiptBankTransfer> bankTransfers = [];
         private List<ReceiptDiscount> discounts = [];
-        private List<ReceiptCheque> cheques = [];
+        private List<ReceiptCheck> checks = [];
 
         public Receipt(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, 
             short fiscalPeriodId, string description)
@@ -38,7 +38,7 @@ namespace App.Core.Domain.Treasury.Receipts
         public IReadOnlyCollection<ReceiptPosTransaction> PosTransactions => posTransactions;
         public IReadOnlyCollection<ReceiptBankTransfer> BankTransfers => bankTransfers;
         public IReadOnlyCollection<ReceiptDiscount> Discounts => discounts;
-        public IReadOnlyCollection<ReceiptCheque> Cheques => cheques;
+        public IReadOnlyCollection<ReceiptCheck> Checks => checks;
 
         public void Update(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description)
         {
@@ -187,34 +187,34 @@ namespace App.Core.Domain.Treasury.Receipts
             RecalculateTotlaAmounts();
         }
 
-        public void AddCheque(long receivableChequeId, decimal amount, string description) 
+        public void AddCheck(long receivableCheckId, int cashDeskId, decimal amount, string description) 
         {
-            var cheque = new ReceiptCheque(Id, receivableChequeId, amount, description);
-            cheques.Add(cheque);
+            var Check = new ReceiptCheck(Id, cashDeskId, receivableCheckId, amount, description);
+            checks.Add(Check);
 
             RecalculateTotlaAmounts();
         }
 
-        public void UpdateCheque(long entryId, decimal amount, string description)
+        public void UpdateCheck(long entryId, int cashDeskId, decimal amount, string description)
         {
-            var cheque = cheques.FirstOrDefault(x => x.Id == entryId);
+            var check = checks.FirstOrDefault(x => x.Id == entryId);
 
-            if (cheque is null)
+            if (check is null)
                 return;
 
-            cheque.Update(amount, description);
+            check.Update(cashDeskId, amount, description);
 
             RecalculateTotlaAmounts();
         }
 
-        public void DeleteCheque(long entryId)
+        public void DeleteCheck(long entryId)
         {
-            var cheque = cheques.FirstOrDefault(x => x.Id == entryId);
+            var check = checks.FirstOrDefault(x => x.Id == entryId);
 
-            if (cheque is null)
+            if (check is null)
                 return;
 
-            cheques.Remove(cheque);
+            checks.Remove(check);
 
             RecalculateTotlaAmounts();
         }
@@ -235,9 +235,9 @@ namespace App.Core.Domain.Treasury.Receipts
             var posAmount = posTransactions.Sum(x => x.Amount);
             var bankTransferAmount = bankTransfers.Sum(x => x.Amount);
             var discountAmount = discounts.Sum(x => x.Amount);
-            var chequeAmount = cheques.Sum(x => x.Amount);
+            var CheckAmount = Checks.Sum(x => x.Amount);
 
-            TotalAmount = cashAmount + posAmount + bankTransferAmount + discountAmount + chequeAmount;
+            TotalAmount = cashAmount + posAmount + bankTransferAmount + discountAmount + CheckAmount;
         }
     }
 }

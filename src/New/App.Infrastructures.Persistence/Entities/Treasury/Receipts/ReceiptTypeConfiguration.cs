@@ -4,7 +4,7 @@ using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.Receipts;
-using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.Domain.Treasury.ReceivableChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -211,36 +211,48 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                     .HasMaxLength(ReceiptBankTransfer.DescriptionMaxLength);
             });
 
-            builder.OwnsMany(x => x.Cheques, cheque =>
+            builder.OwnsMany(x => x.Checks, Check =>
             {
-                cheque.ToTable(nameof(ApplicationDbContext.ReceiptCheques), Schemas.Treasury);
+                Check.ToTable(nameof(ApplicationDbContext.ReceiptChecks), Schemas.Treasury);
 
-                cheque.WithOwner()
+                Check.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
-                    .HasConstraintName("FK_ReceiptCheques_Receipts_ReceiptId");
+                    .HasConstraintName("FK_ReceiptChecks_Receipts_ReceiptId");
 
-                cheque.HasKey(x => x.Id);
+                Check.HasKey(x => x.Id);
 
-                cheque.Property(x => x.ReceivableChequeId)
+                Check.Property(x => x.CashDeskId)
                     .IsRequired();
 
-                cheque.Property(x => x.Amount)
+                Check.Property(x => x.ReceivableCheckId)
+                    .IsRequired();
+
+                Check.Property(x => x.Amount)
                     .IsRequired()
                     .HasColumnType(ColumnTypes.Money);
 
-                cheque.Property(x => x.Description)
+                Check.Property(x => x.Description)
                     .IsRequired()
                     .IsUnicode()
-                    .HasMaxLength(ReceiptCheque.DescriptionMaxLength);
+                    .HasMaxLength(ReceiptCheck.DescriptionMaxLength);
 
-                cheque.HasOne<ReceivableCheque>()
+                Check.HasOne<CashDesk>()
                     .WithMany()
-                    .HasForeignKey(x => x.ReceivableChequeId)
+                    .HasForeignKey(x => x.CashDeskId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ReceiptCheques_ReceivableCheques_ReceivableChequeId");
+                    .HasConstraintName("FK_ReceiptChecks_CashDesks_CashDeskId");
 
-                cheque.HasIndex(x => x.ReceivableChequeId)
-                    .HasDatabaseName("IX_ReceiptCheques_ReceivableChequeId");
+                Check.HasIndex(x => x.CashDeskId)
+                    .HasDatabaseName("IX_ReceiptChecks_CashDeskId");
+
+                Check.HasOne<ReceivableCheck>()
+                    .WithMany()
+                    .HasForeignKey(x => x.ReceivableCheckId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_ReceiptChecks_ReceivableChecks_ReceivableCheckId");
+
+                Check.HasIndex(x => x.ReceivableCheckId)
+                    .HasDatabaseName("IX_ReceiptChecks_ReceivableCheckId");
             });
         }
     }

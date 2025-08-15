@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250812181946_Zero")]
+    [Migration("20250815161318_Zero")]
     partial class Zero
     {
         /// <inheritdoc />
@@ -375,6 +375,48 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Items", "Common");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Common.Nodes.Node", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Nodes_Type_Code");
+
+                    b.ToTable("Nodes", "Common");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Common.Parties.Party", b =>
                 {
                     b.Property<int>("Id")
@@ -472,6 +514,11 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<int>("Version")
@@ -1142,7 +1189,78 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Receipts", "Treasury");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableCheques.ReceivableCheque", b =>
+            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableCheckBankings.ReceivableCheckTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("CreditorNodeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DebtorNpodeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<short>("FiscalPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ReceivableCheckId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SecondaryNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreditorNodeId")
+                        .HasDatabaseName("IX_ReceivableCheckTransactions_CreditorNodeId");
+
+                    b.HasIndex("DebtorNpodeId")
+                        .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNpodeId");
+
+                    b.HasIndex("ReceivableCheckId")
+                        .HasDatabaseName("IX_ReceivableCheckTransactions_ReceivableCheckId");
+
+                    b.HasIndex("FiscalPeriodId", "Number")
+                        .HasDatabaseName("UIX_ReceivableCheckTransactions_FiscalPeriodId_Number");
+
+                    b.ToTable("ReceivableCheckTransactions", "Treasury");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableChecks.ReceivableCheck", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
@@ -1207,6 +1325,9 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<int>("PartyId")
                         .HasColumnType("int");
 
+                    b.Property<long>("ReceiptId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("SecondaryNumber")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -1219,7 +1340,13 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(64)");
 
-                    b.Property<int>("State")
+                    b.Property<short>("State")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("StateIssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("StateNodeId")
                         .HasColumnType("int");
 
                     b.Property<int>("Version")
@@ -1229,12 +1356,21 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BankId")
-                        .HasDatabaseName("IX_ReceivableCheque_BankId");
+                        .HasDatabaseName("IX_ReceivableChecks_BankId");
+
+                    b.HasIndex("Number")
+                        .HasDatabaseName("UIX_ReceivableChecks_Number");
 
                     b.HasIndex("PartyId")
-                        .HasDatabaseName("IX_ReceivableCheque_PartyId");
+                        .HasDatabaseName("IX_ReceivableChecks_PartyId");
 
-                    b.ToTable("ReceivableCheques", "Treasury");
+                    b.HasIndex("ReceiptId")
+                        .HasDatabaseName("IX_ReceivableChecks_ReceiptId");
+
+                    b.HasIndex("StateNodeId")
+                        .HasDatabaseName("IX_ReceivableChecks_StateNodeId");
+
+                    b.ToTable("ReceivableChecks", "Treasury");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.BankAccounts.BankAccount", b =>
@@ -1245,6 +1381,23 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_BankAccouonts_Banks_BankId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_BankAccounts_Nodes_Id");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.CashDesks.CashDesk", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_CashDesks_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>
@@ -1377,6 +1530,13 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_Parties_Groups_GroupId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Parties_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
@@ -1387,6 +1547,13 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Poses_BankAccounts_BankAccountId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Poses_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>
@@ -1861,7 +2028,7 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasConstraintName("FK_ReceiptCashes_Receipts_ReceiptId");
                         });
 
-                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptCheque", "Cheques", b1 =>
+                    b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptCheck", "Checks", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1872,6 +2039,9 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.Property<decimal>("Amount")
                                 .HasColumnType("decimal(19, 4)");
 
+                            b1.Property<int>("CashDeskId")
+                                .HasColumnType("int");
+
                             b1.Property<string>("Description")
                                 .IsRequired()
                                 .HasMaxLength(1024)
@@ -1881,28 +2051,38 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.Property<long>("ReceiptId")
                                 .HasColumnType("bigint");
 
-                            b1.Property<long>("ReceivableChequeId")
+                            b1.Property<long>("ReceivableCheckId")
                                 .HasColumnType("bigint");
 
                             b1.HasKey("Id");
 
+                            b1.HasIndex("CashDeskId")
+                                .HasDatabaseName("IX_ReceiptChecks_CashDeskId");
+
                             b1.HasIndex("ReceiptId");
 
-                            b1.HasIndex("ReceivableChequeId")
-                                .HasDatabaseName("IX_ReceiptCheques_ReceivableChequeId");
+                            b1.HasIndex("ReceivableCheckId")
+                                .HasDatabaseName("IX_ReceiptChecks_ReceivableCheckId");
 
-                            b1.ToTable("ReceiptCheques", "Treasury");
+                            b1.ToTable("ReceiptChecks", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Common.CashDesks.CashDesk", null)
+                                .WithMany()
+                                .HasForeignKey("CashDeskId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_ReceiptChecks_CashDesks_CashDeskId");
 
                             b1.WithOwner()
                                 .HasForeignKey("ReceiptId")
-                                .HasConstraintName("FK_ReceiptCheques_Receipts_ReceiptId");
+                                .HasConstraintName("FK_ReceiptChecks_Receipts_ReceiptId");
 
-                            b1.HasOne("App.Core.Domain.Treasury.ReceivableCheques.ReceivableCheque", null)
+                            b1.HasOne("App.Core.Domain.Treasury.ReceivableChecks.ReceivableCheck", null)
                                 .WithMany()
-                                .HasForeignKey("ReceivableChequeId")
+                                .HasForeignKey("ReceivableCheckId")
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired()
-                                .HasConstraintName("FK_ReceiptCheques_ReceivableCheques_ReceivableChequeId");
+                                .HasConstraintName("FK_ReceiptChecks_ReceivableChecks_ReceivableCheckId");
                         });
 
                     b.OwnsMany("App.Core.Domain.Treasury.Receipts.ReceiptDiscount", "Discounts", b1 =>
@@ -1993,28 +2173,123 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Navigation("Cashes");
 
-                    b.Navigation("Cheques");
+                    b.Navigation("Checks");
 
                     b.Navigation("Discounts");
 
                     b.Navigation("PosTransactions");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableCheques.ReceivableCheque", b =>
+            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableCheckBankings.ReceivableCheckTransaction", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("CreditorNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_CreditorNodeId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("DebtorNpodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNpodeId");
+
+                    b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FiscalPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceivableCheckTransactions_FiscalPeriods_FiscalPeriodId");
+
+                    b.HasOne("App.Core.Domain.Treasury.ReceivableChecks.ReceivableCheck", null)
+                        .WithMany()
+                        .HasForeignKey("ReceivableCheckId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceivableCheckTransactions_ReceivableChecks_ReceivableCheckId");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Treasury.ReceivableChecks.ReceivableCheck", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.Banks.Bank", null)
                         .WithMany()
                         .HasForeignKey("BankId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_ReceivableCheques_Banks_BankId");
+                        .HasConstraintName("FK_ReceivableChecks_Banks_BankId");
 
                     b.HasOne("App.Core.Domain.Common.Parties.Party", null)
                         .WithMany()
                         .HasForeignKey("PartyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_ReceivableCheques_Parties_PartyId");
+                        .HasConstraintName("FK_ReceivableChecks_Parties_PartyId");
+
+                    b.HasOne("App.Core.Domain.Treasury.Receipts.Receipt", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceivableChecks_Receipts_ReceiptId");
+
+                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                        .WithMany()
+                        .HasForeignKey("StateNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceivableChecks_Nodes_StateNodeId");
+
+                    b.OwnsMany("App.Core.Domain.Treasury.ReceivableChecks.ReceivableCheckHistory", "Histories", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<DateTime>("IssueDate")
+                                .HasColumnType("date");
+
+                            b1.Property<int>("NodeId")
+                                .HasColumnType("int");
+
+                            b1.Property<long>("ReceivableCheckId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<long>("ReferenceId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<short>("ReferenceType")
+                                .HasColumnType("smallint");
+
+                            b1.Property<short>("State")
+                                .HasColumnType("smallint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("NodeId")
+                                .HasDatabaseName("IX_ReceivableCheckHistories_NodeId");
+
+                            b1.HasIndex("ReceivableCheckId")
+                                .HasDatabaseName("IX_ReceivableCheckHistories_ReceivableCheckId");
+
+                            b1.ToTable("ReceivableCheckHistories", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Common.Nodes.Node", null)
+                                .WithMany()
+                                .HasForeignKey("NodeId")
+                                .OnDelete(DeleteBehavior.Cascade)
+                                .IsRequired()
+                                .HasConstraintName("FK_ReceivableCheckHistories_Nodes_Node");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceivableCheckId")
+                                .HasConstraintName("FK_ReceivableCheckHistories_ReceivableChecks_ReceivableCheckId");
+                        });
+
+                    b.Navigation("Histories");
                 });
 #pragma warning restore 612, 618
         }

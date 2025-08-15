@@ -1,8 +1,8 @@
 ﻿using App.Framework.Extensions.Enums;
 
-namespace App.Core.Domain.Treasury.ReceivableCheques
+namespace App.Core.Domain.Treasury.ReceivableChecks
 {
-    public enum ReceivableChequeState
+    public enum ReceivableCheckState
     {
         [Title("نزد صندوق")]
         Received = 1,
@@ -10,14 +10,14 @@ namespace App.Core.Domain.Treasury.ReceivableCheques
         [Title("واگذار شده به بانک")]
         Deposited = 2,
 
-        [Title("خرج شده")]
+        [Title("واگذار شده به غیر")]
         Endorsed = 3,
 
         [Title("وصول شده")]
-        Collected = 4,
+        Cleared = 4,
 
         [Title("واخواست شده")]
-        Protested = 5,
+        Dishonored = 5,
 
         [Title("مسترد شده")]
         Returned = 6

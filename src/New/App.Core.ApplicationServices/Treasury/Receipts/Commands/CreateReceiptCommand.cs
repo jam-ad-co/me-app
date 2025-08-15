@@ -1,5 +1,5 @@
 ﻿using App.Core.Domain.Treasury.Receipts;
-using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.Domain.Treasury.ReceivableChecks;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
@@ -10,7 +10,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     {
         public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, 
             List<Cash> cashes = null, List<PosTransaction> posTransactions = null, List<BankTransfer> bankTransfers = null, 
-            List<Discount> discounts = null, List<Cheque> cheques = null)
+            List<Discount> discounts = null, List<Check> Checks = null)
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
@@ -21,7 +21,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             PosTransactions = posTransactions ?? [];
             BankTransfers = bankTransfers ?? [];
             Discounts = discounts ?? [];
-            Cheques = cheques ?? [];
+            Checks = Checks ?? [];
         }
 
         public long Number { get; set; }
@@ -34,26 +34,26 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public List<PosTransaction> PosTransactions { get; set; } = [];
         public List<BankTransfer> BankTransfers { get; set; } = [];
         public List<Discount> Discounts { get; set; } = [];
-        public List<Cheque> Cheques { get; set; } = [];
+        public List<Check> Checks { get; set; } = [];
 
         public record Cash(int CashDeskId, decimal Amount, string Description);
         public record PosTransaction(int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
         public record BankTransfer(int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description);
         public record Discount(decimal Amount, string Description);
-        public record Cheque(short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode, 
+        public record Check(int CashDeskId, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode, 
             string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description);
     }
 
     public class CreateReceiptCommandHandler : ApplicationCommandHandler<CreateReceiptCommand, long>
     {
         private readonly IReceiptsRepository receiptsRepository;
-        private readonly IReceivableChequeRepository receivableChequeRepository;
+        private readonly IReceivableChecksRepository receivableCheckRepository;
 
         public CreateReceiptCommandHandler(IReceiptsRepository receiptsRepository,
-            IReceivableChequeRepository receivableChequeRepository)
+            IReceivableChecksRepository receivableCheckRepository)
         {
             this.receiptsRepository = receiptsRepository;
-            this.receivableChequeRepository = receivableChequeRepository;
+            this.receivableCheckRepository = receivableCheckRepository;
         }
 
         public async override Task<long> HandleAsync(CreateReceiptCommand command, CancellationToken cancellationToken = default)
@@ -79,7 +79,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             AddDiscounts(command, receipt);
 
-            await AddChequesAsync(command, receipt, cancellationToken);
+            await AddChecksAsync(command, receipt, cancellationToken);
 
             receipt.FinalizeCreation();
 
@@ -112,19 +112,19 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 receipt.AddDiscount(item.Amount, item.Description);
         }
 
-        private async Task AddChequesAsync(CreateReceiptCommand command, Receipt receipt, CancellationToken cancellationToken)
+        private async Task AddChecksAsync(CreateReceiptCommand command, Receipt receipt, CancellationToken cancellationToken)
         {
-            foreach (var item in command.Cheques) 
+            foreach (var item in command.Checks) 
             {
-                var id = await receivableChequeRepository.GenerateNextIdAsync(cancellationToken);
+                var id = await receivableCheckRepository.GenerateNextIdAsync(cancellationToken);
 
-                var receivableCheque = new ReceivableCheque(id, receipt.PartyId, item.BankId, item.Number, item.SecondaryNumber, 
-                    item.Serial, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, 
-                    item.Description);
+                var receivableCheck = new ReceivableCheck(id, receipt.Id, receipt.PartyId, item.CashDeskId, item.BankId, item.Number, 
+                    item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, 
+                    item.DueDate, receipt.IssueDate, item.Amount, item.Description);
 
-                await receivableChequeRepository.AddAsync(receivableCheque);
+                await receivableCheckRepository.AddAsync(receivableCheck);
 
-                receipt.AddCheque(id, item.Amount, item.Description);
+                receipt.AddCheck(id, item.CashDeskId, item.Amount, item.Description);
             }
         }
     }

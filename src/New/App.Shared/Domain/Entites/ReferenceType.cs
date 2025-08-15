@@ -1,6 +1,6 @@
 ﻿namespace App.Shared.Domain.Entites
 {
-    public enum EntryType
+    public enum ReferenceType
     {
         Bank,
         Party,
@@ -15,6 +15,7 @@
         SaleInvoice,
         PurchaseInvoice,
         Receipt,
+        ReceivableCheckTransaction,
         Payment
     }
 }

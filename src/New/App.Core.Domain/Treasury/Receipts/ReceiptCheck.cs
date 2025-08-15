@@ -2,29 +2,32 @@
 
 namespace App.Core.Domain.Treasury.Receipts
 {
-    public class ReceiptCheque : Entity<long> 
+    public class ReceiptCheck : Entity<long> 
     {
         public const int DescriptionMaxLength = 1024;
 
-        private ReceiptCheque()
+        private ReceiptCheck()
         {
         }
 
-        public ReceiptCheque(long receiptId, long receivableChequeId, decimal amount, string description)
+        public ReceiptCheck(long receiptId, int cashDeskId, long receivableCheckId, decimal amount, string description)
         {
             ReceiptId = receiptId;
-            ReceivableChequeId = receivableChequeId;
+            CashDeskId = cashDeskId;
+            ReceivableCheckId = receivableCheckId;
             Amount = amount;
             Description = description;
         }
 
         public long ReceiptId { get; private set; }
-        public long ReceivableChequeId { get; private set; }
+        public int CashDeskId { get; private set; }
+        public long ReceivableCheckId { get; private set; }
         public decimal Amount { get; private set; }
         public string Description { get; private set; }
 
-        public void Update(decimal amount, string description)
+        public void Update(int cashDeskId, decimal amount, string description)
         {
+            CashDeskId = cashDeskId;
             Amount = amount;
             Description = description;
         }

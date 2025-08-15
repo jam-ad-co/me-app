@@ -1,5 +1,5 @@
 ﻿using App.Core.Domain.Treasury.Receipts;
-using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.Domain.Treasury.ReceivableChecks;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -12,7 +12,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     {
         public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, int version, 
             List<Cash> cashes = null, List<PosTransaction> posTransactions = null, List<BankTransfer> bankTransfers = null,
-            List<Discount> discounts = null, List<Cheque> cheques = null)
+            List<Discount> discounts = null, List<Check> Checks = null)
         {
             Id = id;
             Number = number;
@@ -25,7 +25,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             PosLines = posTransactions ?? [];
             BankTransferLines = bankTransfers ?? [];    
             DiscountLines = discounts ?? [];
-            Cheques = cheques ?? [];
+            Checks = Checks ?? [];
         }
 
         public long Id { get; set; }
@@ -40,26 +40,26 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public List<PosTransaction> PosLines { get; set; } = [];
         public List<BankTransfer> BankTransferLines { get; set; } = [];
         public List<Discount> DiscountLines { get; set; } = [];
-        public List<Cheque> Cheques { get; set; } = [];
+        public List<Check> Checks { get; set; } = [];
 
         public record Cash(long Id, int CashDeskId, decimal Amount, string Description, ChangeType ChangeType);
         public record PosTransaction(long Id, int PosId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
         public record BankTransfer(long Id, int BankAccountId, DateOnly IssueDate, string ReferenceNumber, decimal Amount, string Description, ChangeType ChangeType);
         public record Discount(long Id, decimal Amount, string Description, ChangeType ChangeType);
-        public record Cheque(long Id, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode, 
+        public record Check(long Id, int CashDeskId, short BankId, string Number, string SecondaryNumber, string Serial, string BranchTitle, string BranchCode, 
             string AccountNumber, string AccountOwner, DateOnly DueDate, decimal Amount, string Description, ChangeType ChangeType);
     }
 
     public class UpdateReceiptCommandHandler : ApplicationCommandHandler<UpdateReceiptCommand>
     {
         private readonly IReceiptsRepository receiptsRepository;
-        private readonly IReceivableChequeRepository receivableChequeRepository;
+        private readonly IReceivableChecksRepository receivableCheckRepository;
 
         public UpdateReceiptCommandHandler(IReceiptsRepository receiptsRepository,
-            IReceivableChequeRepository receivableChequeRepository)
+            IReceivableChecksRepository receivableCheckRepository)
         {
             this.receiptsRepository = receiptsRepository;
-            this.receivableChequeRepository = receivableChequeRepository;
+            this.receivableCheckRepository = receivableCheckRepository;
         }
 
         public async override Task HandleAsync(UpdateReceiptCommand command, CancellationToken cancellationToken = default)
@@ -89,7 +89,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             UpdateDiscounts(command, receipt);
 
-            await UpdateChequesAsync(command, receipt, cancellationToken);
+            await UpdateChecksAsync(command, receipt, cancellationToken);
 
             receipt.FinalizeUpdate();
 
@@ -172,44 +172,43 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             }
         }
 
-        private async Task UpdateChequesAsync(UpdateReceiptCommand command, Receipt receipt, CancellationToken cancellationToken)
+        private async Task UpdateChecksAsync(UpdateReceiptCommand command, Receipt receipt, CancellationToken cancellationToken)
         {
-            foreach (var item in command.Cheques)
+            foreach (var item in command.Checks)
             {
                 if (item.ChangeType == ChangeType.Added)
                 {
-                    var id = await receivableChequeRepository.GenerateNextIdAsync(cancellationToken);
+                    var id = await receivableCheckRepository.GenerateNextIdAsync(cancellationToken);
 
-                    var receivableCheque = new ReceivableCheque(id, receipt.PartyId, item.BankId, item.Number, item.SecondaryNumber,
-                        item.Serial, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount,
-                        item.Description);
+                    var receivableCheck = new ReceivableCheck(id, receipt.Id, receipt.PartyId, item.CashDeskId, item.BankId, item.Number, 
+                        item.SecondaryNumber, item.Serial, item.BranchTitle, item.BranchCode, item.AccountNumber, item.AccountOwner, 
+                        item.DueDate, receipt.IssueDate, item.Amount,item.Description);
 
-                    await receivableChequeRepository.AddAsync(receivableCheque);
+                    await receivableCheckRepository.AddAsync(receivableCheck);
 
-                    receipt.AddCheque(id, item.Amount, item.Description);
+                    receipt.AddCheck(id, item.CashDeskId, item.Amount, item.Description);
                 }
                 else if (item.ChangeType == ChangeType.Updated)
                 {
-                    var receiptCheque = receipt.Cheques.FirstOrDefault(x => x.Id == item.Id);
-                    var receivableCheque = await receivableChequeRepository.GetAsync(receiptCheque.ReceivableChequeId, cancellationToken);
+                    var receiptCheck = receipt.Checks.FirstOrDefault(x => x.Id == item.Id);
+                    var receivableCheck = await receivableCheckRepository.GetAsync(receiptCheck.ReceivableCheckId, cancellationToken);
 
-                    receivableCheque.Update(receipt.PartyId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle,
-                        item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, item.Amount, item.Description);
+                    receivableCheck.Update(receipt.PartyId, item.CashDeskId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle,
+                        item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, receipt.IssueDate, item.Amount, item.Description);
 
-                    await receivableChequeRepository.UpdateAsync(receivableCheque, cancellationToken);
+                    await receivableCheckRepository.UpdateAsync(receivableCheck, cancellationToken);
 
-                    receipt.UpdateCheque(item.Id, item.Amount, item.Description);
-
+                    receipt.UpdateCheck(item.Id, item.CashDeskId, item.Amount, item.Description);
                 }
                 else if (item.ChangeType == ChangeType.Deleted)
                 {
-                    var receiptCheque = receipt.Cheques.FirstOrDefault(x => x.Id == item.Id);
-                    var receivableCheque = await receivableChequeRepository.GetAsync(receiptCheque.ReceivableChequeId, cancellationToken);
+                    var receiptCheck = receipt.Checks.FirstOrDefault(x => x.Id == item.Id);
+                    var receivableCheck = await receivableCheckRepository.GetAsync(receiptCheck.ReceivableCheckId, cancellationToken);
 
-                    receivableCheque.Delete();
-                    await receivableChequeRepository.RemoveAsync(receivableCheque, cancellationToken);
+                    receivableCheck.Delete();
+                    await receivableCheckRepository.RemoveAsync(receivableCheck, cancellationToken);
 
-                    receipt.DeleteCheque(item.Id);
+                    receipt.DeleteCheck(item.Id);
                 }
             }
         }

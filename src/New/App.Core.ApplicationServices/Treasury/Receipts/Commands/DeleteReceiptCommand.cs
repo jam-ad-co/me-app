@@ -1,5 +1,5 @@
 ﻿using App.Core.Domain.Treasury.Receipts;
-using App.Core.Domain.Treasury.ReceivableCheques;
+using App.Core.Domain.Treasury.ReceivableChecks;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -20,13 +20,13 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
     public class DeleteReceiptCommandHandler : ApplicationCommandHandler<DeleteReceiptCommand>
     {
         private readonly IReceiptsRepository receiptsRepository;
-        private readonly IReceivableChequeRepository receivableChequeRepository;
+        private readonly IReceivableChecksRepository receivableCheckRepository;
 
         public DeleteReceiptCommandHandler(IReceiptsRepository receiptsRepository,
-            IReceivableChequeRepository receivableChequeRepository)
+            IReceivableChecksRepository receivableCheckRepository)
         {
             this.receiptsRepository = receiptsRepository;
-            this.receivableChequeRepository = receivableChequeRepository;
+            this.receivableCheckRepository = receivableCheckRepository;
         }
 
         public async override Task HandleAsync(DeleteReceiptCommand command, CancellationToken cancellationToken = default)
@@ -34,17 +34,17 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             var receipt = await receiptsRepository.GetAsync(command.Id, cancellationToken);
             receipt.IfNull().Throw<NotFoundException>();
 
-            if (receipt.Cheques.Any())
+            if (receipt.Checks.Any())
             {
-                var receivableCheques = await receivableChequeRepository.GetAsync(receipt.Cheques.Select(x => x.ReceivableChequeId));
+                var receivableChecks = await receivableCheckRepository.GetAsync(receipt.Checks.Select(x => x.ReceivableCheckId));
 
-                foreach (var item in receivableCheques)
+                foreach (var item in receivableChecks)
                     item.Delete();
 
                 receipt.Delete();
 
                 await receiptsRepository.RemoveAsync(receipt, cancellationToken);
-                await receivableChequeRepository.RemoveAsync(receivableCheques);
+                await receivableCheckRepository.RemoveAsync(receivableChecks);
             }
             else 
             {
