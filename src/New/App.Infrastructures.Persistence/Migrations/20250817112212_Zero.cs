@@ -45,6 +45,29 @@ namespace App.Infrastructures.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "BarcodeTemplates",
+                schema: "Common",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    Mask = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    SqlLikeMask = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    Type = table.Column<short>(type: "smallint", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
+                    CreatedBy = table.Column<short>(type: "smallint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifiedBy = table.Column<short>(type: "smallint", nullable: false),
+                    ModifiedAt = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    Version = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BarcodeTemplates", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FiscalPeriods",
                 schema: "Common",
                 columns: table => new
@@ -1166,7 +1189,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     SecondaryNumber = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                     ReceivableCheckId = table.Column<long>(type: "bigint", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
-                    DebtorNpodeId = table.Column<int>(type: "int", nullable: false),
+                    DebtorNodeId = table.Column<int>(type: "int", nullable: false),
                     CreditorNodeId = table.Column<int>(type: "int", nullable: false),
                     IssueDate = table.Column<DateTime>(type: "date", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
@@ -1195,8 +1218,8 @@ namespace App.Infrastructures.Persistence.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_ReceivableCheckTransactions_Nodes_DebtorNpodeId",
-                        column: x => x.DebtorNpodeId,
+                        name: "FK_ReceivableCheckTransactions_Nodes_DebtorNodeId",
+                        column: x => x.DebtorNodeId,
                         principalSchema: "Common",
                         principalTable: "Nodes",
                         principalColumn: "Id",
@@ -1235,6 +1258,13 @@ namespace App.Infrastructures.Persistence.Migrations
                 schema: "Common",
                 table: "Banks",
                 column: "Title",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UIX_BarcodeTemplates_Mask",
+                schema: "Common",
+                table: "BarcodeTemplates",
+                column: "Mask",
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1538,10 +1568,10 @@ namespace App.Infrastructures.Persistence.Migrations
                 column: "CreditorNodeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ReceivableCheckTransactions_DebtorNpodeId",
+                name: "IX_ReceivableCheckTransactions_DebtorNodeId",
                 schema: "Treasury",
                 table: "ReceivableCheckTransactions",
-                column: "DebtorNpodeId");
+                column: "DebtorNodeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ReceivableCheckTransactions_ReceivableCheckId",
@@ -1696,6 +1726,10 @@ namespace App.Infrastructures.Persistence.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "BarcodeTemplates",
+                schema: "Common");
+
             migrationBuilder.DropTable(
                 name: "ItemCodes",
                 schema: "Common");

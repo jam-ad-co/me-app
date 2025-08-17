@@ -13,13 +13,13 @@ namespace App.Core.Domain.Treasury.ReceivableCheckBankings
         [Title("واخواست")]
         Dishonor = 3,
 
-        [Title("واگذار به غیر")]
+        [Title("خرج")]
         Endorse = 4,
 
         [Title("استرداد")]
         Return = 5,
 
-        [Title("استرداد از واگذاری به غیر")]
+        [Title("استرداد چک خرج شده")]
         ReturnEndorsement = 6
     }
 }

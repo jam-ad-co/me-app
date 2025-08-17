@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250815161318_Zero")]
+    [Migration("20250817112212_Zero")]
     partial class Zero
     {
         /// <inheritdoc />
@@ -146,6 +146,66 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasDatabaseName("UIX_Banks_Title");
 
                     b.ToTable("Banks", "Common");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Common.BarcodeTemplates.BarcodeTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Mask")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("SqlLikeMask")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Mask")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_BarcodeTemplates_Mask");
+
+                    b.ToTable("BarcodeTemplates", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.CashDesks.CashDesk", b =>
@@ -1203,7 +1263,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<int>("CreditorNodeId")
                         .HasColumnType("int");
 
-                    b.Property<int>("DebtorNpodeId")
+                    b.Property<int>("DebtorNodeId")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -1248,8 +1308,8 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.HasIndex("CreditorNodeId")
                         .HasDatabaseName("IX_ReceivableCheckTransactions_CreditorNodeId");
 
-                    b.HasIndex("DebtorNpodeId")
-                        .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNpodeId");
+                    b.HasIndex("DebtorNodeId")
+                        .HasDatabaseName("IX_ReceivableCheckTransactions_DebtorNodeId");
 
                     b.HasIndex("ReceivableCheckId")
                         .HasDatabaseName("IX_ReceivableCheckTransactions_ReceivableCheckId");
@@ -2191,10 +2251,10 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
                         .WithMany()
-                        .HasForeignKey("DebtorNpodeId")
+                        .HasForeignKey("DebtorNodeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNpodeId");
+                        .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNodeId");
 
                     b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
                         .WithMany()

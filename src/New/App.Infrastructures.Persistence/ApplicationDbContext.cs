@@ -26,6 +26,7 @@ using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.ReceivableChecks;
 using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Treasury.ReceivableCheckBankings;
+using App.Core.Domain.Common.BarcodeTemplates;
 
 namespace App.Infrastructures.Persistence
 {
@@ -38,6 +39,7 @@ namespace App.Infrastructures.Persistence
         #region Common
         public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<Bank> Banks { get; set; }
+        public DbSet<BarcodeTemplate> BarcodeTemplates { get; set; }
         //public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
         //public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
         public DbSet<CashDesk> CashDesks { get; set; }

@@ -2,21 +2,22 @@
 
 namespace App.Core.Domain.Common.Nodes
 {
+    [Flags]
     public enum NodeType 
     {
         [Title("صندوق")]
-        CashDesk,
+        CashDesk = 1,
 
         [Title("حساب بانکی")]
-        BankAccount,
+        BankAccount = 2,
 
         [Title("کارتخوان")]
-        Pos,
+        Pos = 4,
 
         [Title("طرف حساب")]
-        Party,
+        Party = 8,
 
         [Title("مرکز هزینه")]
-        CostCenter
+        CostCenter = 16
     }
 }
