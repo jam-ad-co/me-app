@@ -13,7 +13,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         public async Task<IActionResult> PostAsync([FromBody] CreateBankAccountRequest request, CancellationToken cancellationToken)
         {
             var command = new CreateBankAccountCommand(request.Code, request.Title, request.BankId, request.BranchName, request.BranchCode, 
-                request.Type, request.AccountNumber, request.CardNumber, request.Iban, request.OwnerName, request.IsActive);
+                request.Type, request.AccountNumber, request.CardNumber, request.Iban, request.OwnerName, request.IsActive, request.OpeningBalance);
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -25,6 +25,16 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         {
             var command = new UpdateBankAccountCommand(id, request.Code, request.Title, request.BankId, request.BranchName, request.BranchCode,
                 request.Type, request.AccountNumber, request.CardNumber, request.Iban, request.OwnerName, request.IsActive, request.Version);
+
+            await CommandPipeline.SendAsync(command, cancellationToken);
+
+            return ApiResponse.NoContent();
+        }
+
+        [HttpPut("{id:int}/opening")]
+        public async Task<IActionResult> PutOpningBalanceAsync([FromRoute] int id, [FromBody] UpdateBankAccountOpeningBalanceRequest request, CancellationToken cancellationToken)
+        {
+            var command = new UpdateBankAccountOpeningBalanceCommand(id, request.OpeningBalance, request.Version);
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 

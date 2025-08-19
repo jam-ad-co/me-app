@@ -39,6 +39,7 @@ namespace App.Infrastructures.Persistence
 
         #region Common
         public DbSet<BankAccount> BankAccounts { get; set; }
+        public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
         public DbSet<Bank> Banks { get; set; }
         public DbSet<BarcodeTemplate> BarcodeTemplates { get; set; }
         //public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }

@@ -1,4 +1,6 @@
 ﻿using App.Shared.Domain.Entites;
+using App.Shared.Domain.Events;
+using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.BankAccounts
 {
@@ -14,12 +16,15 @@ namespace App.Core.Domain.Common.BankAccounts
         public const int IbanMaxLength = 64;
         public const int OwnerNameMaxLength = 256;
 
+        private List<BankAccountOpening> openings = [];
+
         private BankAccount()
         {
         }
 
         public BankAccount(int id, string code, string title, short bankId, string branchName, string branchCode, 
-            string type, string accountNumber, string cardNumber, string iban, string ownerName, bool isActive)
+            string type, string accountNumber, string cardNumber, string iban, string ownerName, bool isActive,
+            short fiscalPeriodId, decimal openingBalance)
         {
             Id = id;
             Code = code;
@@ -33,6 +38,8 @@ namespace App.Core.Domain.Common.BankAccounts
             Iban = iban;
             OwnerName = ownerName;
             IsActive = isActive;
+
+            openings.Add(new(Id, fiscalPeriodId, openingBalance, false));
 
             RaiseCreatedEvent();
         }
@@ -49,6 +56,8 @@ namespace App.Core.Domain.Common.BankAccounts
         public string OwnerName { get; private set; }
         public bool IsActive { get; private set; }
 
+        public IReadOnlyCollection<BankAccountOpening> Openings => openings;
+
         public void Update(string code, string title, short bankId, string branchName, string branchCode,
             string type, string accountNumber, string cardNumber, string iban, string ownerName, bool isActive)
         {
@@ -63,6 +72,24 @@ namespace App.Core.Domain.Common.BankAccounts
             Iban = iban;
             OwnerName = ownerName;
             IsActive = isActive;
+
+            RaiseUpdatedEvent();
+        }
+
+        public void UpdateOpeningBalance(short fiscalPeriodId, decimal openingBalance) 
+        {
+            var opening = openings.FirstOrDefault(x => x.FiscalPeriodId == fiscalPeriodId);
+
+            if (opening == null)
+                return;
+
+            if(opening.Balance == openingBalance) 
+                return;
+
+            if (opening.IsFromClosing)
+                BusinessException.Create("امکان تغییر وضعیت اول دوره وجود نداد.");
+
+            opening.Update(openingBalance);
 
             RaiseUpdatedEvent();
         }

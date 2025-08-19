@@ -1,6 +1,9 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.Warehouses;
+using App.Core.Domain.Trade.SalesInvoices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -81,6 +84,46 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
 
             builder.HasIndex(x => x.BankId)
                 .HasDatabaseName("IX_BankAccounts_BankId");
+
+            builder.OwnsMany(x => x.Openings, opening =>
+            {
+                opening.ToTable(nameof(ApplicationDbContext.BankAccountOpenings), Schemas.Common);
+
+                opening.WithOwner()
+                    .HasForeignKey(x => x.BankAccountId)
+                    .HasConstraintName("FK_BankAccountOpenings_BankAccounts_BankAccountId");
+
+                opening.HasKey(x => x.Id);
+
+                opening.Property(x => x.Id)
+                    .IsRequired();
+
+                opening.Property(x => x.BankAccountId)
+                    .IsRequired();
+
+                opening.Property(x => x.FiscalPeriodId)
+                    .IsRequired();
+
+                opening.Property(x => x.Balance)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                opening.Property(x => x.IsFromClosing)
+                    .IsRequired();
+
+                opening.HasOne<FiscalPeriod>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FiscalPeriodId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_BankAccountOpenings_FiscalPeriods_FiscalPeriodId");
+
+                opening.HasIndex(x => new { x.BankAccountId, x.FiscalPeriodId })
+                    .IsUnique()
+                    .HasDatabaseName("UIX_BankAccountOpenings_BankAccountID_FiscalPeriodId");
+
+                opening.HasIndex(x => x.FiscalPeriodId)
+                    .HasDatabaseName("IX_BankAccountOpenings_FiscalPeriodId");
+            });
         }
     }
 }

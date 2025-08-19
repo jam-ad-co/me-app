@@ -1499,6 +1499,51 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_BankAccounts_Nodes_Id");
+
+                    b.OwnsMany("App.Core.Domain.Common.BankAccounts.BankAccountOpening", "Openings", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<decimal>("Balance")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<int>("BankAccountId")
+                                .HasColumnType("int");
+
+                            b1.Property<short>("FiscalPeriodId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<bool>("IsFromClosing")
+                                .HasColumnType("bit");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("FiscalPeriodId")
+                                .HasDatabaseName("IX_BankAccountOpenings_FiscalPeriodId");
+
+                            b1.HasIndex("BankAccountId", "FiscalPeriodId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_BankAccountOpenings_BankAccountID_FiscalPeriodId");
+
+                            b1.ToTable("BankAccountOpenings", "Common");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BankAccountId")
+                                .HasConstraintName("FK_BankAccountOpenings_BankAccounts_BankAccountId");
+
+                            b1.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                                .WithMany()
+                                .HasForeignKey("FiscalPeriodId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_BankAccountOpenings_FiscalPeriods_FiscalPeriodId");
+                        });
+
+                    b.Navigation("Openings");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.CashDesks.CashDesk", b =>

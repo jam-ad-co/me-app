@@ -8,8 +8,8 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
     public class CreateBankAccountCommand : ICommand<int>
     {
-        public CreateBankAccountCommand(string code, string title, short bankId, string branchName, string branchCode, string type, 
-            string accountNumber, string cardNumber, string iban, string ownerName, bool isActive)
+        public CreateBankAccountCommand(string code, string title, short bankId, string branchName, string branchCode, string type,
+            string accountNumber, string cardNumber, string iban, string ownerName, bool isActive, decimal openingBalance)
         {
             Code = code;
             Title = title;
@@ -22,6 +22,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             Iban = iban;
             OwnerName = ownerName;
             IsActive = isActive;
+            OpeningBalance = openingBalance;
         }
 
         public string Code { get; set; }
@@ -35,6 +36,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
         public string Iban { get; set; }
         public string OwnerName { get; set; }
         public bool IsActive { get; set; }
+        public decimal OpeningBalance { get; set; }
     }
 
     public class CreateBankAccountCommandHandler : ApplicationCommandHandler<CreateBankAccountCommand, int>
@@ -62,7 +64,8 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             var node = new Node(id, command.Code, command.Title, NodeType.BankAccount, command.IsActive);
 
             var bankAccount = new BankAccount(id, command.Code, command.Title, command.BankId, command.BranchName, command.BranchCode, 
-                command.Type, command.AccountNumber, command.CardNumber, command.Iban, command.OwnerName, command.IsActive);
+                command.Type, command.AccountNumber, command.CardNumber, command.Iban, command.OwnerName, command.IsActive, 
+                FiscalPeriodId, command.OpeningBalance);
 
             await nodesRepository.AddAsync(node, cancellationToken);
             await bankAccountsRepository.AddAsync(bankAccount, cancellationToken);
