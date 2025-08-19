@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.CashDesks;
+using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -40,6 +41,46 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
             builder.HasIndex(x => x.Title)
                 .IsUnique()
                 .HasDatabaseName("UIX_CashDesks_Title");
+
+            builder.OwnsMany(x => x.Openings, opening =>
+            {
+                opening.ToTable(nameof(ApplicationDbContext.CashDeskOpenings), Schemas.Common);
+
+                opening.WithOwner()
+                    .HasForeignKey(x => x.CashDeskId)
+                    .HasConstraintName("FK_CashDeskOpenings_CashDesks_CashDeskId");
+
+                opening.HasKey(x => x.Id);
+
+                opening.Property(x => x.Id)
+                    .IsRequired();
+
+                opening.Property(x => x.CashDeskId)
+                    .IsRequired();
+
+                opening.Property(x => x.FiscalPeriodId)
+                    .IsRequired();
+
+                opening.Property(x => x.Balance)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                opening.Property(x => x.IsFromClosing)
+                    .IsRequired();
+
+                opening.HasOne<FiscalPeriod>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FiscalPeriodId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_CashDeskOpenings_FiscalPeriods_FiscalPeriodId");
+
+                opening.HasIndex(x => new { x.CashDeskId, x.FiscalPeriodId })
+                    .IsUnique()
+                    .HasDatabaseName("UIX_CashDeskOpenings_CashDeskId_FiscalPeriodId");
+
+                opening.HasIndex(x => x.FiscalPeriodId)
+                    .HasDatabaseName("IX_CashDeskOpenings_FiscalPeriodId");
+            });
         }
     }
 }

@@ -119,7 +119,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
 
                 opening.HasIndex(x => new { x.BankAccountId, x.FiscalPeriodId })
                     .IsUnique()
-                    .HasDatabaseName("UIX_BankAccountOpenings_BankAccountID_FiscalPeriodId");
+                    .HasDatabaseName("UIX_BankAccountOpenings_BankAccountId_FiscalPeriodId");
 
                 opening.HasIndex(x => x.FiscalPeriodId)
                     .HasDatabaseName("IX_BankAccountOpenings_FiscalPeriodId");

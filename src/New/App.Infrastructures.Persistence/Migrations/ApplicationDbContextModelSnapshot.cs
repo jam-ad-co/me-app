@@ -1527,7 +1527,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("BankAccountId", "FiscalPeriodId")
                                 .IsUnique()
-                                .HasDatabaseName("UIX_BankAccountOpenings_BankAccountID_FiscalPeriodId");
+                                .HasDatabaseName("UIX_BankAccountOpenings_BankAccountId_FiscalPeriodId");
 
                             b1.ToTable("BankAccountOpenings", "Common");
 
@@ -1554,6 +1554,51 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_CashDesks_Nodes_Id");
+
+                    b.OwnsMany("App.Core.Domain.Common.CashDesks.CashDeskOpening", "Openings", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<decimal>("Balance")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<int>("CashDeskId")
+                                .HasColumnType("int");
+
+                            b1.Property<short>("FiscalPeriodId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<bool>("IsFromClosing")
+                                .HasColumnType("bit");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("FiscalPeriodId")
+                                .HasDatabaseName("IX_CashDeskOpenings_FiscalPeriodId");
+
+                            b1.HasIndex("CashDeskId", "FiscalPeriodId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_CashDeskOpenings_CashDeskId_FiscalPeriodId");
+
+                            b1.ToTable("CashDeskOpenings", "Common");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CashDeskId")
+                                .HasConstraintName("FK_CashDeskOpenings_CashDesks_CashDeskId");
+
+                            b1.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                                .WithMany()
+                                .HasForeignKey("FiscalPeriodId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_CashDeskOpenings_FiscalPeriods_FiscalPeriodId");
+                        });
+
+                    b.Navigation("Openings");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>

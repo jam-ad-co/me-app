@@ -1,5 +1,4 @@
 ﻿using App.Shared.Domain.Entites;
-using App.Shared.Domain.Events;
 using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.BankAccounts

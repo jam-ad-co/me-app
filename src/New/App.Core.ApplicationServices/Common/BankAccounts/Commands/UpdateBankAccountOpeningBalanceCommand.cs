@@ -1,5 +1,4 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
@@ -24,13 +23,10 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
     public class UpdateBankAccountOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdateBankAccountOpeningBalanceCommand>
     {
         private readonly IBankAccountsRepository bankAccountsRepository;
-        private readonly INodesRepository nodesRepository;
 
-        public UpdateBankAccountOpeningBalanceCommandHandler(IBankAccountsRepository bankAccountsRepository,
-            INodesRepository nodesRepository)
+        public UpdateBankAccountOpeningBalanceCommandHandler(IBankAccountsRepository bankAccountsRepository)
         {
             this.bankAccountsRepository = bankAccountsRepository;
-            this.nodesRepository = nodesRepository;
         }
 
         public override async Task HandleAsync(UpdateBankAccountOpeningBalanceCommand command, CancellationToken cancellationToken = default)
