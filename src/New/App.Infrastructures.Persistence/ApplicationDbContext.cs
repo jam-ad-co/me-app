@@ -42,12 +42,8 @@ namespace App.Infrastructures.Persistence
         public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
         public DbSet<Bank> Banks { get; set; }
         public DbSet<BarcodeTemplate> BarcodeTemplates { get; set; }
-        //public DbSet<BankAccountOpening> BankAccountOpenings { get; set; }
-        //public DbSet<BankAccountSummary> BankAccountSummaries { get; set; }
         public DbSet<CashDesk> CashDesks { get; set; }
         public DbSet<CashDeskOpening> CashDeskOpenings { get; set; }
-        //public DbSet<CashBoxOpening> CashBoxOpenings { get; set; }
-        //public DbSet<CashBoxSummary> CashBoxSummaries { get; set; }
         //public DbSet<CostCenter> CostCenters { get; set; }
         public DbSet<FiscalPeriod> FiscalPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
@@ -59,8 +55,7 @@ namespace App.Infrastructures.Persistence
         //public DbSet<PartyOpening> PartyOpenings { get; set; }
         //public DbSet<PartySummary> PartySummaries { get; set; }
         public DbSet<Pos> Poses { get; set; }
-        //public DbSet<PosOpening> PosOpenings { get; set; }
-        //public DbSet<PosSummery> PosSummaries { get; set; }
+        public DbSet<PosOpening> PosOpenings { get; set; }
         public DbSet<SaleType> SaleTypes { get; set; }
         public DbSet<Warehouse> Warehouses { get; set; }
         public DbSet<Unit> Units { get; set; }

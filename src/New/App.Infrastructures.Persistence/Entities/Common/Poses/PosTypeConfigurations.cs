@@ -1,4 +1,5 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Common.Poses;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,46 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
 
             builder.HasIndex(x => x.BankAccountId)
                 .HasDatabaseName("IX_Poses_BankAccountId");
+
+            builder.OwnsMany(x => x.Openings, opening =>
+            {
+                opening.ToTable(nameof(ApplicationDbContext.PosOpenings), Schemas.Common);
+
+                opening.WithOwner()
+                    .HasForeignKey(x => x.PosId)
+                    .HasConstraintName("FK_PosOpenings_Poses_PosId");
+
+                opening.HasKey(x => x.Id);
+
+                opening.Property(x => x.Id)
+                    .IsRequired();
+
+                opening.Property(x => x.PosId)
+                    .IsRequired();
+
+                opening.Property(x => x.FiscalPeriodId)
+                    .IsRequired();
+
+                opening.Property(x => x.Balance)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                opening.Property(x => x.IsFromClosing)
+                    .IsRequired();
+
+                opening.HasOne<FiscalPeriod>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FiscalPeriodId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_PosOpenings_FiscalPeriods_FiscalPeriodId");
+
+                opening.HasIndex(x => new { x.PosId, x.FiscalPeriodId })
+                    .IsUnique()
+                    .HasDatabaseName("UIX_PosOpenings_PosId_FiscalPeriodId");
+
+                opening.HasIndex(x => x.FiscalPeriodId)
+                    .HasDatabaseName("IX_PosOpenings_FiscalPeriodId");
+            });
         }
     }
 }

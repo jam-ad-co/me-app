@@ -48,7 +48,7 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
             var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
 
             var node = new Node(id, command.Code, command.Title, NodeType.Pos, command.IsActive);
-            var pos = new Pos(id, command.Code, command.Title, command.TerminalNumber, command.IsActive, command.BankAccountId);
+            var pos = new Pos(id, command.Code, command.Title, command.TerminalNumber, command.IsActive, command.BankAccountId, FiscalPeriodId);
 
             await nodesRepository.AddAsync(node, cancellationToken);
             await posesRepository.AddAsync(pos, cancellationToken);

@@ -1755,6 +1755,51 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Poses_Nodes_Id");
+
+                    b.OwnsMany("App.Core.Domain.Common.Poses.PosOpening", "Openings", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<decimal>("Balance")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<short>("FiscalPeriodId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<bool>("IsFromClosing")
+                                .HasColumnType("bit");
+
+                            b1.Property<int>("PosId")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("FiscalPeriodId")
+                                .HasDatabaseName("IX_PosOpenings_FiscalPeriodId");
+
+                            b1.HasIndex("PosId", "FiscalPeriodId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_PosOpenings_PosId_FiscalPeriodId");
+
+                            b1.ToTable("PosOpenings", "Common");
+
+                            b1.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                                .WithMany()
+                                .HasForeignKey("FiscalPeriodId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_PosOpenings_FiscalPeriods_FiscalPeriodId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PosId")
+                                .HasConstraintName("FK_PosOpenings_Poses_PosId");
+                        });
+
+                    b.Navigation("Openings");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Core.Identity.RoleClaim", b =>

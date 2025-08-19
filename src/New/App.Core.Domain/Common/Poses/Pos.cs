@@ -8,11 +8,12 @@ namespace App.Core.Domain.Common.Poses
         public const int TitleMaxLength = 256;
         public const int TerminalNumberMaxLenght = 256;
 
+        private List<PosOpening> openings = [];
         private Pos()
         {
         }
 
-        public Pos(int id, string code, string title, string terminalNumber, bool isActive, int bankAccountId)
+        public Pos(int id, string code, string title, string terminalNumber, bool isActive, int bankAccountId, short fiscalPeriodId)
         {
             Id = id;
             Code = code;
@@ -20,6 +21,8 @@ namespace App.Core.Domain.Common.Poses
             TerminalNumber = terminalNumber;
             IsActive = isActive;
             BankAccountId = bankAccountId;
+
+            openings.Add(new PosOpening(Id, fiscalPeriodId, 0, false));
 
             RaiseCreatedEvent();
         }
@@ -29,6 +32,8 @@ namespace App.Core.Domain.Common.Poses
         public string TerminalNumber { get; private set; }
         public bool IsActive { get; private set; }
         public int BankAccountId { get; private set; }
+
+        public IReadOnlyCollection<PosOpening> Openings => openings;
 
         public void Update(string code, string title, string terminalNumber, bool isActive, int bankAccountId)
         {
