@@ -17,8 +17,6 @@ using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Items;
 using System.Numerics;
-using App.Core.Domain.Purchasing.PurchaseInvoices;
-using App.Core.Domain.Sales.SalesInvoices;
 using App.Core.Domain.Common.CashDesks;
 using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Common.BankAccounts;
@@ -27,6 +25,9 @@ using App.Core.Domain.Treasury.ReceivableChecks;
 using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Treasury.ReceivableCheckBankings;
 using App.Core.Domain.Common.BarcodeTemplates;
+using App.Core.Domain.Trade.SalesPrices;
+using App.Core.Domain.Trade.SalesInvoices;
+using App.Core.Domain.Trade.PurchaseInvoices;
 
 namespace App.Infrastructures.Persistence
 {
@@ -71,6 +72,12 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<Sequence> Sequences { get; set; }
         public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+
+        #endregion
+
+        #region Trade
+
+        public DbSet<SalesPrice> SalesPrices { get; set; }
 
         #endregion
 

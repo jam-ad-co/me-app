@@ -13,7 +13,9 @@ namespace App.Shared.Domain
         Task<TEntity> GetAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<TEntity>> GetAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default);
         Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task AddAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
         Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task UpdateAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
         Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task RemoveAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
     }

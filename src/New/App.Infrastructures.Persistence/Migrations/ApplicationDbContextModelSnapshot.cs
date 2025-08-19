@@ -1018,7 +1018,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("Sequences", "Core");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Purchasing.PurchaseInvoices.PurchaseInvoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Trade.PurchaseInvoices.PurchaseInvoice", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
@@ -1096,10 +1096,10 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UIX_PurchaseInvoices_FiscalPeriodId");
 
-                    b.ToTable("PurchaseInvoices", "Purchasing");
+                    b.ToTable("PurchaseInvoices", "Trade");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Sales.SalesInvoices.SalesInvoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Trade.SalesInvoices.SalesInvoice", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
@@ -1180,7 +1180,61 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UIX_SalesInvoices_FiscalPeriodId");
 
-                    b.ToTable("SalesInvoices", "Sales");
+                    b.ToTable("SalesInvoices", "Trade");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Trade.SalesPrices.SalesPrice", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<short>("ProcessedFlags")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("SaleTypeId")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("UnitId")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SaleTypeId")
+                        .HasDatabaseName("IX_SalesPrices_SaleTypeId");
+
+                    b.HasIndex("UnitId")
+                        .HasDatabaseName("IX_SalesPrices_UnitId");
+
+                    b.HasIndex("ItemId", "SaleTypeId", "UnitId")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_SalesPrices_ItemId_SaleTypeId_UnitId");
+
+                    b.ToTable("SalesPrices", "Trade");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.Receipt", b =>
@@ -1674,7 +1728,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Purchasing.PurchaseInvoices.PurchaseInvoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Trade.PurchaseInvoices.PurchaseInvoice", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
                         .WithMany()
@@ -1690,7 +1744,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_PurchaseInvoices_Parties_PartyId");
 
-                    b.OwnsMany("App.Core.Domain.Purchasing.PurchaseInvoices.PurchaseInvoiceItem", "Items", b1 =>
+                    b.OwnsMany("App.Core.Domain.Trade.PurchaseInvoices.PurchaseInvoiceItem", "Items", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1770,7 +1824,7 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.HasIndex("WarehouseId")
                                 .HasDatabaseName("IX_PurchaseInvoiceItems_WarehouseId");
 
-                            b1.ToTable("PurchaseInvoiceItems", "Purchasing");
+                            b1.ToTable("PurchaseInvoiceItems", "Trade");
 
                             b1.HasOne("App.Core.Domain.Common.Items.Item", null)
                                 .WithMany()
@@ -1801,7 +1855,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Sales.SalesInvoices.SalesInvoice", b =>
+            modelBuilder.Entity("App.Core.Domain.Trade.SalesInvoices.SalesInvoice", b =>
                 {
                     b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
                         .WithMany()
@@ -1824,7 +1878,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_SalesInvoices_SaleTypes_SaleTypeId");
 
-                    b.OwnsMany("App.Core.Domain.Sales.SalesInvoices.SalesInvoiceCliam", "Claims", b1 =>
+                    b.OwnsMany("App.Core.Domain.Trade.SalesInvoices.SalesInvoiceCliam", "Claims", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1852,14 +1906,14 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.HasIndex("SalesInvoiceId", "Key")
                                 .HasDatabaseName("IX_SalesInvoiceClaims_SalesInvoiceId_Key");
 
-                            b1.ToTable("SalesInvoiceClaims", "Sales");
+                            b1.ToTable("SalesInvoiceClaims", "Trade");
 
                             b1.WithOwner()
                                 .HasForeignKey("SalesInvoiceId")
                                 .HasConstraintName("FK_SalesInvoiceClaims_SalesInvoices_SalesInvoiceId");
                         });
 
-                    b.OwnsMany("App.Core.Domain.Sales.SalesInvoices.SalesInvoiceItem", "Items", b1 =>
+                    b.OwnsMany("App.Core.Domain.Trade.SalesInvoices.SalesInvoiceItem", "Items", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -1939,7 +1993,7 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.HasIndex("WarehouseId")
                                 .HasDatabaseName("IX_SalesInvoiceItems_WarehouseId");
 
-                            b1.ToTable("SalesInvoiceItems", "Sales");
+                            b1.ToTable("SalesInvoiceItems", "Trade");
 
                             b1.HasOne("App.Core.Domain.Common.Items.Item", null)
                                 .WithMany()
@@ -1970,6 +2024,30 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Navigation("Claims");
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Trade.SalesPrices.SalesPrice", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.Items.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesPrices_Items_ItemId");
+
+                    b.HasOne("App.Core.Domain.Common.SaleTypes.SaleType", null)
+                        .WithMany()
+                        .HasForeignKey("SaleTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesPrices_SaleTypes_SaleTypeId");
+
+                    b.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesPrices_Units_UnitId");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.Receipt", b =>

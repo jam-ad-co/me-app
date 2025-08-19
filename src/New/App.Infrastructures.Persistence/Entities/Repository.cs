@@ -49,9 +49,20 @@ namespace App.Infrastructures.Persistence.Entities
             await DbSet.AddAsync(entity, cancellationToken);
         }
 
+        public virtual async Task AddAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default)
+        {
+            await DbSet.AddRangeAsync(entites, cancellationToken);
+        }
+
         public virtual Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
             DbSet.Update(entity);
+            return Task.CompletedTask;
+        }
+
+        public virtual Task UpdateAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default)
+        {
+            DbSet.UpdateRange(entites);
             return Task.CompletedTask;
         }
 
