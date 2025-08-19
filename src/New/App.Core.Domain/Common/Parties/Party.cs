@@ -1,4 +1,5 @@
 ﻿using App.Shared.Domain.Entites;
+using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.Parties
 {
@@ -9,12 +10,15 @@ namespace App.Core.Domain.Common.Parties
         public const int NationalIdentityCodeMaxLength = 32;
         public const int EconomicCodeMaxLength = 32;
 
+        private List<PartyOpening> openings = [];
+
         private Party()
         {
         }
 
-        public Party(int id, string displayName, string code, short? groupId, PartyType type, 
-            string nationalIdentityCode, string economicCode, bool isActive)
+        public Party(int id, string displayName, string code, short? groupId, PartyType type,
+            string nationalIdentityCode, string economicCode, bool isActive,
+            short fiscalPeriodId, PartyBalanceStatus openingBalanceStatus, decimal openingBalance)
         {
             Id = id;
             DisplayName = displayName;
@@ -24,6 +28,8 @@ namespace App.Core.Domain.Common.Parties
             NationalIdentityCode = nationalIdentityCode;
             EconomicCode = economicCode;
             IsActive = isActive;
+
+            openings.Add(new(Id, fiscalPeriodId, openingBalanceStatus, openingBalance, false));
 
             RaiseCreatedEvent();
         }
@@ -36,7 +42,9 @@ namespace App.Core.Domain.Common.Parties
         public string EconomicCode { get; private set; }
         public bool IsActive { get; private set; }
 
-        public void Update(string displayName, string code, short? groupId, PartyType type, 
+        public IReadOnlyCollection<PartyOpening> Openings => openings;
+
+        public void Update(string displayName, string code, short? groupId, PartyType type,
             string nationalIdentityCode, string economicCode, bool isActive)
         {
             DisplayName = displayName;
@@ -46,6 +54,21 @@ namespace App.Core.Domain.Common.Parties
             NationalIdentityCode = nationalIdentityCode;
             EconomicCode = economicCode;
             IsActive = isActive;
+
+            RaiseUpdatedEvent();
+        }
+
+        public void UpdateOpeningBalance(short fiscalPeriodId, PartyBalanceStatus status, decimal openingBalance)
+        {
+            var opening = openings.FirstOrDefault(x => x.FiscalPeriodId == fiscalPeriodId);
+
+            if (opening == null)
+                return;
+
+            if (opening.IsFromClosing)
+                BusinessException.Create("امکان تغییر وضعیت اول دوره وجود نداد.");
+
+            opening.Update(status, openingBalance);
 
             RaiseUpdatedEvent();
         }

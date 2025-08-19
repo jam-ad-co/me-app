@@ -8,8 +8,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
     public class CreatePartyCommand : ICommand<int>
     {
-        public CreatePartyCommand(string displayName, string code, short? groupId, PartyType type, string nationalIdentityCode, 
-            string economicCode, bool isActive)
+        public CreatePartyCommand(string displayName, string code, short? groupId, PartyType type, string nationalIdentityCode,
+            string economicCode, bool isActive, PartyBalanceStatus openingBalanceStatus, decimal openingBalance)
         {
             DisplayName = displayName;
             Code = code;
@@ -18,6 +18,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
             NationalIdentityCode = nationalIdentityCode;
             EconomicCode = economicCode;
             IsActive = isActive;
+            OpeningBalanceStatus = openingBalanceStatus;
+            OpeningBalance = openingBalance;
         }
 
         public string DisplayName { get; set; }
@@ -27,6 +29,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
         public string NationalIdentityCode { get; set; }
         public string EconomicCode { get; set; }
         public bool IsActive { get; set; }
+        public PartyBalanceStatus OpeningBalanceStatus { get; set; }
+        public decimal OpeningBalance { get; set; }
     }
 
     public class CreatePartyCommandHandler : ApplicationCommandHandler<CreatePartyCommand, int>
@@ -50,7 +54,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
             var node = new Node(id, command.Code, command.DisplayName, NodeType.Party, command.IsActive);
             var party = new Party(id, command.DisplayName, command.Code, command.GroupId, command.Type, 
-                command.NationalIdentityCode, command.EconomicCode, command.IsActive);
+                command.NationalIdentityCode, command.EconomicCode, command.IsActive,
+                FiscalPeriodId, command.OpeningBalanceStatus, command.OpeningBalance);
 
             await nodesRepository.AddAsync(node, cancellationToken);
             await partiesRepository.AddAsync(party, cancellationToken);

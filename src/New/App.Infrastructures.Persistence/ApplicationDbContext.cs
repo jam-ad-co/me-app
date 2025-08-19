@@ -52,7 +52,7 @@ namespace App.Infrastructures.Persistence
         public DbSet<ItemCode> ItemCodes { get; set; }
         public DbSet<ItemUnit> ItemUnits { get; set; }
         public DbSet<Party> Parties { get; set; }
-        //public DbSet<PartyOpening> PartyOpenings { get; set; }
+        public DbSet<PartyOpening> PartyOpenings { get; set; }
         //public DbSet<PartySummary> PartySummaries { get; set; }
         public DbSet<Pos> Poses { get; set; }
         public DbSet<PosOpening> PosOpenings { get; set; }

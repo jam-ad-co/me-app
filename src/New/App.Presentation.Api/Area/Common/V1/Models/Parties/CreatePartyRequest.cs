@@ -11,5 +11,7 @@ namespace App.Presentation.Api.Area.Common.V1.Models.Parties
         public string NationalIdentityCode { get; set; }
         public string EconomicCode { get; set; }
         public bool IsActive { get; set; }
+        public PartyBalanceStatus OpeningBalanceStatus { get; set; }
+        public decimal OpeningBalance { get; set; }
     }
 }

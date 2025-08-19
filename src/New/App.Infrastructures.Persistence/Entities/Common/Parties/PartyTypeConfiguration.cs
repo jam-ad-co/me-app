@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 using App.Core.Domain.Common.Groups;
 using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.FiscalPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
@@ -64,6 +65,50 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
             builder.HasIndex(x => x.Code)
                 .IsUnique()
                 .HasDatabaseName("UIX_Parties_Code");
+
+            builder.OwnsMany(x => x.Openings, opening =>
+            {
+                opening.ToTable(nameof(ApplicationDbContext.PartyOpenings), Schemas.Common);
+
+                opening.WithOwner()
+                    .HasForeignKey(x => x.PartyId)
+                    .HasConstraintName("FK_PartyOpenings_Parties_PartyId");
+
+                opening.HasKey(x => x.Id);
+
+                opening.Property(x => x.Id)
+                    .IsRequired();
+
+                opening.Property(x => x.PartyId)
+                    .IsRequired();
+
+                opening.Property(x => x.FiscalPeriodId)
+                    .IsRequired();
+
+                opening.Property(x => x.Credit)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                opening.Property(x => x.Debit)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                opening.Property(x => x.IsFromClosing)
+                    .IsRequired();
+
+                opening.HasOne<FiscalPeriod>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FiscalPeriodId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_PartyOpenings_FiscalPeriods_FiscalPeriodId");
+
+                opening.HasIndex(x => new { x.PartyId, x.FiscalPeriodId })
+                    .IsUnique()
+                    .HasDatabaseName("UIX_PartyOpenings_PartyId_FiscalPeriodId");
+
+                opening.HasIndex(x => x.FiscalPeriodId)
+                    .HasDatabaseName("IX_PartyOpenings_FiscalPeriodId");
+            });
 
         }
     }

@@ -28,7 +28,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
             return ApiResponse.NoContent();
         }
 
-        [HttpPut("{id:int}/opening")]
+        [HttpPut("{id:int}/openings")]
         public async Task<IActionResult> PutOpningBalanceAsync([FromRoute] int id, [FromBody] UpdateCashDeskOpeningBalanceRequest request, CancellationToken cancellationToken)
         {
             var command = new UpdateCashDeskOpeningBalanceCommand(id, request.OpeningBalance, request.Version);

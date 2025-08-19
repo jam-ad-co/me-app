@@ -14,7 +14,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         public async Task<IActionResult> PostAsync([FromBody] CreatePartyRequest request, CancellationToken cancellationToken)
         {
             var command = new CreatePartyCommand(request.DisplayName, request.Code, request.GroupId, request.Type,
-                request.NationalIdentityCode, request.EconomicCode, request.IsActive);
+                request.NationalIdentityCode, request.EconomicCode, request.IsActive, request.OpeningBalanceStatus, request.OpeningBalance);
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -26,6 +26,16 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         {
             var command = new UpdatePartyCommand(id, request.DisplayName, request.Code, request.GroupId, request.Type,
                 request.NationalIdentityCode, request.EconomicCode, request.IsActive, request.Version);
+
+            await CommandPipeline.SendAsync(command, cancellationToken);
+
+            return ApiResponse.NoContent();
+        }
+
+        [HttpPut("{id:int}/openings")]
+        public async Task<IActionResult> PutOpeningBalanceAsync([FromRoute] int id, [FromBody] UpdatePartyOpeningBalanceRequest request, CancellationToken cancellationToken)
+        {
+            var command = new UpdatePartyOpeningBalanceCommand(id, request.OpeningBalanceStatus, request.OpeningBalance, request.Version);
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 

@@ -1738,6 +1738,54 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Parties_Nodes_Id");
+
+                    b.OwnsMany("App.Core.Domain.Common.Parties.PartyOpening", "Openings", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<decimal>("Credit")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<decimal>("Debit")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<short>("FiscalPeriodId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<bool>("IsFromClosing")
+                                .HasColumnType("bit");
+
+                            b1.Property<int>("PartyId")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("FiscalPeriodId")
+                                .HasDatabaseName("IX_PartyOpenings_FiscalPeriodId");
+
+                            b1.HasIndex("PartyId", "FiscalPeriodId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_PartyOpenings_PartyId_FiscalPeriodId");
+
+                            b1.ToTable("PartyOpenings", "Common");
+
+                            b1.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                                .WithMany()
+                                .HasForeignKey("FiscalPeriodId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_PartyOpenings_FiscalPeriods_FiscalPeriodId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PartyId")
+                                .HasConstraintName("FK_PartyOpenings_Parties_PartyId");
+                        });
+
+                    b.Navigation("Openings");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Poses.Pos", b =>
