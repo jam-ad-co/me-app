@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 {
     public class CreateReceiptCommand : ICommand<long>
     {
-        public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, 
+        public CreateReceiptCommand(long number, string secondaryNumber, int partyId, DateOnly issueDate, bool isOpening, string description, 
             List<Cash> cashes = null, List<PosTransaction> posTransactions = null, List<BankTransfer> bankTransfers = null, 
             List<Discount> discounts = null, List<Check> Checks = null)
         {
@@ -16,6 +16,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             SecondaryNumber = secondaryNumber;
             PartyId = partyId;
             IssueDate = issueDate;
+            IsOpening = isOpening;
             Description = description;
             Cashes = cashes ?? [];
             PosTransactions = posTransactions ?? [];
@@ -28,6 +29,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public string SecondaryNumber { get; set; }
         public int PartyId { get; set; }
         public DateOnly IssueDate { get; set; }
+        public bool IsOpening { get; set; }
         public string Description { get; set; }
 
         public List<Cash> Cashes { get; set; } = [];
@@ -69,7 +71,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 command.Number = await receiptsRepository.GenerateNextNumberAsync(FiscalPeriodId, cancellationToken);
 
             var receipt = new Receipt(id, command.Number, command.SecondaryNumber, command.PartyId, command.IssueDate,
-                FiscalPeriodId, command.Description);
+                FiscalPeriodId, command.IsOpening, command.Description);
 
             AddCashes(command, receipt);
 

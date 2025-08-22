@@ -268,6 +268,9 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("date");
 
+                    b.Property<bool>("IsOpening")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("ModifiedAt")
                         .HasColumnType("datetime2(0)");
 
@@ -1256,6 +1259,9 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.Property<short>("FiscalPeriodId")
                         .HasColumnType("smallint");
+
+                    b.Property<bool>("IsOpening")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("IssueDate")
                         .HasColumnType("date");

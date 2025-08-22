@@ -1,4 +1,6 @@
-﻿using App.Shared.Domain.Entites;
+﻿using App.Framework.Validation.Throw;
+using App.Shared.Domain.Entites;
+using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Treasury.Receipts
 {
@@ -14,7 +16,7 @@ namespace App.Core.Domain.Treasury.Receipts
         private List<ReceiptCheck> checks = [];
 
         public Receipt(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, 
-            short fiscalPeriodId, string description)
+            short fiscalPeriodId, bool isOpening, string description)
         {
             Id = id;
             Number = number;
@@ -22,6 +24,7 @@ namespace App.Core.Domain.Treasury.Receipts
             PartyId = partyId;
             IssueDate = issueDate;
             FiscalPeriodId = fiscalPeriodId;
+            IsOpening = isOpening;
             TotalAmount = 0;
             Description = description;
         }
@@ -32,6 +35,7 @@ namespace App.Core.Domain.Treasury.Receipts
         public DateOnly IssueDate { get; private set; }
         public short FiscalPeriodId { get; private set; }
         public decimal TotalAmount { get; private set; }
+        public bool IsOpening { get; private set; }
         public string Description { get; private set; }
 
         public IReadOnlyCollection<ReceiptCash> Cashes => cashes;
@@ -57,8 +61,9 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public void AddCash(int cashDeskId, decimal amount, string description) 
         {
-            var cash = new ReceiptCash(Id, cashDeskId, amount, description);
+            IsOpening.IfTrue().Throw(ReceiptExceptions.InvalidLineForOpeningReceipt());
 
+            var cash = new ReceiptCash(Id, cashDeskId, amount, description);
             cashes.Add(cash);
 
             RecalculateTotlaAmounts();
@@ -90,6 +95,8 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public void AddPosTransaction(int posId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
         {
+            IsOpening.IfTrue().Throw(ReceiptExceptions.InvalidLineForOpeningReceipt());
+
             var posTransaction = new ReceiptPosTransaction(Id, posId, issueDate, referenceNumber, amount, description);
 
             posTransactions.Add(posTransaction);
@@ -123,6 +130,8 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public void AddBankTransfer(int bankAccountId, DateOnly issueDate, string referenceNumber, decimal amount, string description) 
         {
+            IsOpening.IfTrue().Throw(ReceiptExceptions.InvalidLineForOpeningReceipt());
+
             var bankTransfer = new ReceiptBankTransfer(Id, bankAccountId, issueDate, referenceNumber, amount, description);
 
             bankTransfers.Add(bankTransfer);
@@ -156,6 +165,8 @@ namespace App.Core.Domain.Treasury.Receipts
 
         public void AddDiscount(decimal amount, string description) 
         {
+            IsOpening.IfTrue().Throw(ReceiptExceptions.InvalidLineForOpeningReceipt());
+
             var discount = new ReceiptDiscount(Id, amount, description);    
 
             discounts.Add(discount);

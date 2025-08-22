@@ -10,12 +10,13 @@ namespace App.Core.Domain.Common.FiscalPeriods
         {
         }
 
-        public FiscalPeriod(short id, string title, DateOnly fromDate, DateOnly toDate, FiscalPeriodStatus status)
+        public FiscalPeriod(short id, string title, DateOnly fromDate, DateOnly toDate, bool isOpening, FiscalPeriodStatus status)
         {
             Id = id;
             Title = title;
             FromDate = fromDate;
             ToDate = toDate;
+            IsOpening = isOpening;
             Status = status;
 
             RaiseCreatedEvent();
@@ -24,6 +25,7 @@ namespace App.Core.Domain.Common.FiscalPeriods
         public string Title { get; private set; }
         public DateOnly FromDate { get; private set; }
         public DateOnly ToDate { get; private set; }
+        public bool IsOpening { get; private set; }
         public FiscalPeriodStatus Status { get; private set; }
 
         public void Update(string title, DateOnly fromDate, DateOnly toDate, FiscalPeriodStatus status)

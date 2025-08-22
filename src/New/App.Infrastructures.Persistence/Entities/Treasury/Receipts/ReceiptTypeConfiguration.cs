@@ -47,6 +47,9 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
+            builder.Property(x => x.IsOpening)
+                .IsRequired();
+
             builder.Property(x => x.Description)
                 .IsRequired()
                 .IsUnicode()

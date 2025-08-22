@@ -6,6 +6,7 @@
         public string SecondaryNumber { get; set; }
         public int PartyId { get; set; }
         public DateOnly IssueDate { get; set; }
+        public bool IsOpening { get; set; }
         public string Description { get; set; }
 
         public List<Cash> Cashes { get; set; } = [];

@@ -6,5 +6,6 @@ namespace App.Core.Domain.Common.FiscalPeriods
     {
         Task<bool> TitleExistsAsync(string title, CancellationToken cancellationToken = default);
         Task<bool> HasDateRangeOverlapAsync(DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken = default);
+        Task<bool> ExistsAnyPeriodAsync(CancellationToken cancellationToken = default);
     }
 }

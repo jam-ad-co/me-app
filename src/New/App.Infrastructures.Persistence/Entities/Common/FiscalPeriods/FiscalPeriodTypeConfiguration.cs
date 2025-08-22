@@ -38,6 +38,9 @@ namespace App.Infrastructures.Persistence.Entities.Common.FiscalPeriods
             builder.Property(x => x.Status)
                 .IsRequired();
 
+            builder.Property(x => x.IsOpening)
+                .IsRequired();
+
             builder.HasIndex(x => x.Title)
                 .IsUnique()
                 .HasDatabaseName("UIX_FiscalPeriod_Title");

@@ -21,27 +21,28 @@ namespace App.Core.ApplicationServices.Common.FiscalPeriods.Commands
 
     public class CreateFiscalPeriodCommandHandler : ApplicationCommandHandler<CreateFiscalPeriodCommand, short>
     {
-        private readonly IFiscalPeriodsRepository FiscalPeriodsRepository;
+        private readonly IFiscalPeriodsRepository fiscalPeriodsRepository;
 
-        public CreateFiscalPeriodCommandHandler(IFiscalPeriodsRepository FiscalPeriodsRepository)
+        public CreateFiscalPeriodCommandHandler(IFiscalPeriodsRepository fiscalPeriodsRepository)
         {
-            this.FiscalPeriodsRepository = FiscalPeriodsRepository;
+            this.fiscalPeriodsRepository = fiscalPeriodsRepository;
         }
 
         public override async Task<short> HandleAsync(CreateFiscalPeriodCommand command, CancellationToken cancellationToken = default)
         {
             (command.FromDate > command.ToDate).IfTrue().Throw(FiscalPeriodExceptions.InvalidDateRangeException);
 
-            var titleIsDuplicate = await FiscalPeriodsRepository.TitleExistsAsync(command.Title, cancellationToken);
+            var titleIsDuplicate = await fiscalPeriodsRepository.TitleExistsAsync(command.Title, cancellationToken);
             titleIsDuplicate.IfTrue().Throw(FiscalPeriodExceptions.FiscalPeriodTitleConflictException);
 
-            var hasOverlap = await FiscalPeriodsRepository.HasDateRangeOverlapAsync(command.FromDate, command.ToDate, cancellationToken);
+            var hasOverlap = await fiscalPeriodsRepository.HasDateRangeOverlapAsync(command.FromDate, command.ToDate, cancellationToken);
             hasOverlap.IfTrue().Throw(FiscalPeriodExceptions.FiscalPeriodDateRangeConflictException);
 
-            var id = await FiscalPeriodsRepository.GenerateNextIdAsync(cancellationToken);
-            var FiscalPeriod = new FiscalPeriod(id, command.Title, command.FromDate, command.ToDate, FiscalPeriodStatus.New);
+            var id = await fiscalPeriodsRepository.GenerateNextIdAsync(cancellationToken);
+            bool isOpening = !await fiscalPeriodsRepository.ExistsAnyPeriodAsync(cancellationToken);
+            var FiscalPeriod = new FiscalPeriod(id, command.Title, command.FromDate, command.ToDate, isOpening, FiscalPeriodStatus.New);
 
-            await FiscalPeriodsRepository.AddAsync(FiscalPeriod, cancellationToken);
+            await fiscalPeriodsRepository.AddAsync(FiscalPeriod, cancellationToken);
 
             return id;
         }

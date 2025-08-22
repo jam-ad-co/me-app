@@ -23,5 +23,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.FiscalPeriods
             return await ApplicationDbContext.FiscalPeriods
                         .AnyAsync(x => fromDate >= x.FromDate && fromDate <= x.ToDate || toDate >= x.FromDate && toDate <= x.ToDate, cancellationToken);
         }
+
+        public async Task<bool> ExistsAnyPeriodAsync(CancellationToken cancellationToken = default)
+        {
+            return await ApplicationDbContext.FiscalPeriods
+                .AnyAsync(cancellationToken);
+        }
     }
 }

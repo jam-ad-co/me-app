@@ -13,7 +13,8 @@ namespace App.Presentation.Api.Area.Treasury.V1.Controllers
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CreateReceiptRequest request, CancellationToken cancellationToken)
         {
-            var command = new CreateReceiptCommand(request.Number, request.SecondaryNumber, request.PartyId, request.IssueDate, request.Description);
+            var command = new CreateReceiptCommand(request.Number, request.SecondaryNumber, request.PartyId, request.IssueDate, 
+                request.IsOpening, request.Description);
 
             foreach (var item in request.Cashes)
                 command.Cashes.Add(new(item.CashDeskId, item.Amount, item.Description));

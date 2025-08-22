@@ -80,6 +80,18 @@ namespace App.Framework.Validation.Throw
 
             return ValidationResult.Success();
         }
+
+        public static ValidationResult IfVersionNotEqual<T>(this T value, string ifMatch, string message = null)
+            where T : IHaveVersion
+        {
+            if(ifMatch == "*")
+                return ValidationResult.Success();
+
+            if (value.Version.ToString() != ifMatch)
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
     }
 
     public static partial class StringValidators
