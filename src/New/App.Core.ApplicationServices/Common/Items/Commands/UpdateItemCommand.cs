@@ -13,7 +13,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public UpdateItemCommand(int id, string code, string title, short baseUnitId,
             decimal defaultTaxPercent, decimal defaultDutyPercent, bool isExemptFromPurchaseTaxesAndDuties, bool isExemptFromSalesTaxesAndDuties,
             decimal? minimumStockLevel, decimal? maximumStockLevel, string description, bool isActive, short? defaultWarehouseId,
-            List<ExtraCode> extraCodes, List<ExtraUnit> extraUnits, int version)
+            List<ExtraCode> extraCodes, List<ExtraUnit> extraUnits, int? version)
         {
             Id = id;
             Code = code;
@@ -48,7 +48,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
         public short? DefaultWarehouseId { get; set; }
         public List<ExtraCode> ExtraCodes { get; set; }
         public List<ExtraUnit> ExtraUnits { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
 
         public record ExtraCode(int Id, string Code, short? UnitId, ChangeType ChangeType);
         public record ExtraUnit(int Id, short UnitId, decimal ConversionRate, ChangeType ChangeType);

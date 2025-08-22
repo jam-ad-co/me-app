@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
 {
     public class UpdateGroupCommand : ICommand
     {
-        public UpdateGroupCommand(short id, string title, int version)
+        public UpdateGroupCommand(short id, string title, int? version)
         {
             Id = id;
             Title = title;
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
 
         public short Id { get; set; }
         public string Title { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateGroupCommandHandler : ApplicationCommandHandler<UpdateGroupCommand>

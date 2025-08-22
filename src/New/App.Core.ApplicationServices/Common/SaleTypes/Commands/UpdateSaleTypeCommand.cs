@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.SaleTypes.Commands
 {
     public class UpdateSaleTypeCommand : ICommand
     {
-        public UpdateSaleTypeCommand(short id, string title, int version)
+        public UpdateSaleTypeCommand(short id, string title, int? version)
         {
             Id = id;
             Title = title;
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.SaleTypes.Commands
 
         public short Id { get; set; }
         public string Title { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateSaleTypeCommandHandler : ApplicationCommandHandler<UpdateSaleTypeCommand>

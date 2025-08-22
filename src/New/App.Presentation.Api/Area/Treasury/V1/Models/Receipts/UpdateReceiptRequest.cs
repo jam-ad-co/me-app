@@ -9,7 +9,6 @@ namespace App.Presentation.Api.Area.Treasury.V1.Models.Receipts
         public int PartyId { get; set; }
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
-        public int Version { get; set; }
 
         public List<Cash> Cashes { get; set; } = [];
         public List<PosTransaction> PosTransactions { get; set; } = [];

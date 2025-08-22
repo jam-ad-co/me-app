@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 {
     public class DeleteBarcodeTemplateCommand : ICommand
     {
-        public DeleteBarcodeTemplateCommand(int id)
+        public DeleteBarcodeTemplateCommand(int id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public int Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteBarcodeTemplateCommandHandler : ApplicationCommandHandler<DeleteBarcodeTemplateCommand>
@@ -30,6 +32,8 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
             var barcodeTemplate = await barcodeTemplatesRepository.GetAsync(command.Id, cancellationToken);
 
             barcodeTemplate.IfNull().Throw<NotFoundException>();
+
+            barcodeTemplate.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             barcodeTemplate.Delete();
 

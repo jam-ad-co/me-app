@@ -1,6 +1,6 @@
 ﻿namespace App.Presentation.Api.Area.Common.V1.Models.Warehouses
 {
-    public class CreateWarehouseRequest
+    public class CreateOrUpdateWarehouseRequest
     {
         public string Code { get; set; }
         public string Title { get; set; }

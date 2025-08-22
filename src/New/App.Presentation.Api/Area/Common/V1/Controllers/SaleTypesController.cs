@@ -2,6 +2,7 @@
 using App.Framework.ApplicationServices;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.SaleTypes;
+using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Common.V1.Controllers
@@ -11,7 +12,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class SaleTypesController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateSaleTypeModel model, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateOrUpdateSaleTypeModel model, CancellationToken cancellationToken)
         {
             var command = new CreateSaleTypeCommand(model.Title);
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
@@ -20,9 +21,9 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] UpdateSaleTypeModel model, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] CreateOrUpdateSaleTypeModel model, CancellationToken cancellationToken)
         {
-            var command = new UpdateSaleTypeCommand(id, model.Title, model.Version);
+            var command = new UpdateSaleTypeCommand(id, model.Title, Request.GetIfMatchHeader());
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();
@@ -31,7 +32,8 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] short id, CancellationToken cancellationToken)
         {
-            var command = new DeleteSaleTypeCommand(id);
+            var command = new DeleteSaleTypeCommand(id, Request.GetIfMatchHeader());
+
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

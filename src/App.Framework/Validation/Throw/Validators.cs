@@ -81,13 +81,11 @@ namespace App.Framework.Validation.Throw
             return ValidationResult.Success();
         }
 
-        public static ValidationResult IfVersionNotEqual<T>(this T value, string ifMatch, string message = null)
+        public static ValidationResult IfVersionNotEqual<T>(this T value, int? version, string message = null)
             where T : IHaveVersion
         {
-            if(ifMatch == "*")
-                return ValidationResult.Success();
-
-            if (value.Version.ToString() != ifMatch)
+            if(version.HasValue
+                && value.Version != version)
                 return ValidationResult.Failure(message);
 
             return ValidationResult.Success();

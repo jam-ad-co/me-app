@@ -10,9 +10,10 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class FiscalPeriodsController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateFiscalPeriodRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateFiscalPeriodRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreateFiscalPeriodCommand(request.Title, request.FromDate, request.ToDate);
+            var command = new CreateFiscalPeriodCommand(model.Title, model.FromDate, model.ToDate);
+
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);

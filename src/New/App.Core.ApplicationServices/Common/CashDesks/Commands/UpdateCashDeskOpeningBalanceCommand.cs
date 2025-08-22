@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
     public class UpdateCashDeskOpeningBalanceCommand : ICommand
     {
-        public UpdateCashDeskOpeningBalanceCommand(int id, decimal openingBalance, int version)
+        public UpdateCashDeskOpeningBalanceCommand(int id, decimal openingBalance, int? version)
         {
             Id = id;
             OpeningBalance = openingBalance;
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
         public int Id { get; set; }
         public decimal OpeningBalance { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateCashDeskOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdateCashDeskOpeningBalanceCommand>

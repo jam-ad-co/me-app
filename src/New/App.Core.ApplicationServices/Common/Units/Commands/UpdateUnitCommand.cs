@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.Units.Commands
 {
     public class UpdateUnitCommand : ICommand
     {
-        public UpdateUnitCommand(short id, string title, int version)
+        public UpdateUnitCommand(short id, string title, int? version)
         {
             Id = id;
             Title = title;
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.Units.Commands
 
         public short Id { get; set; }
         public string Title { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateUnitCommandHandler : ApplicationCommandHandler<UpdateUnitCommand>

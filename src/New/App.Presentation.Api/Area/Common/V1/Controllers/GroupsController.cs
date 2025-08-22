@@ -1,6 +1,7 @@
 ﻿using App.Core.ApplicationServices.Common.Groups.Commands;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.Groups;
+using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Common.V1.Controllers
@@ -10,18 +11,18 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class GroupsController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateGroupRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateGroupRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreateGroupCommand(request.Title, request.Type);
+            var command = new CreateGroupCommand(model.Title, model.Type);
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] UpdateGroupRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] UpdateGroupRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdateGroupCommand(id, request.Title, request.Version);
+            var command = new UpdateGroupCommand(id, model.Title, Request.GetIfMatchHeader());
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();
@@ -30,7 +31,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] short id, CancellationToken cancellationToken)
         {
-            var command = new DeleteGroupCommand(id);
+            var command = new DeleteGroupCommand(id, Request.GetIfMatchHeader());
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

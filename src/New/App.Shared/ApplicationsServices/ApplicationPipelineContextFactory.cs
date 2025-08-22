@@ -7,6 +7,7 @@ namespace App.Shared.ApplicationsServices
     {
         public const string FiscalPeriodIdKey = "X-FiscalPeriodId";
         public const string UserKey = "X-UserId";
+        public const string IfMatch = "If-Match";
 
         private readonly IHttpContextAccessor httpContextAccessor;
 
@@ -21,6 +22,7 @@ namespace App.Shared.ApplicationsServices
 
             context.Items[FiscalPeriodIdKey] = httpContextAccessor.HttpContext.Items[FiscalPeriodIdKey];
             context.Items[UserKey] = httpContextAccessor.HttpContext.User;
+            context.Items[IfMatch] = httpContextAccessor.HttpContext.Request.Headers[IfMatch];
 
             return context;
         }
@@ -30,5 +32,6 @@ namespace App.Shared.ApplicationsServices
     {
         public short FiscalPeriodId { get; set; }
         public short UserId { get; set; }
+        public string IfMatch { get; set; }
     }
 }

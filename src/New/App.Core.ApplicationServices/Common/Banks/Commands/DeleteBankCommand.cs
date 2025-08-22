@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
     public class DeleteBankCommand : ICommand
     {
-        public DeleteBankCommand(short id)
+        public DeleteBankCommand(short id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public short Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteBankCommandHandler : ApplicationCommandHandler<DeleteBankCommand>
@@ -27,13 +29,15 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 
         public override async Task HandleAsync(DeleteBankCommand command, CancellationToken cancellationToken = default)
         {
-            var Bank = await banksRepository.GetAsync(command.Id, cancellationToken);
+            var bank = await banksRepository.GetAsync(command.Id, cancellationToken);
 
-            Bank.IfNull().Throw<NotFoundException>();
+            bank.IfNull().Throw<NotFoundException>();
 
-            Bank.Delete();
+            bank.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
-            await banksRepository.RemoveAsync(Bank, cancellationToken);
+            bank.Delete();
+
+            await banksRepository.RemoveAsync(bank, cancellationToken);
         }
     }
 }

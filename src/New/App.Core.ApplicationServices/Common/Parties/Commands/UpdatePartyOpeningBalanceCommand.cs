@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
     public class UpdatePartyOpeningBalanceCommand : ICommand 
     {
-        public UpdatePartyOpeningBalanceCommand(int id, PartyBalanceStatus openingBalanceStatus, decimal openingBalance, int version)
+        public UpdatePartyOpeningBalanceCommand(int id, PartyBalanceStatus openingBalanceStatus, decimal openingBalance, int? version)
         {
             Id = id;
             OpeningBalanceStatus = openingBalanceStatus;
@@ -19,7 +19,7 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
         public int Id { get; set; }
         public PartyBalanceStatus OpeningBalanceStatus { get; set; }
         public decimal OpeningBalance { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdatePartyOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdatePartyOpeningBalanceCommand>

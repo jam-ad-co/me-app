@@ -10,7 +10,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 {
     public class UpdateReceiptCommand : ICommand
     {
-        public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, int version, 
+        public UpdateReceiptCommand(long id, long number, string secondaryNumber, int partyId, DateOnly issueDate, string description, int? version, 
             List<Cash> cashes = null, List<PosTransaction> posTransactions = null, List<BankTransfer> bankTransfers = null,
             List<Discount> discounts = null, List<Check> Checks = null)
         {
@@ -34,7 +34,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public int PartyId { get; set; }
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
 
         public List<Cash> CashLines { get; set; } = [];
         public List<PosTransaction> PosLines { get; set; } = [];

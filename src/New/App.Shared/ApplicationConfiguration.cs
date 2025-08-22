@@ -15,6 +15,7 @@ namespace App.Shared
             { DefaultMessages.Keys.Errors.UnprocessableEntity, "اطلاعات وارد شده صحیح نیست." },
             { DefaultMessages.Keys.Errors.Conflict, "اطلاعات مشابه وجود دارد." },
             { DefaultMessages.Keys.Errors.Concurrency, "اطلاعات توسط کاربر دیگری تغییر کرده است. دوباره تلاش کنید." },
+            { DefaultMessages.Keys.Errors.PreconditionFailed, "پیش‌شرط لازم رعایت نشده است. لطفا علت را بررسی کرده و دوباره تلاش کنید." },
             { FieldConflictException.MessageKey, "{0} دیگری با همین {1} وجود دارد." },
         };
     }

@@ -36,6 +36,7 @@
                 public const string UnprocessableEntity = "Errors.UnprocessableEntity";
                 public const string Conflict = "Errors.Conflict";
                 public const string Concurrency = "Errors.Concurrency";
+                public const string PreconditionFailed = "Errors.PreconditionFailed";
             }
         }
     }

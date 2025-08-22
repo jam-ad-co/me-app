@@ -2,6 +2,7 @@
 using App.Framework.ApplicationServices;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.Parties;
+using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Common.V1.Controllers
@@ -11,10 +12,10 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class PartiesController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreatePartyRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreatePartyRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreatePartyCommand(request.DisplayName, request.Code, request.GroupId, request.Type,
-                request.NationalIdentityCode, request.EconomicCode, request.IsActive, request.OpeningBalanceStatus, request.OpeningBalance);
+            var command = new CreatePartyCommand(model.DisplayName, model.Code, model.GroupId, model.Type,
+                model.NationalIdentityCode, model.EconomicCode, model.IsActive, model.OpeningBalanceStatus, model.OpeningBalance);
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -22,10 +23,10 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdatePartyRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdatePartyRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdatePartyCommand(id, request.DisplayName, request.Code, request.GroupId, request.Type,
-                request.NationalIdentityCode, request.EconomicCode, request.IsActive, request.Version);
+            var command = new UpdatePartyCommand(id, model.DisplayName, model.Code, model.GroupId, model.Type,
+                model.NationalIdentityCode, model.EconomicCode, model.IsActive, Request.GetIfMatchHeader());
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -33,9 +34,9 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         }
 
         [HttpPut("{id:int}/openings")]
-        public async Task<IActionResult> PutOpeningBalanceAsync([FromRoute] int id, [FromBody] UpdatePartyOpeningBalanceRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutOpeningBalanceAsync([FromRoute] int id, [FromBody] UpdatePartyOpeningBalanceRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdatePartyOpeningBalanceCommand(id, request.OpeningBalanceStatus, request.OpeningBalance, request.Version);
+            var command = new UpdatePartyOpeningBalanceCommand(id, model.OpeningBalanceStatus, model.OpeningBalance, Request.GetIfMatchHeader());
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -45,7 +46,8 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var command = new DeletePartyCommand(id);
+            var command = new DeletePartyCommand(id, Request.GetIfMatchHeader());
+
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

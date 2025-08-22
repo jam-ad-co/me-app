@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Common.SaleTypes.Commands
 {
     public class DeleteSaleTypeCommand : ICommand
     {
-        public DeleteSaleTypeCommand(short id)
+        public DeleteSaleTypeCommand(short id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public short Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteSaleTypeCommandHandler : ApplicationCommandHandler<DeleteSaleTypeCommand>
@@ -30,6 +32,8 @@ namespace App.Core.ApplicationServices.Common.SaleTypes.Commands
             var saleType = await saleTypesRepository.GetAsync(command.Id, cancellationToken);
 
             saleType.IfNull().Throw<NotFoundException>();
+
+            saleType.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             saleType.Delete();
 

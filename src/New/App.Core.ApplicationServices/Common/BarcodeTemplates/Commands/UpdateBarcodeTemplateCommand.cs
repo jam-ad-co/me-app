@@ -8,7 +8,8 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 {
     public class UpdateBarcodeTemplateCommand : ICommand
     {
-        public UpdateBarcodeTemplateCommand(int id, string title, string mask, BarcodeTemplateType type, bool isActive, string description, int version)
+        public UpdateBarcodeTemplateCommand(int id, string title, string mask, BarcodeTemplateType type, bool isActive, 
+            string description, int? version)
         {
             Id = id;
             Title = title;
@@ -25,7 +26,7 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
         public BarcodeTemplateType Type { get; set; }
         public bool IsActive { get; set; }
         public string Description { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateBarcodeTemplateCommandHandler : ApplicationCommandHandler<UpdateBarcodeTemplateCommand>

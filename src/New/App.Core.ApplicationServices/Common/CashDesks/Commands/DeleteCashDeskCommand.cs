@@ -9,12 +9,14 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
     public class DeleteCashDeskCommand : ICommand
     {
-        public DeleteCashDeskCommand(int id)
+        public DeleteCashDeskCommand(int id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public int Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteCashDeskCommandHandler : ApplicationCommandHandler<DeleteCashDeskCommand>
@@ -35,6 +37,8 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
             var cashDesk = await cashDesksRepository.GetAsync(command.Id, cancellationToken);
 
             (node is null || cashDesk is null).IfTrue().Throw<NotFoundException>();
+
+            cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             cashDesk.Delete();
             node.Delete();

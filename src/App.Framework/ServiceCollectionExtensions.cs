@@ -76,6 +76,12 @@ namespace App.Framework
             return frameworkConfiguration;
         }
 
+        public static FrameworkConfiguration SetPreconditionFailedDefaultMessage(this FrameworkConfiguration frameworkConfiguration, string value)
+        {
+            DefaultMessages.SetMessage(DefaultMessages.Keys.Errors.PreconditionFailed, value);
+            return frameworkConfiguration;
+        }
+
         #endregion
     }
 }

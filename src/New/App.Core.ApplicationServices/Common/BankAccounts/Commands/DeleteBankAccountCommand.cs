@@ -9,12 +9,14 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
     public class DeleteBankAccountCommand : ICommand
     {
-        public DeleteBankAccountCommand(int id)
+        public DeleteBankAccountCommand(int id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public int Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteBankAccountCommandHandler : ApplicationCommandHandler<DeleteBankAccountCommand>
@@ -35,6 +37,8 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             var bankAccount = await bankAccountsRepository.GetAsync(command.Id, cancellationToken);
 
             (node is null || bankAccount is null).IfTrue().Throw<NotFoundException>();
+
+            bankAccount.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             bankAccount.Delete();
             node.Delete();

@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Common.Units.Commands
 {
     public class DeleteUnitCommand : ICommand
     {
-        public DeleteUnitCommand(short id)
+        public DeleteUnitCommand(short id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public short Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteUnitCommandHandler : ApplicationCommandHandler<DeleteUnitCommand>
@@ -28,7 +30,10 @@ namespace App.Core.ApplicationServices.Common.Units.Commands
         public override async Task HandleAsync(DeleteUnitCommand command, CancellationToken cancellationToken = default)
         {
             var unit = await unitsRepository.GetAsync(command.Id, cancellationToken);
+            
             unit.IfNull().Throw<NotFoundException>();
+
+            unit.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             unit.Delete();
 

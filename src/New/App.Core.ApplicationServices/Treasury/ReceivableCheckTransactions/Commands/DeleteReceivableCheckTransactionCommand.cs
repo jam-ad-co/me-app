@@ -10,12 +10,14 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
 {
     public class DeleteReceivableCheckTransactionCommand : ICommand 
     {
-        public DeleteReceivableCheckTransactionCommand(long id)
+        public DeleteReceivableCheckTransactionCommand(long id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public long Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteReceivableCheckTransactionCommandHandler : ApplicationCommandHandler<DeleteReceivableCheckTransactionCommand>
@@ -36,7 +38,10 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
         public override async Task HandleAsync(DeleteReceivableCheckTransactionCommand command, CancellationToken cancellationToken = default)
         {
             var receivableCheckTransaction = await receivableCheckTransactionsRepository.GetAsync(command.Id, cancellationToken);
+            
             receivableCheckTransaction.IfNull().Throw<NotFoundException>();
+
+            receivableCheckTransaction.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             var receivableCheck = await receivableCheckRepository.GetAsync(receivableCheckTransaction.ReceivableCheckId, cancellationToken);
 

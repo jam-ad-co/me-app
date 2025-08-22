@@ -9,12 +9,14 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 {
     public class DeleteReceiptCommand : ICommand
     {
-        public DeleteReceiptCommand(long id)
+        public DeleteReceiptCommand(long id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public long Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteReceiptCommandHandler : ApplicationCommandHandler<DeleteReceiptCommand>
@@ -32,7 +34,10 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
         public async override Task HandleAsync(DeleteReceiptCommand command, CancellationToken cancellationToken = default)
         {
             var receipt = await receiptsRepository.GetAsync(command.Id, cancellationToken);
+            
             receipt.IfNull().Throw<NotFoundException>();
+
+            receipt.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             if (receipt.Checks.Any())
             {

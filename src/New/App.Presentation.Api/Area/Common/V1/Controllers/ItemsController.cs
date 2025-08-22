@@ -1,6 +1,7 @@
 ﻿using App.Core.ApplicationServices.Common.Items.Commands;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.Items;
+using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Common.V1.Controllers
@@ -10,16 +11,16 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class ItemsController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateItemRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateItemRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreateItemCommand(request.Code, request.Title, request.Type, request.BaseUnitId, request.DefaultTaxPercent,
-                request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
-                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultWarehouseId, [], []);
+            var command = new CreateItemCommand(model.Code, model.Title, model.Type, model.BaseUnitId, model.DefaultTaxPercent,
+                model.DefaultDutyPercent, model.IsExemptFromPurchaseTaxesAndDuties, model.IsExemptFromSalesTaxesAndDuties,
+                model.MinimumStockLevel, model.MaximumStockLevel, model.Description, model.IsActive, model.DefaultWarehouseId, [], []);
 
-            foreach (var entry in request.ExtraCodes)
+            foreach (var entry in model.ExtraCodes)
                 command.ExtraCodes.Add(new(entry.Code, entry.UnitId));
 
-            foreach (var entry in request.ExtraUnits)
+            foreach (var entry in model.ExtraUnits)
                 command.ExtraUnits.Add(new(entry.UnitId, entry.ConversionRate));
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
@@ -28,17 +29,17 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdateItemRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdateItemRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdateItemCommand(id, request.Code, request.Title, request.BaseUnitId, request.DefaultTaxPercent,
-                request.DefaultDutyPercent, request.IsExemptFromPurchaseTaxesAndDuties, request.IsExemptFromSalesTaxesAndDuties,
-                request.MinimumStockLevel, request.MaximumStockLevel, request.Description, request.IsActive, request.DefaultWarehouseId,
-                [], [], request.Version);
+            var command = new UpdateItemCommand(id, model.Code, model.Title, model.BaseUnitId, model.DefaultTaxPercent,
+                model.DefaultDutyPercent, model.IsExemptFromPurchaseTaxesAndDuties, model.IsExemptFromSalesTaxesAndDuties,
+                model.MinimumStockLevel, model.MaximumStockLevel, model.Description, model.IsActive, model.DefaultWarehouseId,
+                [], [], Request.GetIfMatchHeader());
 
-            foreach (var entry in request.ExtraCodes)
+            foreach (var entry in model.ExtraCodes)
                 command.ExtraCodes.Add(new(entry.Id, entry.Code, entry.UnitId, entry.ChangeType));
 
-            foreach (var entry in request.ExtraUnits)
+            foreach (var entry in model.ExtraUnits)
                 command.ExtraUnits.Add(new(entry.Id, entry.UnitId, entry.ConversionRate, entry.ChangeType));
 
             await CommandPipeline.SendAsync(command, cancellationToken);
@@ -49,7 +50,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var command = new DeleteItemCommand(id);
+            var command = new DeleteItemCommand(id, Request.GetIfMatchHeader());
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

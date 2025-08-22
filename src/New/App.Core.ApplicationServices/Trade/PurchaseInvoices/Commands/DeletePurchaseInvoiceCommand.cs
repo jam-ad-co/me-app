@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
 {
     public class DeletePurchaseInvoiceCommand : ICommand
     {
-        public DeletePurchaseInvoiceCommand(long id)
+        public DeletePurchaseInvoiceCommand(long id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public long Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeletePurchaseInvoiceCommandHandler : ApplicationCommandHandler<DeletePurchaseInvoiceCommand>
@@ -28,7 +30,10 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
         public override async Task HandleAsync(DeletePurchaseInvoiceCommand command, CancellationToken cancellationToken = default)
         {
             var invoice = await purchaseInvoicesRepository.GetAsync(command.Id, cancellationToken);
+            
             invoice.IfNull().Throw<NotFoundException>();
+
+            invoice.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             invoice.Delete();
 

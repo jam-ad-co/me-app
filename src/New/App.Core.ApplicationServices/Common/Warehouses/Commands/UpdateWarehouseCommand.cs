@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
 {
     public class UpdateWarehouseCommand : ICommand
     {
-        public UpdateWarehouseCommand(short id, string code, string title, bool isActive, int version)
+        public UpdateWarehouseCommand(short id, string code, string title, bool isActive, int? version)
         {
             Id = id;
             Code = code;
@@ -21,7 +21,7 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
         public string Code { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateWarehouseCommandHandler : ApplicationCommandHandler<UpdateWarehouseCommand>

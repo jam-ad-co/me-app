@@ -9,7 +9,7 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
     public class UpdateCashDeskCommand : ICommand
     {
-        public UpdateCashDeskCommand(int id, string code, string title, bool isActive, int version)
+        public UpdateCashDeskCommand(int id, string code, string title, bool isActive, int? version)
         {
             Id = id;
             Code = code;
@@ -22,7 +22,7 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
         public string Code { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateCashDeskCommandHandler : ApplicationCommandHandler<UpdateCashDeskCommand>

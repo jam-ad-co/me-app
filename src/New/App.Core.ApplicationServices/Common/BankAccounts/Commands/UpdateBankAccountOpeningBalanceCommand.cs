@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
     public class UpdateBankAccountOpeningBalanceCommand : ICommand 
     {
-        public UpdateBankAccountOpeningBalanceCommand(int id, decimal openingBalance, int version)
+        public UpdateBankAccountOpeningBalanceCommand(int id, decimal openingBalance, int? version)
         {
             Id = id;
             OpeningBalance = openingBalance;
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 
         public int Id { get; set; }
         public decimal OpeningBalance { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateBankAccountOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdateBankAccountOpeningBalanceCommand>

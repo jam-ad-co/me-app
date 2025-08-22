@@ -1,4 +1,5 @@
 ﻿using App.Framework.ApplicationServices;
+using Microsoft.Extensions.Primitives;
 using System.Security.Claims;
 
 namespace App.Shared.ApplicationsServices
@@ -8,6 +9,7 @@ namespace App.Shared.ApplicationsServices
     {
         public short FiscalPeriodId => (short)Context.Items[ApplicationPipelineContextFactory.FiscalPeriodIdKey];
         public ClaimsPrincipal User => (ClaimsPrincipal)Context.Items[ApplicationPipelineContextFactory.UserKey];
+        public string IfMatch => (StringValues)Context.Items[ApplicationPipelineContextFactory.IfMatch];
     }
 
     public abstract class ApplicationCommandHandler<TCommand> : CommandHandler<TCommand>
@@ -15,5 +17,6 @@ namespace App.Shared.ApplicationsServices
     {
         public short FiscalPeriodId => (short)Context.Items[ApplicationPipelineContextFactory.FiscalPeriodIdKey];
         public ClaimsPrincipal User => (ClaimsPrincipal)Context.Items[ApplicationPipelineContextFactory.UserKey];
+        public string IfMatch => (StringValues)Context.Items[ApplicationPipelineContextFactory.IfMatch];
     }
 }

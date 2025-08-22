@@ -18,7 +18,6 @@ namespace App.Presentation.Api.Area.Common.V1.Models.Items
         public short? DefaultWarehouseId { get; set; }
         public List<ExtraCode> ExtraCodes { get; set; }
         public List<ExtraUnit> ExtraUnits { get; set; }
-        public int Version { get; set; }
 
         public record ExtraCode(int Id, string Code, short? UnitId, ChangeType ChangeType);
         public record ExtraUnit(int Id, short UnitId, decimal ConversionRate, ChangeType ChangeType);

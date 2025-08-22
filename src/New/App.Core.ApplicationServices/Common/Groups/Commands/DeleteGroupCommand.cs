@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
 {
     public class DeleteGroupCommand : ICommand
     {
-        public DeleteGroupCommand(short id)
+        public DeleteGroupCommand(short id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public short Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteGroupCommandHandler : ApplicationCommandHandler<DeleteGroupCommand>
@@ -28,7 +30,10 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
         public override async Task HandleAsync(DeleteGroupCommand command, CancellationToken cancellationToken = default)
         {
             var group = await groupsRepository.GetAsync(command.Id, cancellationToken);
+            
             group.IfNull().Throw<NotFoundException>();
+
+            group.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             group.Delete();
 

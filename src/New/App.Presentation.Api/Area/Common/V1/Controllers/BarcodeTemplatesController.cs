@@ -1,6 +1,7 @@
 ﻿using App.Core.ApplicationServices.Common.BarcodeTemplates.Commands;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.BarcodeTemplates;
+using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Common.V1.Controllers
@@ -10,9 +11,9 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class BarcodeTemplatesController : ApplicationController 
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateBarcodeTemplateRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateOrUpdateBarcodeTemplateRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreateBarcodeTemplateCommand(request.Title, request.Mask, request.Type, request.IsActive, request.Description);
+            var command = new CreateBarcodeTemplateCommand(model.Title, model.Mask, model.Type, model.IsActive, model.Description);
 
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -20,9 +21,10 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] UpdateBarcodeTemplateRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] int id, [FromBody] CreateOrUpdateBarcodeTemplateRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdateBarcodeTemplateCommand(id, request.Title, request.Mask, request.Type, request.IsActive, request.Description, request.Version);
+            var command = new UpdateBarcodeTemplateCommand(id, model.Title, model.Mask, model.Type, model.IsActive, 
+                model.Description, Request.GetIfMatchHeader());
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 
@@ -32,7 +34,7 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var command = new DeleteBarcodeTemplateCommand(id);
+            var command = new DeleteBarcodeTemplateCommand(id, Request.GetIfMatchHeader());
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 

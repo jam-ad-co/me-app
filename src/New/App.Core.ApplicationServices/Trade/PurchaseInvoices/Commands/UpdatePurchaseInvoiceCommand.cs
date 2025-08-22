@@ -11,7 +11,7 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
     public class UpdatePurchaseInvoiceCommand : ICommand
     {
         public UpdatePurchaseInvoiceCommand(long id, long number, string secondaryNumber, int partyId,
-            DateOnly issueDate, string description, int version, List<Entry> items)
+            DateOnly issueDate, string description, int? version, List<Entry> items)
         {
             Id = id;
             Number = number;
@@ -30,7 +30,7 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
         public List<Entry> Items { get; set; } = [];
-        public int Version { get; set; }
+        public int? Version { get; set; }
 
         public record Entry(long id, int ItemId, string ItemCode, short WarehouseId, short UnitId, decimal Quantity, decimal UnitPrice,
             decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description, ChangeType ChangeType);

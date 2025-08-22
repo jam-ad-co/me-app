@@ -3,6 +3,5 @@
     public class UpdateGroupRequest
     {
         public string Title { get; set; }
-        public int Version { get; set; }
     }
 }

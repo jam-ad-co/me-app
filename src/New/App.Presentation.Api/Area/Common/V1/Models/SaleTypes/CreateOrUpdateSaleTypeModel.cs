@@ -1,9 +1,8 @@
 ﻿namespace App.Presentation.Api.Area.Common.V1.Models.SaleTypes
 {
-    public class UpdateSaleTypeModel
+    public class CreateOrUpdateSaleTypeModel
     {
         public string Title { get; set; }
-        public int Version { get; set; }
     }
 
 }

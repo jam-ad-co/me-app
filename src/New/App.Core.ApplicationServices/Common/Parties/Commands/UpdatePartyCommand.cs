@@ -9,7 +9,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
     public class UpdatePartyCommand : ICommand
     {
-        public UpdatePartyCommand(int id, string displayName, string code, short? groupId, PartyType type, string nationalIdentityCode, string economicCode, bool isActive, int version)
+        public UpdatePartyCommand(int id, string displayName, string code, short? groupId, PartyType type, string nationalIdentityCode, 
+            string economicCode, bool isActive, int? version)
         {
             Id = id;
             DisplayName = displayName;
@@ -30,7 +31,7 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
         public string NationalIdentityCode { get; set; }
         public string EconomicCode { get; set; }
         public bool IsActive { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdatePartyCommandHandler : ApplicationCommandHandler<UpdatePartyCommand>

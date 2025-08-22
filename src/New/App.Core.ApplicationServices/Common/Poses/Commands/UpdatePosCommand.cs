@@ -9,7 +9,7 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 {
     public class UpdatePosCommand : ICommand
     {
-        public UpdatePosCommand(int id, string code, string title, string terminalNumber, bool isActive, int bankAccountId, int version)
+        public UpdatePosCommand(int id, string code, string title, string terminalNumber, bool isActive, int bankAccountId, int? version)
         {
             Id = id;
             Code = code;
@@ -26,7 +26,7 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
         public string TerminalNumber { get; set; }
         public bool IsActive { get; set; }
         public int BankAccountId { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdatePosCommandHandler : ApplicationCommandHandler<UpdatePosCommand>

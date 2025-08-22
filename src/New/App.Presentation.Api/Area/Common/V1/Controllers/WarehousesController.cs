@@ -2,6 +2,7 @@
 using App.Framework.ApplicationServices;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Area.Common.V1.Models.Warehouses;
+using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Presentation.Api.Area.Common.V1.Controllers
@@ -11,18 +12,18 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
     public class WarehousesController : ApplicationController
     {
         [HttpPost]
-        public async Task<IActionResult> PostAsync([FromBody] CreateWarehouseRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostAsync([FromBody] CreateOrUpdateWarehouseRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreateWarehouseCommand(request.Code, request.Title, request.IsActive);
+            var command = new CreateWarehouseCommand(model.Code, model.Title, model.IsActive);
             var result = await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.Ok(result);
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] UpdateWarehouseRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> PutAsync([FromRoute] short id, [FromBody] CreateOrUpdateWarehouseRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdateWarehouseCommand(id, request.Code, request.Title, request.IsActive, request.Version);
+            var command = new UpdateWarehouseCommand(id, model.Code, model.Title, model.IsActive, Request.GetIfMatchHeader());
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();
@@ -31,7 +32,8 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAsync([FromRoute] short id, CancellationToken cancellationToken)
         {
-            var command = new DeleteWarehouseCommand(id);
+            var command = new DeleteWarehouseCommand(id, Request.GetIfMatchHeader());
+
             await CommandPipeline.SendAsync(command, cancellationToken);
 
             return ApiResponse.NoContent();

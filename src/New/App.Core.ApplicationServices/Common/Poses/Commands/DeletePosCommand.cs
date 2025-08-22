@@ -9,12 +9,14 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 {
     public class DeletePosCommand : ICommand
     {
-        public DeletePosCommand(int id)
+        public DeletePosCommand(int id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public int Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeletePosCommandHandler : ApplicationCommandHandler<DeletePosCommand>
@@ -35,6 +37,8 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
             var pos = await posesRepository.GetAsync(command.Id, cancellationToken);
 
             (node is null || pos is null).IfTrue().Throw<NotFoundException>();
+
+            pos.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             pos.Delete();
             node.Delete();

@@ -10,7 +10,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
     public class UpdateBankAccountCommand : ICommand
     {
         public UpdateBankAccountCommand(int id, string code, string title, short bankId, string branchName, string branchCode, 
-            string type, string accountNumber, string cardNumber, string iban, string ownerName, bool isActive, int version)
+            string type, string accountNumber, string cardNumber, string iban, string ownerName, bool isActive, int? version)
         {
             Id = id;
             Code = code;
@@ -39,7 +39,7 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
         public string Iban { get; set; }
         public string OwnerName { get; set; }
         public bool IsActive { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateBankAccountCommandHandler : ApplicationCommandHandler<UpdateBankAccountCommand>

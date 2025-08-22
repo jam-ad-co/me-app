@@ -8,7 +8,7 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
     public class UpdateBankCommand : ICommand
     {
-        public UpdateBankCommand(short id, string title, int version)
+        public UpdateBankCommand(short id, string title, int? version)
         {
             Id = id;
             Title = title;
@@ -17,7 +17,7 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 
         public short Id { get; set; }
         public string Title { get; set; }
-        public int Version { get; set; }
+        public int? Version { get; set; }
     }
 
     public class UpdateBankCommandHandler : ApplicationCommandHandler<UpdateBankCommand>

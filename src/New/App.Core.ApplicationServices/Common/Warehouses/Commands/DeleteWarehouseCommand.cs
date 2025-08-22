@@ -8,12 +8,14 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
 {
     public class DeleteWarehouseCommand : ICommand
     {
-        public DeleteWarehouseCommand(short id)
+        public DeleteWarehouseCommand(short id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public short Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeleteWarehouseCommandHandler : ApplicationCommandHandler<DeleteWarehouseCommand>
@@ -28,7 +30,10 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
         public override async Task HandleAsync(DeleteWarehouseCommand command, CancellationToken cancellationToken = default)
         {
             var warehouse = await warehousesRepository.GetAsync(command.Id, cancellationToken);
+            
             warehouse.IfNull().Throw<NotFoundException>();
+
+            warehouse.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             warehouse.Delete();
 

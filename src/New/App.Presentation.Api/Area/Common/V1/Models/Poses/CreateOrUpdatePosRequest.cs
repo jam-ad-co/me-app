@@ -1,6 +1,6 @@
 ﻿namespace App.Presentation.Api.Area.Common.V1.Models.Poses
 {
-    public class CreatePosRequest
+    public class CreateOrUpdatePosRequest
     {
         public string Code { get; set; }
         public string Title { get; set; }

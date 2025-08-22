@@ -8,11 +8,4 @@
         public decimal Price { get; set; }
         public decimal Discount { get; set; }
     }
-
-    public class DeleteSalesPricesRequest
-    {
-        public int ItemmId { get; set; }
-        public short SaleTypeId { get; set; }
-        public short UnitId { get; set; }
-    }
 }

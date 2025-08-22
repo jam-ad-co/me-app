@@ -9,12 +9,14 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
     public class DeletePartyCommand : ICommand
     {
-        public DeletePartyCommand(int id)
+        public DeletePartyCommand(int id, int? version)
         {
             Id = id;
+            Version = version;
         }
 
         public int Id { get; set; }
+        public int? Version { get; set; }
     }
 
     public class DeletePartyCommandHandler : ApplicationCommandHandler<DeletePartyCommand>
@@ -35,6 +37,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
             var party = await partiesRepository.GetAsync(command.Id, cancellationToken);
 
             (node is null || party is null).IfTrue().Throw<NotFoundException>();
+
+            party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             party.Delete();
             node.Delete();
