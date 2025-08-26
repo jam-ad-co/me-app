@@ -10,6 +10,7 @@ namespace App.Core.Domain.Common.Items
 
         private List<ItemCode> codes = [];
         private List<ItemUnit> units = [];
+        private List<ItemOpening> openings = [];
 
         private Item() 
         {
@@ -64,8 +65,9 @@ namespace App.Core.Domain.Common.Items
         public string Description { get; private set; }
         public bool IsActive { get; private set; }
 
-        public IReadOnlyList<ItemCode> Codes => codes;
-        public IReadOnlyList<ItemUnit> Units => units;
+        public IReadOnlyCollection<ItemCode> Codes => codes;
+        public IReadOnlyCollection<ItemUnit> Units => units;
+        public IReadOnlyCollection<ItemOpening> Openings => openings;
 
        
         public void Update(string code, string title, short primaryUnitId,
@@ -185,6 +187,22 @@ namespace App.Core.Domain.Common.Items
                 return;
 
             units.Remove(entry);
+        }
+
+        public void AddOrUpdateOpeningBalance(short fiscalPeriodId, short warehouseId, decimal quantity, decimal purchasePrice)
+        {
+            var opening = openings.FirstOrDefault(x => x.FiscalPeriodId == fiscalPeriodId
+                && x.WarehouseId == warehouseId);
+
+            if (opening == null)
+            {
+                opening = new ItemOpening(Id, fiscalPeriodId, warehouseId, quantity, purchasePrice, false);
+                openings.Add(opening);
+            }
+            else 
+                opening.Update(quantity, purchasePrice);
+
+            RaiseUpdatedEvent();
         }
 
         public void FinalizeCreation()

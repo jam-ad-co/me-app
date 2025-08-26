@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Common.Groups;
+using App.Core.Domain.Common.FiscalPeriods;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Items
 {
@@ -189,6 +190,57 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
                 unit.HasIndex(x => x.UnitId)
                     .HasDatabaseName("IX_ItemUnits_UnitId");
+            });
+
+
+            builder.OwnsMany(x => x.Openings, opening =>
+            {
+                opening.ToTable(nameof(ApplicationDbContext.ItemOpenings), Schemas.Common);
+
+                opening.WithOwner()
+                    .HasForeignKey("ItemId")
+                    .HasConstraintName("FK_ItemOpenings_Items_ItemId");
+
+                opening.HasKey(x => x.Id);
+
+                opening.Property(x => x.FiscalPeriodId)
+                    .IsRequired();
+
+                opening.Property(x => x.WarehouseId)
+                    .IsRequired();
+
+                opening.Property(x => x.Quantity)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Inventory);
+
+                opening.Property(x => x.PurchasePrice)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                opening.Property(x => x.IsFromClosing)
+                    .IsRequired();
+
+                opening.HasOne<FiscalPeriod>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FiscalPeriodId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_ItemOpenings_FiscalPeriodId");
+
+                opening.HasOne<Warehouse>()
+                    .WithMany()
+                    .HasForeignKey(x => x.WarehouseId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_ItemOpenings_WarehouseId");
+
+                opening.HasIndex(x => new { x.FiscalPeriodId, x.ItemId, x.WarehouseId })
+                    .IsUnique()
+                    .HasDatabaseName("UIX_ItemOpenings_FiscalPeriodId_ItemId_WarehouseId");
+
+                opening.HasIndex(x => new { x.ItemId })
+                    .HasDatabaseName("IX_ItemOpenings_ItemId");
+
+                opening.HasIndex(x => new { x.WarehouseId })
+                    .HasDatabaseName("IX_ItemOpenings_WarehouseId");
             });
         }
     }

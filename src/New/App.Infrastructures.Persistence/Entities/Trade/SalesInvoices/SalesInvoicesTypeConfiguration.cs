@@ -202,7 +202,6 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
                     .HasConstraintName("FK_SalesInvoiceItems_Units_UnitId");
 
                 item.HasIndex(i => new { i.SalesInvoiceId })
-                    .IsUnique()
                     .HasDatabaseName("IX_SalesInvoiceItems_SalesInvoiceId");
 
                 item.HasIndex(i => new { i.ItemId })

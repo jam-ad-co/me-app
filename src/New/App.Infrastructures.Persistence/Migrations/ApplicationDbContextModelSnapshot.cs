@@ -1677,6 +1677,65 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasConstraintName("FK_ItemCodes_UnitId");
                         });
 
+                    b.OwnsMany("App.Core.Domain.Common.Items.ItemOpening", "Openings", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<short>("FiscalPeriodId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<bool>("IsFromClosing")
+                                .HasColumnType("bit");
+
+                            b1.Property<int>("ItemId")
+                                .HasColumnType("int");
+
+                            b1.Property<decimal>("PurchasePrice")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<decimal>("Quantity")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<short>("WarehouseId")
+                                .HasColumnType("smallint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ItemId")
+                                .HasDatabaseName("IX_ItemOpenings_ItemId");
+
+                            b1.HasIndex("WarehouseId")
+                                .HasDatabaseName("IX_ItemOpenings_WarehouseId");
+
+                            b1.HasIndex("FiscalPeriodId", "ItemId", "WarehouseId")
+                                .IsUnique()
+                                .HasDatabaseName("UIX_ItemOpenings_FiscalPeriodId_ItemId_WarehouseId");
+
+                            b1.ToTable("ItemOpenings", "Common");
+
+                            b1.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                                .WithMany()
+                                .HasForeignKey("FiscalPeriodId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_ItemOpenings_FiscalPeriodId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ItemId")
+                                .HasConstraintName("FK_ItemOpenings_Items_ItemId");
+
+                            b1.HasOne("App.Core.Domain.Common.Warehouses.Warehouse", null)
+                                .WithMany()
+                                .HasForeignKey("WarehouseId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_ItemOpenings_WarehouseId");
+                        });
+
                     b.OwnsMany("App.Core.Domain.Common.Items.ItemUnit", "Units", b1 =>
                         {
                             b1.Property<int>("Id")
@@ -1726,6 +1785,8 @@ namespace App.Infrastructures.Persistence.Migrations
                         });
 
                     b.Navigation("Codes");
+
+                    b.Navigation("Openings");
 
                     b.Navigation("Units");
                 });
@@ -2173,7 +2234,6 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasDatabaseName("IX_SalesInvoiceItems_ItemId");
 
                             b1.HasIndex("SalesInvoiceId")
-                                .IsUnique()
                                 .HasDatabaseName("IX_SalesInvoiceItems_SalesInvoiceId");
 
                             b1.HasIndex("UnitId")

@@ -48,6 +48,7 @@ namespace App.Infrastructures.Persistence
         public DbSet<FiscalPeriod> FiscalPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Item> Items { get; set; }
+        public DbSet<ItemOpening> ItemOpenings { get; set; }
         public DbSet<Node> Nodes { get; set; }
         public DbSet<ItemCode> ItemCodes { get; set; }
         public DbSet<ItemUnit> ItemUnits { get; set; }

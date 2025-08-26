@@ -1,5 +1,7 @@
-﻿using App.Core.ApplicationServices.Common.Items.Commands;
+﻿using App.Core.ApplicationServices.Common.BankAccounts.Commands;
+using App.Core.ApplicationServices.Common.Items.Commands;
 using App.Framework.AspNetCore;
+using App.Presentation.Api.Area.Common.V1.Models.BankAccounts;
 using App.Presentation.Api.Area.Common.V1.Models.Items;
 using App.Shared.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
@@ -41,6 +43,16 @@ namespace App.Presentation.Api.Area.Common.V1.Controllers
 
             foreach (var entry in model.ExtraUnits)
                 command.ExtraUnits.Add(new(entry.Id, entry.UnitId, entry.ConversionRate, entry.ChangeType));
+
+            await CommandPipeline.SendAsync(command, cancellationToken);
+
+            return ApiResponse.NoContent();
+        }
+
+        [HttpPut("{id:int}/openings")]
+        public async Task<IActionResult> PutOpningQunatityAsync([FromRoute] int id, [FromBody] UpdateItemOpeningQuantityRequest model, CancellationToken cancellationToken)
+        {
+            var command = new UpdateItemOpeningQuantityCommand(id, model.WarehouseId, model.Quantity, model.PurchasePrice);
 
             await CommandPipeline.SendAsync(command, cancellationToken);
 
