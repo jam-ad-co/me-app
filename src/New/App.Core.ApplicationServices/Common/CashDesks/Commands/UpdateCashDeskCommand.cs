@@ -46,6 +46,9 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
             cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = cashDesk.Code;
+
             if (command.Code != cashDesk.Code)
             {
                 var codeIsDuplicate = await cashDesksRepository.CodeExistsAsync(command.Code, cancellationToken);

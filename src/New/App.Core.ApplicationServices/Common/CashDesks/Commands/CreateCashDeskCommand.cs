@@ -42,6 +42,9 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
             var titleIsDuplicate = await cashDesksRepository.TitleExistsAsync(command.Code, cancellationToken);
             titleIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxTitleConflictException);
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = await cashDesksRepository.GenerateNextCodeAsync(0, cancellationToken);
+
             var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
 
             var node = new Node(id, command.Code, command.Title, NodeType.CashDesk, command.IsActive);

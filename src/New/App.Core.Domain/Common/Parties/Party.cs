@@ -3,7 +3,7 @@ using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.Parties
 {
-    public class Party : VersionableAuditableApplicationAggregateRoot<Party, int>
+    public class Party : VersionableAuditableApplicationAggregateRoot<Party, int>, IHaveCode
     {
         public const int CodeMaxLength = 32;
         public const int DisplayNameMaxLength = 256;

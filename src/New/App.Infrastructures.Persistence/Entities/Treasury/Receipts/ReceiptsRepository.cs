@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
 {
     [ServiceRegistration(serviceType: typeof(IReceiptsRepository), lifetime: ServiceLifetime.Scoped)]
-    public class ReceiptsRepository : RepositoryForNumberedEntity<Receipt, long>, IReceiptsRepository
+    public class ReceiptsRepository : NumberedEntityRepository<Receipt, long>, IReceiptsRepository
     {
         public ReceiptsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {

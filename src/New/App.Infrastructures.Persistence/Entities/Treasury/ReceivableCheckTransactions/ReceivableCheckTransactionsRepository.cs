@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTransactions
 {
     [ServiceRegistration(serviceType: typeof(IReceivableCheckTransactionsRepository), lifetime: ServiceLifetime.Scoped)]
-    public class ReceivableCheckTransactionsRepository : RepositoryForNumberedEntity<ReceivableCheckTransaction, long>, IReceivableCheckTransactionsRepository
+    public class ReceivableCheckTransactionsRepository : NumberedEntityRepository<ReceivableCheckTransaction, long>, IReceivableCheckTransactionsRepository
     {
         public ReceivableCheckTransactionsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {

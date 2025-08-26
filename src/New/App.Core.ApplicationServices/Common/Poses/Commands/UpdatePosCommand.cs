@@ -50,6 +50,9 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 
             pos.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = pos.Code;
+
             if (command.Code != pos.Code)
             {
                 var codeIsDuplicate = await posesRepository.CodeExistsAsync(command.Code, cancellationToken);

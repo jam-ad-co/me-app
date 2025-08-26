@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Treasury.ReceivableCheckBankings
 {
-    public interface IReceivableCheckTransactionsRepository : IRepositoryForNumberedEntity<ReceivableCheckTransaction, long> 
+    public interface IReceivableCheckTransactionsRepository : INumberedEntityRepository<ReceivableCheckTransaction, long> 
     {
     }
 }

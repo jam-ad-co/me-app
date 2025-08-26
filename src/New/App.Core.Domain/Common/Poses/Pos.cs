@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Common.Poses
 {
-    public class Pos : VersionableAuditableApplicationAggregateRoot<Pos, int>
+    public class Pos : VersionableAuditableApplicationAggregateRoot<Pos, int>, IHaveCode
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;

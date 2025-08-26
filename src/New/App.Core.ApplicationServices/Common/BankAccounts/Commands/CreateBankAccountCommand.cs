@@ -59,6 +59,9 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             var titleExists = await bankAccountsRepository.TitleExistsAsync(command.Title, cancellationToken);
             titleExists.IfTrue().Throw(BankAccountExceptions.BankAccountTitleConflictException());
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = await bankAccountsRepository.GenerateNextCodeAsync(0, cancellationToken);
+
             var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
             
             var node = new Node(id, command.Code, command.Title, NodeType.BankAccount, command.IsActive);

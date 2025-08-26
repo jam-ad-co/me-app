@@ -55,6 +55,9 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
             party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = party.Code;
+
             if (party.Code != command.Code)
             {
                 var codeExists = await partiesRepository.CodeExistsAsync(command.Code, cancellationToken);

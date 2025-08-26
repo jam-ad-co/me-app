@@ -20,11 +20,19 @@ namespace App.Shared.Domain
         Task RemoveAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
     }
 
-    public interface IRepositoryForNumberedEntity<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>
+    public interface INumberedEntityRepository<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>
         where TEntity : AggregateRoot<TPrimaryKey>, IHaveNumber
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<long> GenerateNextNumberAsync(short fiscalPeriodId, CancellationToken cancellationToken = default);
         Task<bool> NumberExistsAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
+    }
+
+    public interface ICodedEntityRepository<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey> 
+        where TEntity : AggregateRoot<TPrimaryKey>, IHaveCode
+        where TPrimaryKey : INumber<TPrimaryKey>
+    {
+        Task<string> GenerateNextCodeAsync(long initialCode = 0, CancellationToken cancellationToken = default);
+        Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default);
     }
 }

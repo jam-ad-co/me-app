@@ -45,6 +45,9 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
             var titleIsDuplicate = await posesRepository.TerminalNumberExistsAsync(command.TerminalNumber, cancellationToken);
             titleIsDuplicate.IfTrue().Throw(PosExceptions.PosTitleConflictException);
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = await posesRepository.GenerateNextCodeAsync(0, cancellationToken);
+
             var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
 
             var node = new Node(id, command.Code, command.Title, NodeType.Pos, command.IsActive);

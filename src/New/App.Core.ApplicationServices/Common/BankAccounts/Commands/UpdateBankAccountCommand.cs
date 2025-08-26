@@ -63,6 +63,9 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 
             bankAccount.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = bankAccount.Code;
+
             if (command.Code != bankAccount.Code)
             {
                 var codeExists = await bankAccountsRepository.CodeExistsAsync(command.Code, cancellationToken);

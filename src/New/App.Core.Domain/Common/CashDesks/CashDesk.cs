@@ -3,7 +3,7 @@ using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.CashDesks
 {
-    public class CashDesk : VersionableAuditableApplicationAggregateRoot<CashDesk, int>
+    public class CashDesk : VersionableAuditableApplicationAggregateRoot<CashDesk, int>, IHaveCode
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;

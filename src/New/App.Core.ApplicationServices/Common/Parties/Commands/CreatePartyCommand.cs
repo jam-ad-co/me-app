@@ -50,6 +50,9 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
             var codeIsDuplicate = await partiesRepository.CodeExistsAsync(command.Code, cancellationToken);
             codeIsDuplicate.IfTrue().Throw(PartyExceptions.PartyCodeConflictException);
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = await partiesRepository.GenerateNextCodeAsync(0, cancellationToken);
+
             var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
 
             var node = new Node(id, command.Code, command.DisplayName, NodeType.Party, command.IsActive);

@@ -40,6 +40,9 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
 
             warehouse.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = warehouse.Code;
+
             if (command.Code != warehouse.Code)
             {
                 var codeExists = await warehousesRepository.CodeExistsAsync(command.Code, cancellationToken);

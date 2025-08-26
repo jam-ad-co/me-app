@@ -2,7 +2,7 @@
 
 namespace App.Core.Domain.Trade.SalesInvoices
 {
-    public interface ISalesInvoicesRepository : IRepositoryForNumberedEntity<SalesInvoice, long>
+    public interface ISalesInvoicesRepository : INumberedEntityRepository<SalesInvoice, long>
     {
     }
 }

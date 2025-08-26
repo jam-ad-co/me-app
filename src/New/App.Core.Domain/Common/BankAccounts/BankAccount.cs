@@ -3,7 +3,7 @@ using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.BankAccounts
 {
-    public class BankAccount : VersionableAuditableApplicationAggregateRoot<BankAccount, int>
+    public class BankAccount : VersionableAuditableApplicationAggregateRoot<BankAccount, int>, IHaveCode
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;

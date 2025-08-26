@@ -36,6 +36,9 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
             var titleExists = await warehousesRepository.TitleExistsAsync(command.Title, cancellationToken);
             titleExists.IfTrue().Throw(WarehouseExceptions.WarehouseTitleConflictException());
 
+            if (string.IsNullOrWhiteSpace(command.Code))
+                command.Code = await warehousesRepository.GenerateNextCodeAsync(0, cancellationToken);
+
             var id = await warehousesRepository.GenerateNextIdAsync(cancellationToken);
             var warehouse = new Warehouse(id, command.Code, command.Title, command.IsActive);
 

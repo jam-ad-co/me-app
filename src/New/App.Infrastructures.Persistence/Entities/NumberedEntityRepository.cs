@@ -7,13 +7,13 @@ using App.Infrastructures.Persistence.Extensions;
 
 namespace App.Infrastructures.Persistence.Entities
 {
-    public abstract class RepositoryForNumberedEntity<TEntity, TPrimaryKey> :
+    public abstract class NumberedEntityRepository<TEntity, TPrimaryKey> :
         Repository<TEntity, TPrimaryKey>,
-        IRepositoryForNumberedEntity<TEntity, TPrimaryKey>
+        INumberedEntityRepository<TEntity, TPrimaryKey>
         where TEntity : AggregateRoot<TPrimaryKey>, IHaveNumber
         where TPrimaryKey : INumber<TPrimaryKey>
     {
-        protected RepositoryForNumberedEntity(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        protected NumberedEntityRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 
