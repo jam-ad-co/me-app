@@ -7,16 +7,13 @@ using System.Security.Cryptography;
 namespace App.Infrastructures.Persistence.Entities.Core.Identity
 {
     [ServiceRegistration(serviceType: typeof(IUserRefreshTokensRepository), lifetime: ServiceLifetime.Scoped)]
-    public class UserRefreshTokensRepository : IUserRefreshTokensRepository
+    public class UserRefreshTokensRepository : Repository<UserRefreshToken, int>, IUserRefreshTokensRepository
     {
-        private readonly ApplicationDbContext applicationDbContext;
-
-        public UserRefreshTokensRepository(ApplicationDbContext applicationDbContext)
+        public UserRefreshTokensRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
         {
-            this.applicationDbContext = applicationDbContext;
         }
 
-        public string GenerateToken()
+        public Task<string> GenerateTokenAsync()
         {
             var randomBytes = new byte[32];
             using (var rng = RandomNumberGenerator.Create())
@@ -24,19 +21,14 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
                 rng.GetBytes(randomBytes);
             }
 
-            return Convert.ToBase64String(randomBytes);
+            var result = Convert.ToBase64String(randomBytes);
+            return Task.FromResult(result);
         }
 
         public async Task<UserRefreshToken> GetRefreshTokenByTokenAsync(string refreshToken, CancellationToken cancellationToken)
         {
-            return await applicationDbContext.UserRefreshTokens
+            return await ApplicationDbContext.UserRefreshTokens
                 .FirstOrDefaultAsync(x => x.Token == refreshToken);
-        }
-
-        public async Task AddAsync(UserRefreshToken entity, CancellationToken cancellationToken = default) 
-        {
-            await applicationDbContext.UserRefreshTokens
-                .AddAsync(entity);
         }
     }
 }

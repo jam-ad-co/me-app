@@ -32,26 +32,28 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
             signingCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature);
         }
 
-        public (string Token, DateTime ExpiresAt) GenerateJwtToken(User user, IList<string> permissions)
+        public (string Token, DateTime ExpiresAt) GenerateJwtToken(User user, List<Claim> claims = null)
         {
-            var expirationTime = DateTime.UtcNow.AddMinutes(expiryDurationInMinutes);
+            if(claims == null)
+                claims = new List<Claim>();
 
-            var claims = new List<Claim>
+            var expirationTime = DateTime.Now.AddMinutes(expiryDurationInMinutes);
+
+            var newClaims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Name, user.UserName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString(), ClaimValueTypes.DateTime),
-                new Claim("userId", user.Id.ToString())
             };
 
-            claims.AddRange(permissions.Select(x => new Claim("permission", x)));
+            claims.AddRange(newClaims);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Issuer = issuer,
                 Audience = audience,
-                Expires = expirationTime,
+                Expires = expirationTime.ToUniversalTime(),
                 SigningCredentials = signingCredentials,
                 Subject = new ClaimsIdentity(claims)
             };
@@ -65,15 +67,15 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
 
         public async Task<UserRefreshToken> GenerateRefreshTokenAsync(User user, CancellationToken cancellationToken)
         {
-            var refreshToken = userRefreshTokensRepository.GenerateToken();
-            var expiresAt = DateTime.UtcNow.AddDays(int.Parse(configuration["Jwt:RefreshTokenExpiresInDays"]));
+            var refreshToken = await userRefreshTokensRepository.GenerateTokenAsync();
+            var expiresAt = DateTime.Now.AddDays(int.Parse(configuration["Jwt:RefreshTokenExpiresInDays"]));
 
             var refreshTokenEntity = new UserRefreshToken
             {
                 UserId = user.Id,
                 Token = refreshToken,
                 ExpiresAt = expiresAt,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.Now,
                 IsActive = true
             };
 

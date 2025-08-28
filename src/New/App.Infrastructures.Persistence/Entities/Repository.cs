@@ -6,7 +6,7 @@ using System.Numerics;
 namespace App.Infrastructures.Persistence.Entities
 {
     public abstract class Repository<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>
-        where TEntity : AggregateRoot<TPrimaryKey>
+        where TEntity : Entity<TPrimaryKey>
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         protected readonly ApplicationDbContext ApplicationDbContext;

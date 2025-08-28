@@ -5,7 +5,7 @@ using System.Numerics;
 namespace App.Shared.Domain
 {
     public interface IRepository<TEntity, TPrimaryKey>
-        where TEntity : AggregateRoot<TPrimaryKey>
+        where TEntity : Entity<TPrimaryKey>
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default);
@@ -21,7 +21,7 @@ namespace App.Shared.Domain
     }
 
     public interface INumberedEntityRepository<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey>
-        where TEntity : AggregateRoot<TPrimaryKey>, IHaveNumber
+        where TEntity : Entity<TPrimaryKey>, IHaveNumber
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<long> GenerateNextNumberAsync(short fiscalPeriodId, CancellationToken cancellationToken = default);
@@ -29,7 +29,7 @@ namespace App.Shared.Domain
     }
 
     public interface ICodedEntityRepository<TEntity, TPrimaryKey> : IRepository<TEntity, TPrimaryKey> 
-        where TEntity : AggregateRoot<TPrimaryKey>, IHaveCode
+        where TEntity : Entity<TPrimaryKey>, IHaveCode
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<string> GenerateNextCodeAsync(long initialCode = 0, CancellationToken cancellationToken = default);

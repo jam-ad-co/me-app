@@ -1,9 +1,10 @@
-﻿namespace App.Core.Domain.Core.Identity
+﻿using App.Shared.Domain;
+
+namespace App.Core.Domain.Core.Identity
 {
-    public interface IUserRefreshTokensRepository
+    public interface IUserRefreshTokensRepository : IRepository<UserRefreshToken, int>
     {
-        string GenerateToken();
+        Task<string> GenerateTokenAsync();
         Task<UserRefreshToken> GetRefreshTokenByTokenAsync(string refreshToken, CancellationToken cancellationToken);
-        Task AddAsync(UserRefreshToken entity, CancellationToken cancellationToken = default);
     }
 }

@@ -10,7 +10,7 @@ namespace App.Infrastructures.Persistence.Entities
     public abstract class NumberedEntityRepository<TEntity, TPrimaryKey> :
         Repository<TEntity, TPrimaryKey>,
         INumberedEntityRepository<TEntity, TPrimaryKey>
-        where TEntity : AggregateRoot<TPrimaryKey>, IHaveNumber
+        where TEntity : Entity<TPrimaryKey>, IHaveNumber
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         protected NumberedEntityRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)

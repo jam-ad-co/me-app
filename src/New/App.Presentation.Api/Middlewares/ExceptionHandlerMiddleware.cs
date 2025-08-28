@@ -42,7 +42,7 @@ namespace App.Presentation.Api.Middlewares
 
         private async Task HandleBadRequestExceptionAsync(HttpContext context, BadRequestException exception)
         {
-            var response = ApiResponse.Error(exception.Message, exception.ErrorCode, exception.ValidationResult);
+            var response = ApiResponse.Error(exception.Message, exception.ErrorCode, exception.ValidationResult?.Errors);
             await WriteResponse(context, exception.StatusCode, response);
         }
 

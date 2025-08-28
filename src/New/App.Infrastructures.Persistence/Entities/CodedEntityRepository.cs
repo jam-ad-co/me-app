@@ -9,7 +9,7 @@ namespace App.Infrastructures.Persistence.Entities
     public abstract class CodedEntityRepository<TEntity, TPrimaryKey> :
         Repository<TEntity, TPrimaryKey>,
         ICodedEntityRepository<TEntity, TPrimaryKey>
-        where TEntity : AggregateRoot<TPrimaryKey>, IHaveCode
+        where TEntity : Entity<TPrimaryKey>, IHaveCode
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         protected CodedEntityRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
