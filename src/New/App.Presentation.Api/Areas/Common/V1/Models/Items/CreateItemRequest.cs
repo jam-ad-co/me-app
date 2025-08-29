@@ -1,0 +1,26 @@
+﻿using App.Core.Domain.Common.Items;
+
+namespace App.Presentation.Api.Areas.Common.V1.Models.Items
+{
+    public class CreateItemRequest
+    {
+        public string Code { get; set; }
+        public string Title { get; set; }
+        public ItemType Type { get; set; }
+        public short BaseUnitId { get; set; }
+        public decimal DefaultTaxPercent { get; set; }
+        public decimal DefaultDutyPercent { get; set; }
+        public bool IsExemptFromPurchaseTaxesAndDuties { get; set; }
+        public bool IsExemptFromSalesTaxesAndDuties { get; set; }
+        public decimal? MinimumStockLevel { get; set; }
+        public decimal? MaximumStockLevel { get; set; }
+        public string Description { get; set; }
+        public bool IsActive { get; set; }
+        public short? DefaultWarehouseId { get; set; }
+        public List<ExtraCode> ExtraCodes { get; set; }
+        public List<ExtraUnit> ExtraUnits { get; set; }
+
+        public record ExtraCode(string Code, short? UnitId);
+        public record ExtraUnit(short UnitId, decimal ConversionRate);
+    }
+}
