@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Banks
     {
         public void Configure(EntityTypeBuilder<Bank> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Banks), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Banks), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

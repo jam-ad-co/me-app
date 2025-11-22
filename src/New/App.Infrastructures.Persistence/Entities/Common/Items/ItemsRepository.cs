@@ -8,9 +8,9 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
     [ServiceRegistration(serviceType: typeof(IItemsRepository), lifetime: ServiceLifetime.Scoped)]
     public class ItemsRepository : Repository<Item, int>, IItemsRepository
     {
-        private readonly ApplicationDbContext applicationDbContext;
+        private readonly WriteDbContext applicationDbContext;
 
-        public ItemsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public ItemsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
             this.applicationDbContext = applicationDbContext;
         }

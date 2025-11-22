@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Nodes
     [ServiceRegistration(serviceType: typeof(INodesRepository), lifetime: ServiceLifetime.Scoped)]
     public class NodesRepository : Repository<Node, int>, INodesRepository
     {
-        public NodesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public NodesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

@@ -12,7 +12,7 @@ namespace App.Infrastructures.Persistence.Entities
         where TEntity : Entity<TPrimaryKey>, IHaveCode
         where TPrimaryKey : INumber<TPrimaryKey>
     {
-        protected CodedEntityRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        protected CodedEntityRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

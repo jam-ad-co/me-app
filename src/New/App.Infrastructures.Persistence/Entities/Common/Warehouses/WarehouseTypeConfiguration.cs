@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Warehouses
     {
         public void Configure(EntityTypeBuilder<Warehouse> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Warehouses), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Warehouses), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

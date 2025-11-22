@@ -10,7 +10,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
     {
         public void Configure(EntityTypeBuilder<CashDesk> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.CashDesks), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.CashDesks), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -44,7 +44,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
 
             builder.OwnsMany(x => x.Openings, opening =>
             {
-                opening.ToTable(nameof(ApplicationDbContext.CashDeskOpenings), Schemas.Common);
+                opening.ToTable(nameof(WriteDbContext.CashDeskOpenings), Schemas.Common);
 
                 opening.WithOwner()
                     .HasForeignKey(x => x.CashDeskId)

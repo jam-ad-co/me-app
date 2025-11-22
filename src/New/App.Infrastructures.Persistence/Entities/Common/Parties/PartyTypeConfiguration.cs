@@ -11,7 +11,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
     {
         public void Configure(EntityTypeBuilder<Party> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Parties), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Parties), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -68,7 +68,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
 
             builder.OwnsMany(x => x.Openings, opening =>
             {
-                opening.ToTable(nameof(ApplicationDbContext.PartyOpenings), Schemas.Common);
+                opening.ToTable(nameof(WriteDbContext.PartyOpenings), Schemas.Common);
 
                 opening.WithOwner()
                     .HasForeignKey(x => x.PartyId)

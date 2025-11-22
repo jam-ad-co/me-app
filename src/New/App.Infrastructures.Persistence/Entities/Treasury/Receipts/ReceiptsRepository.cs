@@ -7,7 +7,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
     [ServiceRegistration(serviceType: typeof(IReceiptsRepository), lifetime: ServiceLifetime.Scoped)]
     public class ReceiptsRepository : NumberedEntityRepository<Receipt, long>, IReceiptsRepository
     {
-        public ReceiptsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public ReceiptsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
     }

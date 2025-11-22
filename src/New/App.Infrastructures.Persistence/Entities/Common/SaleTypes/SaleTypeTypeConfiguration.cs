@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.SaleTypes
     {
         public void Configure(EntityTypeBuilder<SaleType> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.SaleTypes), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.SaleTypes), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.SaleTypes
     [ServiceRegistration(serviceType: typeof(ISaleTypesRepository), lifetime: ServiceLifetime.Scoped)]
     public class SaleTypesRepository : Repository<SaleType, short>, ISaleTypesRepository
     {
-        public SaleTypesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public SaleTypesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

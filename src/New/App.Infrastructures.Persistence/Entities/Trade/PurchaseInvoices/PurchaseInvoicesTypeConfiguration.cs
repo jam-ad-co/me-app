@@ -13,7 +13,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
     {
         public void Configure(EntityTypeBuilder<PurchaseInvoice> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.PurchaseInvoices), Schemas.Trade);
+            builder.ToTable(nameof(WriteDbContext.PurchaseInvoices), Schemas.Trade);
 
             builder.HasKey(x => x.Id);
 
@@ -97,7 +97,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
 
             builder.OwnsMany(x => x.Items, itemBuilder =>
             {
-                itemBuilder.ToTable(nameof(ApplicationDbContext.PurchaseInvoiceItems), Schemas.Trade);
+                itemBuilder.ToTable(nameof(WriteDbContext.PurchaseInvoiceItems), Schemas.Trade);
 
                 itemBuilder.WithOwner()
                     .HasForeignKey(x => x.PurchaseInvoiceId)

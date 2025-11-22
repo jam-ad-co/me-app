@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
     [ServiceRegistration(serviceType: typeof(IPosesRepository), lifetime: ServiceLifetime.Scoped)]
     public class PosesRepository : CodedEntityRepository<Pos, int>, IPosesRepository
     {
-        public PosesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public PosesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

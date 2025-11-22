@@ -11,7 +11,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTrans
     {
         public void Configure(EntityTypeBuilder<ReceivableCheckTransaction> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.ReceivableCheckTransactions), Schemas.Treasury);
+            builder.ToTable(nameof(WriteDbContext.ReceivableCheckTransactions), Schemas.Treasury);
 
             builder.HasKey(x => x.Id);
 

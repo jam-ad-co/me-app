@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Units
     [ServiceRegistration(serviceType: typeof(IUnitsRepository), lifetime: ServiceLifetime.Scoped)]
     public class UnitsRepository : Repository<Unit, short>, IUnitsRepository
     {
-        public UnitsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public UnitsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

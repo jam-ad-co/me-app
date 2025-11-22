@@ -31,9 +31,9 @@ using App.Core.Domain.Trade.PurchaseInvoices;
 
 namespace App.Infrastructures.Persistence
 {
-    public class ApplicationDbContext : IdentityDbContext<User, Role, int, UserClaim, UserRole, UserLogin, RoleClaim, UserToken>
+    public class WriteDbContext : IdentityDbContext<User, Role, int, UserClaim, UserRole, UserLogin, RoleClaim, UserToken>
     {
-        public ApplicationDbContext(DbContextOptions options) : base(options)
+        public WriteDbContext(DbContextOptions options) : base(options)
         {
         }
 

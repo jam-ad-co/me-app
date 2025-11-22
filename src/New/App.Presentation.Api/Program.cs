@@ -1,3 +1,4 @@
+﻿using App.Core.ApplicationServices.Abstractions;
 using App.Core.Domain.Core.Identity;
 using App.Framework;
 using App.Framework.ApplicationServices;
@@ -31,7 +32,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ApplicationRequestContext>();
 
 builder.Services.AddScoped<IPipelineContextFactory, ApplicationPipelineContextFactory>();
-builder.Services.AddScoped<IUnitOfWork, EFCoreUnitOfWork<ApplicationDbContext>>();
+builder.Services.AddScoped<IUnitOfWork, EFCoreUnitOfWork<WriteDbContext>>();
 builder.Services.AddFramework(options =>
 {
     options.AssemblyNamesForLoad = ["App.Framework", "App.Core", "App.Infrastructures", "App.Presentation"];
@@ -50,7 +51,7 @@ builder.Services.AddScoped<TransactionalDomainEventPublisherInterceptor>();
 builder.Services.AddScoped<VersionableEntitySaveChangesInterceptor>();
 builder.Services.AddScoped<AuditableEntitySaveChangesInterceptor>();
 builder.Services.AddScoped<ProcessableEntitySaveChangesInterceptor>();
-builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
+builder.Services.AddDbContext<WriteDbContext>((sp, options) =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default"))
         .AddInterceptors(sp.GetRequiredService<TransactionalDomainEventPublisherInterceptor>())
@@ -58,6 +59,12 @@ builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
         .AddInterceptors(sp.GetRequiredService<AuditableEntitySaveChangesInterceptor>())
         .AddInterceptors(sp.GetRequiredService<ProcessableEntitySaveChangesInterceptor>());
 });
+
+builder.Services.AddDbContext<ReadDbContext>((sp, options) =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Default"));
+});
+builder.Services.AddScoped<IReadDbContext, ReadDbContext>();
 
 builder.Services.AddIdentity<User, Role>(options =>
 {
@@ -73,7 +80,7 @@ builder.Services.AddIdentity<User, Role>(options =>
 
     options.User.RequireUniqueEmail = true;
 })
-.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddEntityFrameworkStores<WriteDbContext>()
 .AddErrorDescriber<PersianIdentityErrorDescriber>()
 .AddDefaultTokenProviders();
 
@@ -109,10 +116,11 @@ var app = builder.Build();
 
 #region configure_pipeline
 
+app.MapOpenApi();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference("docs");
 }
 
 app.UseExceptionHandlerMiddleware();
@@ -146,3 +154,20 @@ app.MapControllers();
 app.Run();
 
 #endregion
+
+
+
+//using Scalar.AspNetCore;
+
+//var builder = WebApplication.CreateBuilder();
+
+//builder.Services.AddOpenApi();
+
+//var app = builder.Build();
+
+//app.MapOpenApi();
+//app.MapScalarApiReference("/docs");
+
+//app.MapGet("/", () => "Hello world!");
+
+//app.Run();

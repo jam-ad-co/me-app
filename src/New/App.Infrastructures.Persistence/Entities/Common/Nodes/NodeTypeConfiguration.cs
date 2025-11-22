@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Nodes
     {
         public void Configure(EntityTypeBuilder<Node> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Nodes), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Nodes), Schemas.Common);
 
             builder.HasKey(a => a.Id);
 

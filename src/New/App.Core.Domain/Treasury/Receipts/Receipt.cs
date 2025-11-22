@@ -1,6 +1,5 @@
 ﻿using App.Framework.Validation.Throw;
 using App.Shared.Domain.Entites;
-using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Treasury.Receipts
 {

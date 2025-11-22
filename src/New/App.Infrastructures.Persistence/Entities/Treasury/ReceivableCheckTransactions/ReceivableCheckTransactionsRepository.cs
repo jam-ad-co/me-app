@@ -7,7 +7,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTrans
     [ServiceRegistration(serviceType: typeof(IReceivableCheckTransactionsRepository), lifetime: ServiceLifetime.Scoped)]
     public class ReceivableCheckTransactionsRepository : NumberedEntityRepository<ReceivableCheckTransaction, long>, IReceivableCheckTransactionsRepository
     {
-        public ReceivableCheckTransactionsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public ReceivableCheckTransactionsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
     }

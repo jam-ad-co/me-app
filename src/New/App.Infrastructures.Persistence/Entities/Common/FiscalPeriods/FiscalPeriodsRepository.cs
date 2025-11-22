@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.FiscalPeriods
     [ServiceRegistration(serviceType: typeof(IFiscalPeriodsRepository), lifetime: ServiceLifetime.Scoped)]
     public class FiscalPeriodsRepository : Repository<FiscalPeriod, short>, IFiscalPeriodsRepository
     {
-        public FiscalPeriodsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public FiscalPeriodsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

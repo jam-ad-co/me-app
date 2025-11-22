@@ -9,7 +9,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     [ServiceRegistration(serviceType: typeof(IUserRefreshTokensRepository), lifetime: ServiceLifetime.Scoped)]
     public class UserRefreshTokensRepository : Repository<UserRefreshToken, int>, IUserRefreshTokensRepository
     {
-        public UserRefreshTokensRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public UserRefreshTokensRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Groups
     {
         public void Configure(EntityTypeBuilder<Group> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Groups), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Groups), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

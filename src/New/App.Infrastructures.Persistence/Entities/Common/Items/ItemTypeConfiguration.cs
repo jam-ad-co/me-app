@@ -12,7 +12,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
     {
         public void Configure(EntityTypeBuilder<Item> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Items), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Items), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -113,7 +113,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
             builder.OwnsMany(x => x.Codes, code =>
             {
-                code.ToTable(nameof(ApplicationDbContext.ItemCodes), Schemas.Common);
+                code.ToTable(nameof(WriteDbContext.ItemCodes), Schemas.Common);
 
                 code.WithOwner()
                     .HasForeignKey("ItemId")
@@ -154,7 +154,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
             builder.OwnsMany(x => x.Units, unit =>
             {
-                unit.ToTable(nameof(ApplicationDbContext.ItemUnits), Schemas.Common);
+                unit.ToTable(nameof(WriteDbContext.ItemUnits), Schemas.Common);
 
                 unit.WithOwner()
                     .HasForeignKey(x => x.ItemId)
@@ -195,7 +195,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Items
 
             builder.OwnsMany(x => x.Openings, opening =>
             {
-                opening.ToTable(nameof(ApplicationDbContext.ItemOpenings), Schemas.Common);
+                opening.ToTable(nameof(WriteDbContext.ItemOpenings), Schemas.Common);
 
                 opening.WithOwner()
                     .HasForeignKey("ItemId")

@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Sequences
     {
         public void Configure(EntityTypeBuilder<Sequence> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Sequences), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.Sequences), Schemas.Core);
 
             builder.HasKey(x => x.Name);
 

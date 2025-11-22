@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
     [ServiceRegistration(serviceType: typeof(ICashDesksRepository), lifetime: ServiceLifetime.Scoped)]
     public class CashDesksRepository : CodedEntityRepository<CashDesk, int>, ICashDesksRepository
     {
-        public CashDesksRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public CashDesksRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

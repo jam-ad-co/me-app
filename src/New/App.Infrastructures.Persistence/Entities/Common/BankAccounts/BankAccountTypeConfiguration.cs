@@ -13,7 +13,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
     {
         public void Configure(EntityTypeBuilder<BankAccount> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.BankAccounts), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.BankAccounts), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -87,7 +87,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
 
             builder.OwnsMany(x => x.Openings, opening =>
             {
-                opening.ToTable(nameof(ApplicationDbContext.BankAccountOpenings), Schemas.Common);
+                opening.ToTable(nameof(WriteDbContext.BankAccountOpenings), Schemas.Common);
 
                 opening.WithOwner()
                     .HasForeignKey(x => x.BankAccountId)

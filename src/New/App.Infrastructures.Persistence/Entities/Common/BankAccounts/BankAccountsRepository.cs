@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
     [ServiceRegistration(serviceType: typeof(IBankAccountsRepository), lifetime: ServiceLifetime.Scoped)]
     public class BankAccountsRepository : CodedEntityRepository<BankAccount, int>, IBankAccountsRepository
     {
-        public BankAccountsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public BankAccountsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

@@ -11,7 +11,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesPrices
     {
         public void Configure(EntityTypeBuilder<SalesPrice> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.SalesPrices), Schemas.Trade);
+            builder.ToTable(nameof(WriteDbContext.SalesPrices), Schemas.Trade);
 
             builder.HasKey(x => x.Id);
 

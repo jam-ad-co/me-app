@@ -9,10 +9,10 @@ namespace App.Infrastructures.Persistence.Entities
         where TEntity : Entity<TPrimaryKey>
         where TPrimaryKey : INumber<TPrimaryKey>
     {
-        protected readonly ApplicationDbContext ApplicationDbContext;
+        protected readonly WriteDbContext ApplicationDbContext;
         protected readonly DbSet<TEntity> DbSet;
 
-        protected Repository(ApplicationDbContext applicationDbContext)
+        protected Repository(WriteDbContext applicationDbContext)
         {
             ApplicationDbContext = applicationDbContext;
             DbSet = applicationDbContext.Set<TEntity>();

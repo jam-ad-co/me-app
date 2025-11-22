@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Groups
     [ServiceRegistration(serviceType: typeof(IGroupsRepository), lifetime: ServiceLifetime.Scoped)]
     public class GroupsRepository : Repository<Group, short>, IGroupsRepository
     {
-        public GroupsRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public GroupsRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

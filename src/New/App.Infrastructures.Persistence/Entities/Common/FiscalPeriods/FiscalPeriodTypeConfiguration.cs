@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.FiscalPeriods
     {
         public void Configure(EntityTypeBuilder<FiscalPeriod> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.FiscalPeriods), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.FiscalPeriods), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 

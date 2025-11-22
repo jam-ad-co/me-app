@@ -12,7 +12,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableChecks
     {
         public void Configure(EntityTypeBuilder<ReceivableCheck> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.ReceivableChecks), Schemas.Treasury);
+            builder.ToTable(nameof(WriteDbContext.ReceivableChecks), Schemas.Treasury);
 
             builder.HasKey(x => x.Id);
 
@@ -135,7 +135,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableChecks
 
             builder.OwnsMany(x => x.Histories, history =>
             {
-                history.ToTable(nameof(ApplicationDbContext.ReceivableCheckHistories), Schemas.Treasury);
+                history.ToTable(nameof(WriteDbContext.ReceivableCheckHistories), Schemas.Treasury);
 
                 history.WithOwner()
                     .HasForeignKey(x => x.ReceivableCheckId)

@@ -13,7 +13,7 @@ namespace App.Infrastructures.Persistence.Entities
         where TEntity : Entity<TPrimaryKey>, IHaveNumber
         where TPrimaryKey : INumber<TPrimaryKey>
     {
-        protected NumberedEntityRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        protected NumberedEntityRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesPrices
     [ServiceRegistration(serviceType: typeof(ISalesPricesRepository), lifetime: ServiceLifetime.Scoped)]
     public class SalesPricesRepository : Repository<SalesPrice, long>, ISalesPricesRepository
     {
-        public SalesPricesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public SalesPricesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

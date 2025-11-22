@@ -7,7 +7,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
     [ServiceRegistration(serviceType: typeof(IPurchaseInvoicesRepository), lifetime: ServiceLifetime.Scoped)]
     public class PurchaseInvoicesRepository : NumberedEntityRepository<PurchaseInvoice, long>, IPurchaseInvoicesRepository
     {
-        public PurchaseInvoicesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public PurchaseInvoicesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
     }

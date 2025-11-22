@@ -1,4 +1,5 @@
 ﻿using App.Core.ApplicationServices.Common.Banks.Commands;
+using App.Core.ApplicationServices.Common.Banks.Queries;
 using App.Framework.ApplicationServices;
 using App.Framework.AspNetCore;
 using App.Presentation.Api.Areas.Common.V1.Models.Banks;
@@ -11,6 +12,15 @@ namespace App.Presentation.Api.Areas.Common.V1.Controllers
     [Route("api/v1/common/banks")]
     public class BanksController : ApplicationController
     {
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetAsync([FromRoute] short id, CancellationToken cancellationToken)
+        {
+            var command = new GetBankByIdQuery(id);
+            var result = await QueryPipeline.SendAsync(command, cancellationToken);
+
+            return ApiResponse.Ok(result);
+        }
+
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CreateOrUpdateBankModel model, CancellationToken cancellationToken)
         {

@@ -11,7 +11,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
     {
         public void Configure(EntityTypeBuilder<Pos> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Poses), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.Poses), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
@@ -64,7 +64,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
 
             builder.OwnsMany(x => x.Openings, opening =>
             {
-                opening.ToTable(nameof(ApplicationDbContext.PosOpenings), Schemas.Common);
+                opening.ToTable(nameof(WriteDbContext.PosOpenings), Schemas.Common);
 
                 opening.WithOwner()
                     .HasForeignKey(x => x.PosId)

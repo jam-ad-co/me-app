@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Users), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.Users), Schemas.Core);
 
             builder.Property(x => x.DisplayName)
                 .IsRequired()
@@ -26,7 +26,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<UserRefreshToken> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.UserRefreshTokens), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.UserRefreshTokens), Schemas.Core);
 
             builder.HasKey(x => x.Id);
 
@@ -65,7 +65,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<UserClaim> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.UserClaims), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.UserClaims), Schemas.Core);
         }
     }
 
@@ -73,7 +73,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<UserLogin> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.UserLogins), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.UserLogins), Schemas.Core);
         }
     }
 
@@ -81,7 +81,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<UserRole> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.UserRoles), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.UserRoles), Schemas.Core);
         }
     }
 
@@ -89,7 +89,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<UserToken> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.UserTokens), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.UserTokens), Schemas.Core);
         }
     }
 
@@ -97,7 +97,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<RoleClaim> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.RoleClaims), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.RoleClaims), Schemas.Core);
         }
     }
 
@@ -105,7 +105,7 @@ namespace App.Infrastructures.Persistence.Entities.Core.Identity
     {
         public void Configure(EntityTypeBuilder<Role> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Roles), Schemas.Core);
+            builder.ToTable(nameof(WriteDbContext.Roles), Schemas.Core);
 
             builder.Property(x => x.IsActive)
                 .IsRequired();

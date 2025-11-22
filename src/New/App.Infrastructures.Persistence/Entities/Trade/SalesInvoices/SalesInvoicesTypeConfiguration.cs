@@ -14,7 +14,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
     {
         public void Configure(EntityTypeBuilder<SalesInvoice> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.SalesInvoices), Schemas.Trade);
+            builder.ToTable(nameof(WriteDbContext.SalesInvoices), Schemas.Trade);
 
             builder.HasKey(x => x.Id);
 
@@ -109,7 +109,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
 
             builder.OwnsMany(x => x.Items, item =>
             {
-                item.ToTable(nameof(ApplicationDbContext.SalesInvoiceItems), Schemas.Trade);
+                item.ToTable(nameof(WriteDbContext.SalesInvoiceItems), Schemas.Trade);
 
                 item.WithOwner()
                     .HasForeignKey(x => x.SalesInvoiceId)
@@ -217,7 +217,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
 
             builder.OwnsMany(x => x.Claims, claim =>
             {
-                claim.ToTable(nameof(ApplicationDbContext.SalesInvoiceClaims), Schemas.Trade);
+                claim.ToTable(nameof(WriteDbContext.SalesInvoiceClaims), Schemas.Trade);
 
                 claim.WithOwner()
                     .HasForeignKey(x => x.SalesInvoiceId)

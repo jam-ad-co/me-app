@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BarcodeTemplates
     [ServiceRegistration(serviceType: typeof(IBarcodeTemplatesRepository), lifetime: ServiceLifetime.Scoped)]
     public class BarcodeTemplatesRepository : Repository<BarcodeTemplate, int>, IBarcodeTemplatesRepository
     {
-        public BarcodeTemplatesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public BarcodeTemplatesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
 

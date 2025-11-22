@@ -14,7 +14,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
     {
         public void Configure(EntityTypeBuilder<Receipt> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.Receipts), Schemas.Treasury);
+            builder.ToTable(nameof(WriteDbContext.Receipts), Schemas.Treasury);
 
             builder.HasKey(x => x.Id);
 
@@ -76,7 +76,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
 
             builder.OwnsMany(x => x.Cashes, cash =>
             {
-                cash.ToTable(nameof(ApplicationDbContext.ReceiptCashes), Schemas.Treasury);
+                cash.ToTable(nameof(WriteDbContext.ReceiptCashes), Schemas.Treasury);
 
                 cash.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
@@ -108,7 +108,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
 
             builder.OwnsMany(x => x.PosTransactions, posTransaction =>
             {
-                posTransaction.ToTable(nameof(ApplicationDbContext.ReceiptPosTransactions), Schemas.Treasury);
+                posTransaction.ToTable(nameof(WriteDbContext.ReceiptPosTransactions), Schemas.Treasury);
 
                 posTransaction.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
@@ -152,7 +152,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
 
             builder.OwnsMany(x => x.BankTransfers, bankTransfer =>
             {
-                bankTransfer.ToTable(nameof(ApplicationDbContext.ReceiptBankTransfers), Schemas.Treasury);
+                bankTransfer.ToTable(nameof(WriteDbContext.ReceiptBankTransfers), Schemas.Treasury);
 
                 bankTransfer.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
@@ -196,7 +196,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
 
             builder.OwnsMany(x => x.Discounts, discount =>
             {
-                discount.ToTable(nameof(ApplicationDbContext.ReceiptDiscounts), Schemas.Treasury);
+                discount.ToTable(nameof(WriteDbContext.ReceiptDiscounts), Schemas.Treasury);
 
                 discount.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)
@@ -216,7 +216,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Receipts
 
             builder.OwnsMany(x => x.Checks, Check =>
             {
-                Check.ToTable(nameof(ApplicationDbContext.ReceiptChecks), Schemas.Treasury);
+                Check.ToTable(nameof(WriteDbContext.ReceiptChecks), Schemas.Treasury);
 
                 Check.WithOwner()
                     .HasForeignKey(x => x.ReceiptId)

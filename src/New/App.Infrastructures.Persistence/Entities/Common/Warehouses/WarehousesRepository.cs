@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.Warehouses
     [ServiceRegistration(serviceType: typeof(IWarehousesRepository), lifetime: ServiceLifetime.Scoped)]
     public class WarehousesRepository : CodedEntityRepository<Warehouse, short>, IWarehousesRepository
     {
-        public WarehousesRepository(ApplicationDbContext applicationDbContext)
+        public WarehousesRepository(WriteDbContext applicationDbContext)
             : base(applicationDbContext)
         {
         }

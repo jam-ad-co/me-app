@@ -7,7 +7,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
     [ServiceRegistration(serviceType: typeof(ISalesInvoicesRepository), lifetime: ServiceLifetime.Scoped)]
     public class SalesInvoicesRepository : NumberedEntityRepository<SalesInvoice, long>, ISalesInvoicesRepository
     {
-        public SalesInvoicesRepository(ApplicationDbContext applicationDbContext) : base(applicationDbContext)
+        public SalesInvoicesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
         }
     }

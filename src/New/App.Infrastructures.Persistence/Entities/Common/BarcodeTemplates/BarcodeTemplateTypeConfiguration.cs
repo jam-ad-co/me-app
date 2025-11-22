@@ -8,7 +8,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BarcodeTemplates
     {
         public void Configure(EntityTypeBuilder<BarcodeTemplate> builder)
         {
-            builder.ToTable(nameof(ApplicationDbContext.BarcodeTemplates), Schemas.Common);
+            builder.ToTable(nameof(WriteDbContext.BarcodeTemplates), Schemas.Common);
 
             builder.HasKey(x => x.Id);
 
