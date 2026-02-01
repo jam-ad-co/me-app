@@ -1312,6 +1312,87 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("SalesPrices", "Trade");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Trade.SalesProformaInvoices.SalesProformaInvoice", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<DateTime>("ExpireDate")
+                        .HasColumnType("date");
+
+                    b.Property<short>("FiscalPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("ProcessedFlags")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("SaleTypeId")
+                        .HasColumnType("smallint");
+
+                    b.Property<decimal>("TotalAdditionAmount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalDiscountAmount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalDutyAmount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalGrossAmount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalNetAmount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<decimal>("TotalTaxAmount")
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("IX_SalesProformaInvoices_PartyId");
+
+                    b.HasIndex("SaleTypeId")
+                        .HasDatabaseName("IX_SalesProformaInvoices_SaleTypeId");
+
+                    b.HasIndex("FiscalPeriodId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_SalesProformaInvoices_FiscalPeriodId");
+
+                    b.ToTable("SalesProformaInvoices", "Trade");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Trade.SalesReturnInvoices.SalesReturnInvoice", b =>
                 {
                     b.Property<long>("Id")
@@ -2648,6 +2729,163 @@ namespace App.Infrastructures.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_SalesPrices_Units_UnitId");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Trade.SalesProformaInvoices.SalesProformaInvoice", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FiscalPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesProformaInvoices_FiscalPeriods_FiscalPeriodId");
+
+                    b.HasOne("App.Core.Domain.Common.Parties.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesProformaInvoices_Parties_PartyId");
+
+                    b.HasOne("App.Core.Domain.Common.SaleTypes.SaleType", null)
+                        .WithMany()
+                        .HasForeignKey("SaleTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesProformaInvoices_SaleTypes_SaleTypeId");
+
+                    b.OwnsMany("App.Core.Domain.Trade.SalesProformaInvoices.SalesProformaInvoiceCliam", "Claims", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Key")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.Property<long>("SalesProformaInvoiceId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(4000)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("SalesProformaInvoiceId", "Key")
+                                .HasDatabaseName("IX_SalesProformaInvoiceClaims_SalesProformaInvoiceId_Key");
+
+                            b1.ToTable("SalesProformaInvoiceClaims", "Trade");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SalesProformaInvoiceId")
+                                .HasConstraintName("FK_SalesProformaInvoiceClaims_SalesProformaInvoices_SalesProformaInvoiceId");
+                        });
+
+                    b.OwnsMany("App.Core.Domain.Trade.SalesProformaInvoices.SalesProformaInvoiceItem", "Items", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("AdditionAmount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<decimal>("BaseUnitQuantity")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<decimal>("DiscountAmount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<decimal>("DutyAmount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<decimal>("GrossAmount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<string>("ItemCode")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(32)");
+
+                            b1.Property<int>("ItemId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("ItemTitle")
+                                .IsRequired()
+                                .HasMaxLength(256)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(256)");
+
+                            b1.Property<decimal>("NetAmount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<decimal>("Quantity")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<long>("SalesProformaInvoiceId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("TaxAmount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<short>("UnitId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<decimal>("UnitPrice")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ItemId")
+                                .HasDatabaseName("IX_SalesProformaInvoiceItems_ItemId");
+
+                            b1.HasIndex("SalesProformaInvoiceId")
+                                .HasDatabaseName("IX_SalesProformaInvoiceItems_SalesProformaInvoiceId");
+
+                            b1.HasIndex("UnitId")
+                                .HasDatabaseName("IX_SalesProformaInvoiceItems_UnitId");
+
+                            b1.ToTable("SalesProformaInvoiceItems", "Trade");
+
+                            b1.HasOne("App.Core.Domain.Common.Items.Item", null)
+                                .WithMany()
+                                .HasForeignKey("ItemId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_SalesProformaInvoiceItems_Items_ItemId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SalesProformaInvoiceId")
+                                .HasConstraintName("FK_SalesProformaInvoiceItems_SalesProformaInvoices_SalesProformaInvoiceId");
+
+                            b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                                .WithMany()
+                                .HasForeignKey("UnitId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_SalesProformaInvoiceItems_Units_UnitId");
+                        });
+
+                    b.Navigation("Claims");
+
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Trade.SalesReturnInvoices.SalesReturnInvoice", b =>

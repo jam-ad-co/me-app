@@ -30,6 +30,7 @@ using App.Core.Domain.Trade.SalesInvoices;
 using App.Core.Domain.Trade.PurchaseInvoices;
 using App.Core.Domain.Trade.SalesReturnInvoices;
 using App.Core.Domain.Trade.PurchaseReturnInvoices;
+using App.Core.Domain.Trade.SalesProformaInvoices;
 
 namespace App.Infrastructures.Persistence
 {
@@ -97,9 +98,14 @@ namespace App.Infrastructures.Persistence
         public DbSet<SalesInvoice> SalesInvoices { get; set; }
         public DbSet<SalesInvoiceItem> SalesInvoiceItems { get; set; }
         public DbSet<SalesInvoiceCliam> SalesInvoiceClaims { get; set; }
+
         public DbSet<SalesReturnInvoice> SalesReturnInvoices { get; set; }
         public DbSet<SalesReturnInvoiceItem> SalesReturnInvoiceItems { get; set; }
         public DbSet<SalesReturnInvoiceCliam> SalesReturnInvoiceClaims { get; set; }
+
+        public DbSet<SalesProformaInvoice> SalesProformaInvoices { get; set; }
+        public DbSet<SalesProformaInvoiceItem> SalesProformaInvoiceItems { get; set; }
+        public DbSet<SalesProformaInvoiceCliam> SalesProformaInvoiceClaims { get; set; }
 
         #endregion
 
