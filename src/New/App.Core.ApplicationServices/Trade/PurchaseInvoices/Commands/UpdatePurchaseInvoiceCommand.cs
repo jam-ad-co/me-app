@@ -11,7 +11,7 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
     public class UpdatePurchaseInvoiceCommand : ICommand
     {
         public UpdatePurchaseInvoiceCommand(long id, long number, string secondaryNumber, int partyId,
-            DateOnly issueDate, string description, int? version, List<Entry> items)
+            DateOnly issueDate, string description, int? version, List<Entry> items = null, List<Claim> claims = null)
         {
             Id = id;
             Number = number;
@@ -20,7 +20,8 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
             IssueDate = issueDate;
             Description = description;
             Version = version;
-            Items = items;
+            Items = items ?? [];
+            Claims = claims ?? [];
         }
 
         public long Id { get; set; }
@@ -30,10 +31,13 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
         public DateOnly IssueDate { get; set; }
         public string Description { get; set; }
         public List<Entry> Items { get; set; } = [];
+        public List<Claim> Claims { get; set; } = [];
         public int? Version { get; set; }
 
         public record Entry(long id, int ItemId, string ItemCode, short WarehouseId, short UnitId, decimal Quantity, decimal UnitPrice,
             decimal DiscountAmount, decimal TaxAmount, decimal DutyAmount, decimal AdditionAmount, string Description, ChangeType ChangeType);
+
+        public record Claim(long id, string key, string value, ChangeType ChangeType);
     }
 
     public class UpdatePurchaseInvoiceCommandHandler : ApplicationCommandHandler<UpdatePurchaseInvoiceCommand>
@@ -66,6 +70,30 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
 
             invoice.Update(command.Number, command.SecondaryNumber, command.PartyId, command.IssueDate, command.Description);
 
+            UpdateItems(command, invoice, items);
+
+            UpdateClaims(command, invoice);
+
+            invoice.FinalizeUpdate();
+
+            await purchaseInvoicesRepository.UpdateAsync(invoice, cancellationToken);
+        }
+
+        private void UpdateClaims(UpdatePurchaseInvoiceCommand command, PurchaseInvoice invoice)
+        {
+            foreach (var claim in command.Claims)
+            {
+                if (claim.ChangeType == ChangeType.Added)
+                    invoice.AddClaim(claim.key, claim.value);
+                else if (claim.ChangeType == ChangeType.Updated)
+                    invoice.UpdateClaim(claim.id, claim.key, claim.value);
+                if (claim.ChangeType == ChangeType.Deleted)
+                    invoice.DeleteClaim(claim.id);
+            }
+        }
+
+        private void UpdateItems(UpdatePurchaseInvoiceCommand command, PurchaseInvoice invoice, IReadOnlyList<Item> items)
+        {
             foreach (var entry in command.Items)
             {
                 if (entry.ChangeType == ChangeType.Added)
@@ -89,10 +117,6 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
                     invoice.DeleteItem(entry.id);
                 }
             }
-
-            invoice.FinalizeUpdate();
-
-            await purchaseInvoicesRepository.UpdateAsync(invoice, cancellationToken);
         }
     }
 }

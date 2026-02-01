@@ -1056,9 +1056,6 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<int>("PartyId")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("PayableAmount")
-                        .HasColumnType("decimal(19, 4)");
-
                     b.Property<short>("ProcessedFlags")
                         .HasColumnType("smallint");
 
@@ -1071,16 +1068,16 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<decimal>("TotalAdditionAmount")
                         .HasColumnType("decimal(19, 4)");
 
+                    b.Property<decimal>("TotalDiscountAmount")
+                        .HasColumnType("decimal(19, 4)");
+
                     b.Property<decimal>("TotalDutyAmount")
                         .HasColumnType("decimal(19, 4)");
 
                     b.Property<decimal>("TotalGrossAmount")
                         .HasColumnType("decimal(19, 4)");
 
-                    b.Property<decimal>("TotalItemDiscountAmount")
-                        .HasColumnType("decimal(19, 4)");
-
-                    b.Property<decimal>("TotalItemNetAmount")
+                    b.Property<decimal>("TotalNetAmount")
                         .HasColumnType("decimal(19, 4)");
 
                     b.Property<decimal>("TotalTaxAmount")
@@ -2153,6 +2150,41 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_PurchaseInvoices_Parties_PartyId");
 
+                    b.OwnsMany("App.Core.Domain.Trade.PurchaseInvoices.PurchaseInvoiceCliam", "Claims", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Key")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.Property<long>("PurchaseInvoiceId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(4000)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PurchaseInvoiceId", "Key")
+                                .HasDatabaseName("IX_PurchaseInvoiceClaims_PurchaseInvoiceId_Key");
+
+                            b1.ToTable("PurchaseInvoiceClaims", "Trade");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PurchaseInvoiceId")
+                                .HasConstraintName("FK_PurchaseInvoiceClaims_PurchaseInvoices_PurchaseInvoiceId");
+                        });
+
                     b.OwnsMany("App.Core.Domain.Trade.PurchaseInvoices.PurchaseInvoiceItem", "Items", b1 =>
                         {
                             b1.Property<long>("Id")
@@ -2260,6 +2292,8 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .IsRequired()
                                 .HasConstraintName("FK_PurchaseInvoiceItems_Warehouses_WarehouseId");
                         });
+
+                    b.Navigation("Claims");
 
                     b.Navigation("Items");
                 });

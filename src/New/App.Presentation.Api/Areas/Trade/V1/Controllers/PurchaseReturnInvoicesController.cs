@@ -14,7 +14,7 @@ namespace App.Presentation.Api.Areas.Trade.V1.Controllers
         public async Task<IActionResult> PostAsync([FromBody] CreatePurchaseReturnInvoiceRequest model, CancellationToken cancellationToken)
         {
             var command = new CreatePurchaseReturnInvoiceCommand(model.Number, model.SecondaryNumber, model.PartyId,
-                model.IssueDate, model.Description, []);
+                model.IssueDate, model.Description);
 
             foreach (var entry in model.Items)
                 command.Items.Add(new(entry.ItemId, entry.ItemCode, entry.WarehouseId, entry.UnitId, entry.Quantity, entry.UnitPrice,
@@ -32,7 +32,7 @@ namespace App.Presentation.Api.Areas.Trade.V1.Controllers
         public async Task<IActionResult> PutAsync([FromRoute] long id, [FromBody] UpdatePurchaseReturnInvoiceRequest model, CancellationToken cancellationToken)
         {
             var command = new UpdatePurchaseReturnInvoiceCommand(id, model.Number, model.SecondaryNumber, model.PartyId,
-                model.IssueDate, model.Description, Request.GetIfMatchHeader(), []);
+                model.IssueDate, model.Description, Request.GetIfMatchHeader());
 
             foreach (var entry in model.Items)
                 command.Items.Add(new(entry.id, entry.ItemId, entry.ItemCode, entry.WarehouseId, entry.UnitId, entry.Quantity, entry.UnitPrice,

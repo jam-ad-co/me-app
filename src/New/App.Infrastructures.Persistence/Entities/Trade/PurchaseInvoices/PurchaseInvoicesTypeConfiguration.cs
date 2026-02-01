@@ -6,6 +6,7 @@ using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Trade.PurchaseInvoices;
+using App.Core.Domain.Trade.PurchaseInvoices;
 
 namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
 {
@@ -43,7 +44,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
-            builder.Property(x => x.TotalItemDiscountAmount)
+            builder.Property(x => x.TotalDiscountAmount)
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
@@ -59,11 +60,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
-            builder.Property(x => x.TotalItemNetAmount)
-                .IsRequired()
-                .HasColumnType(ColumnTypes.Money);
-
-            builder.Property(x => x.PayableAmount)
+            builder.Property(x => x.TotalNetAmount)
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
@@ -201,6 +198,36 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
 
                 itemBuilder.HasIndex(i => new { i.UnitId })
                     .HasDatabaseName("IX_PurchaseInvoiceItems_UnitId");
+            });
+
+            builder.OwnsMany(x => x.Claims, claim =>
+            {
+                claim.ToTable(nameof(WriteDbContext.PurchaseInvoiceClaims), Schemas.Trade);
+
+                claim.WithOwner()
+                    .HasForeignKey(x => x.PurchaseInvoiceId)
+                    .HasConstraintName("FK_PurchaseInvoiceClaims_PurchaseInvoices_PurchaseInvoiceId");
+
+                claim.HasKey(x => x.Id);
+
+                claim.Property(x => x.Id)
+                    .IsRequired();
+
+                claim.Property(x => x.PurchaseInvoiceId)
+                    .IsRequired();
+
+                claim.Property(x => x.Key)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(PurchaseInvoiceCliam.KeyMaxLength);
+
+                claim.Property(x => x.Value)
+                    .IsRequired()
+                    .IsUnicode()
+                    .HasMaxLength(PurchaseInvoiceCliam.ValueMaxLenght);
+
+                claim.HasIndex(x => new { x.PurchaseInvoiceId, x.Key })
+                    .HasDatabaseName("IX_PurchaseInvoiceClaims_PurchaseInvoiceId_Key");
             });
         }
     }

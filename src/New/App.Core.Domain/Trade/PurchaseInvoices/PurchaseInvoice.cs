@@ -10,6 +10,7 @@ namespace App.Core.Domain.Trade.PurchaseInvoices
         public const int DescriptionMaxLength = 1024;
 
         private List<PurchaseInvoiceItem> items = [];
+        private List<PurchaseInvoiceCliam> claims = [];
 
         private PurchaseInvoice()
         {
@@ -34,16 +35,16 @@ namespace App.Core.Domain.Trade.PurchaseInvoices
         public int PartyId { get; private set; }
         public DateOnly IssueDate { get; private set; }
         public decimal TotalGrossAmount { get; private set; }
-        public decimal TotalItemDiscountAmount { get; private set; }
+        public decimal TotalDiscountAmount { get; private set; }
         public decimal TotalTaxAmount { get; private set; }
         public decimal TotalDutyAmount { get; private set; }
         public decimal TotalAdditionAmount { get; private set; }
-        public decimal TotalItemNetAmount { get; private set; }
-        public decimal PayableAmount { get; private set; }
+        public decimal TotalNetAmount { get; private set; }
         public string Description { get; private set; }
         public short FiscalPeriodId { get; private set; }
 
         public ICollection<PurchaseInvoiceItem> Items => items;
+        public IReadOnlyCollection<PurchaseInvoiceCliam> Claims => claims;
 
         public void Update(long number, string secondaryNumber, int partyId, DateOnly issueDate, string description)
         {
@@ -98,6 +99,32 @@ namespace App.Core.Domain.Trade.PurchaseInvoices
             RecalculateTotlaAmounts();
         }
 
+        public void AddClaim(string key, string value)
+        {
+            var claim = new PurchaseInvoiceCliam(Id, key, value);
+            claims.Add(claim);
+        }
+
+        public void UpdateClaim(long id, string key, string value)
+        {
+            var claim = claims.FirstOrDefault(x => x.Id == id);
+
+            if (claim is null)
+                return;
+
+            claim.Update(key, value);
+        }
+
+        public void DeleteClaim(long id)
+        {
+            var claim = claims.FirstOrDefault(x => x.Id == id);
+
+            if (claim is null)
+                return;
+
+            claims.Remove(claim);
+        }
+
         public void FinalizeCreation()
         {
             RaiseCreatedEvent();
@@ -111,12 +138,11 @@ namespace App.Core.Domain.Trade.PurchaseInvoices
         private void RecalculateTotlaAmounts()
         {
             TotalGrossAmount = items.Sum(x => x.GrossAmount);
-            TotalItemDiscountAmount = items.Sum(x => x.DiscountAmount);
+            TotalDiscountAmount = items.Sum(x => x.DiscountAmount);
             TotalTaxAmount = items.Sum(x => x.TaxAmount);
             TotalDutyAmount = items.Sum(x => x.DutyAmount);
             TotalAdditionAmount = items.Sum(x => x.AdditionAmount);
-            TotalItemNetAmount = items.Sum(x => x.NetAmount);
-            PayableAmount = TotalItemNetAmount;
+            TotalNetAmount = items.Sum(x => x.NetAmount);
         }
     }
 }
