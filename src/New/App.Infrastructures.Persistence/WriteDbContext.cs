@@ -28,12 +28,13 @@ using App.Core.Domain.Common.BarcodeTemplates;
 using App.Core.Domain.Trade.SalesPrices;
 using App.Core.Domain.Trade.SalesInvoices;
 using App.Core.Domain.Trade.PurchaseInvoices;
+using App.Core.Domain.Trade.SalesReturnInvoices;
 
 namespace App.Infrastructures.Persistence
 {
     public class WriteDbContext : IdentityDbContext<User, Role, int, UserClaim, UserRole, UserLogin, RoleClaim, UserToken>
     {
-        public WriteDbContext(DbContextOptions options) : base(options)
+        public WriteDbContext(DbContextOptions<WriteDbContext> options) : base(options)
         {
         }
 
@@ -91,6 +92,9 @@ namespace App.Infrastructures.Persistence
         public DbSet<SalesInvoice> SalesInvoices { get; set; }
         public DbSet<SalesInvoiceItem> SalesInvoiceItems { get; set; }
         public DbSet<SalesInvoiceCliam> SalesInvoiceClaims { get; set; }
+        public DbSet<SalesReturnInvoice> SalesReturnInvoices { get; set; }
+        public DbSet<SalesReturnInvoiceItem> SalesReturnInvoiceItems { get; set; }
+        public DbSet<SalesReturnInvoiceCliam> SalesReturnInvoiceClaims { get; set; }
 
         #endregion
 
