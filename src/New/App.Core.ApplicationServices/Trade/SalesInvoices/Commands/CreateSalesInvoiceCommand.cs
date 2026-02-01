@@ -9,13 +9,12 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
     public class CreateSalesInvoiceCommand : ICommand<long>
     {
         public CreateSalesInvoiceCommand(long number, int partyId, short saleTypeId, DateOnly issueDate,
-            decimal extraDiscountAmount, string description, List<Entry> items = null, List<Claim> claims = null)
+            string description, List<Entry> items = null, List<Claim> claims = null)
         {
             Number = number;
             PartyId = partyId;
             SaleTypeId = saleTypeId;
             IssueDate = issueDate;
-            ExtraDiscountAmount = extraDiscountAmount;
             Description = description;
             Items = items ?? [];
             Claims = claims ?? [];
@@ -25,7 +24,6 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
         public int PartyId { get; set; }
         public short SaleTypeId { get; set; }
         public DateOnly IssueDate { get; set; }
-        public decimal ExtraDiscountAmount { get; set; }
         public string Description { get; set; }
         public List<Entry> Items { get; set; } = [];
         public List<Claim> Claims { get; set; } = [];
@@ -62,8 +60,8 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
             else
                 command.Number = await salesInvoicesRepository.GenerateNextNumberAsync(FiscalPeriodId, cancellationToken);
 
-            var invoice = new SalesInvoice(id, command.Number, command.PartyId, command.SaleTypeId, command.IssueDate,
-                command.ExtraDiscountAmount, command.Description, FiscalPeriodId);
+            var invoice = new SalesInvoice(id, command.Number, command.PartyId, command.SaleTypeId, 
+                command.IssueDate, command.Description, FiscalPeriodId);
 
             AddItems(command, items, invoice);
 

@@ -42,7 +42,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
-            builder.Property(x => x.TotalItemDiscountAmount)
+            builder.Property(x => x.TotalDiscountAmount)
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
@@ -58,15 +58,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.SalesInvoices
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 
-            builder.Property(x => x.TotalItemNetAmount)
-                .IsRequired()
-                .HasColumnType(ColumnTypes.Money);
-
-            builder.Property(x => x.ExtraDiscountAmount)
-                .IsRequired()
-                .HasColumnType(ColumnTypes.Money);
-
-            builder.Property(x => x.PayableAmount)
+            builder.Property(x => x.TotalNetAmount)
                 .IsRequired()
                 .HasColumnType(ColumnTypes.Money);
 

@@ -1197,9 +1197,6 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(1024)");
 
-                    b.Property<decimal>("ExtraDiscountAmount")
-                        .HasColumnType("decimal(19, 4)");
-
                     b.Property<short>("FiscalPeriodId")
                         .HasColumnType("smallint");
 
@@ -1218,9 +1215,6 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<int>("PartyId")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("PayableAmount")
-                        .HasColumnType("decimal(19, 4)");
-
                     b.Property<short>("ProcessedFlags")
                         .HasColumnType("smallint");
 
@@ -1230,16 +1224,16 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<decimal>("TotalAdditionAmount")
                         .HasColumnType("decimal(19, 4)");
 
+                    b.Property<decimal>("TotalDiscountAmount")
+                        .HasColumnType("decimal(19, 4)");
+
                     b.Property<decimal>("TotalDutyAmount")
                         .HasColumnType("decimal(19, 4)");
 
                     b.Property<decimal>("TotalGrossAmount")
                         .HasColumnType("decimal(19, 4)");
 
-                    b.Property<decimal>("TotalItemDiscountAmount")
-                        .HasColumnType("decimal(19, 4)");
-
-                    b.Property<decimal>("TotalItemNetAmount")
+                    b.Property<decimal>("TotalNetAmount")
                         .HasColumnType("decimal(19, 4)");
 
                     b.Property<decimal>("TotalTaxAmount")

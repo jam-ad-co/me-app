@@ -8,7 +8,6 @@ namespace App.Presentation.Api.Areas.Trade.V1.Models.SalesInvoices
         public int PartyId { get; set; }
         public short SaleTypeId { get; set; }
         public DateOnly IssueDate { get; set; }
-        public decimal ExtraDiscountAmount { get; set; }
         public string Description { get; set; }
         public List<Entry> Items { get; set; } = [];
         public List<Claim> Claims { get; set; } = [];

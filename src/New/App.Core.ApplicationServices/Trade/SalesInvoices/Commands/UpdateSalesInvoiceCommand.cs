@@ -11,14 +11,13 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
     public class UpdateSalesInvoiceCommand : ICommand
     {
         public UpdateSalesInvoiceCommand(long id, long number, int partyId, short saleTypeId, DateOnly issueDate,
-            decimal extraDiscountAmount, string description, int? version, List<Entry> items = null, List<Claim> claims = null)
+            string description, int? version, List<Entry> items = null, List<Claim> claims = null)
         {
             Id = id;
             Number = number;
             PartyId = partyId;
             SaleTypeId = saleTypeId;
             IssueDate = issueDate;
-            ExtraDiscountAmount = extraDiscountAmount;
             Description = description;
             Version = version;
             Items = items ?? [];
@@ -30,7 +29,6 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
         public int PartyId { get; set; }
         public short SaleTypeId { get; set; }
         public DateOnly IssueDate { get; set; }
-        public decimal ExtraDiscountAmount { get; set; }
         public string Description { get; set; }
         public int? Version { get; set; }
         public List<Entry> Items { get; set; } = [];
@@ -73,7 +71,7 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
                 numberExists.IfTrue().Throw(SalesInvoiceExceptions.NumberConflictException);
             }
 
-            invoice.Update(command.Number, command.PartyId, command.SaleTypeId, command.IssueDate, command.ExtraDiscountAmount, command.Description);
+            invoice.Update(command.Number, command.PartyId, command.SaleTypeId, command.IssueDate, command.Description);
 
             UpdateItems(command, invoice, items);
 

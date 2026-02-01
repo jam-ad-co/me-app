@@ -13,8 +13,8 @@ namespace App.Presentation.Api.Areas.Trade.V1.Controllers
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CreateSalesInvoiceRequest model, CancellationToken cancellationToken)
         {
-            var command = new CreateSalesInvoiceCommand(model.Number, model.PartyId, model.SaleTypeId, model.IssueDate,
-                model.ExtraDiscountAmount, model.Description);
+            var command = new CreateSalesInvoiceCommand(model.Number, model.PartyId, model.SaleTypeId, 
+                model.IssueDate, model.Description);
 
             foreach (var entry in model.Items)
                 command.Items.Add(new(entry.ItemId, entry.ItemCode, entry.WarehouseId, entry.UnitId, entry.Quantity, entry.UnitPrice,
@@ -31,8 +31,8 @@ namespace App.Presentation.Api.Areas.Trade.V1.Controllers
         [HttpPut("{id:long}")]
         public async Task<IActionResult> PutAsync([FromRoute] long id, [FromBody] UpdateSalesInvoiceRequest model, CancellationToken cancellationToken)
         {
-            var command = new UpdateSalesInvoiceCommand(id, model.Number, model.PartyId, model.SaleTypeId, model.IssueDate,
-                model.ExtraDiscountAmount, model.Description, Request.GetIfMatchHeader());
+            var command = new UpdateSalesInvoiceCommand(id, model.Number, model.PartyId, model.SaleTypeId, 
+                model.IssueDate, model.Description, Request.GetIfMatchHeader());
 
             foreach (var entry in model.Items)
                 command.Items.Add(new(entry.id, entry.ItemId, entry.ItemCode, entry.WarehouseId, entry.UnitId, entry.Quantity, entry.UnitPrice,
