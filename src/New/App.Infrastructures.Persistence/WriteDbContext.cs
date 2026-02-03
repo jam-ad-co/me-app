@@ -32,6 +32,7 @@ using App.Core.Domain.Trade.SalesReturnInvoices;
 using App.Core.Domain.Trade.PurchaseReturnInvoices;
 using App.Core.Domain.Trade.SalesProformaInvoices;
 using App.Core.Domain.Common.Expenses;
+using App.Core.Domain.Expenses.ExpenseInvoices;
 
 namespace App.Infrastructures.Persistence
 {
@@ -74,6 +75,14 @@ namespace App.Infrastructures.Persistence
 
         public DbSet<Sequence> Sequences { get; set; }
         public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+
+        #endregion
+
+        #region Expenses
+
+        public DbSet<ExpenseInvoice> ExpenseInvoices { get; set; }
+        public DbSet<ExpenseInvoiceLine> ExpenseInvoiceLines { get; set; }
+        public DbSet<ExpenseInvoiceClaim> ExpenseInvoiceClaims { get; set; }
 
         #endregion
 

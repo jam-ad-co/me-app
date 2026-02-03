@@ -6,7 +6,6 @@ using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
 using App.Core.Domain.Trade.PurchaseInvoices;
-using App.Core.Domain.Trade.PurchaseInvoices;
 
 namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
 {
