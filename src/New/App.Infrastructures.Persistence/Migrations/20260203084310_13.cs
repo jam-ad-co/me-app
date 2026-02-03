@@ -12,7 +12,7 @@ namespace App.Infrastructures.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "CostCenters",
+                name: "Expenses",
                 schema: "Common",
                 columns: table => new
                 {
@@ -28,27 +28,20 @@ namespace App.Infrastructures.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CostCenters", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_CostCenters_Nodes_Id",
-                        column: x => x.Id,
-                        principalSchema: "Common",
-                        principalTable: "Nodes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                    table.PrimaryKey("PK_Expenses", x => x.Id);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "UIX_CostCenters_Code",
+                name: "UIX_Expenses_Code",
                 schema: "Common",
-                table: "CostCenters",
+                table: "Expenses",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "UIX_CostCenters_Title",
+                name: "UIX_Expenses_Title",
                 schema: "Common",
-                table: "CostCenters",
+                table: "Expenses",
                 column: "Title",
                 unique: true);
         }
@@ -57,7 +50,7 @@ namespace App.Infrastructures.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "CostCenters",
+                name: "Expenses",
                 schema: "Common");
         }
     }

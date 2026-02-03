@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(WriteDbContext))]
-    [Migration("20260203052724_13")]
+    [Migration("20260203084310_13")]
     partial class _13
     {
         /// <inheritdoc />
@@ -257,7 +257,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("CashDesks", "Common");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Common.CostCenters.CostCenter", b =>
+            modelBuilder.Entity("App.Core.Domain.Common.Expenses.Expense", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
@@ -295,13 +295,13 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique()
-                        .HasDatabaseName("UIX_CostCenters_Code");
+                        .HasDatabaseName("UIX_Expenses_Code");
 
                     b.HasIndex("Title")
                         .IsUnique()
-                        .HasDatabaseName("UIX_CostCenters_Title");
+                        .HasDatabaseName("UIX_Expenses_Title");
 
-                    b.ToTable("CostCenters", "Common");
+                    b.ToTable("Expenses", "Common");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", b =>
@@ -1886,16 +1886,6 @@ namespace App.Infrastructures.Persistence.Migrations
                         });
 
                     b.Navigation("Openings");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Common.CostCenters.CostCenter", b =>
-                {
-                    b.HasOne("App.Core.Domain.Common.Nodes.Node", null)
-                        .WithMany()
-                        .HasForeignKey("Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_CostCenters_Nodes_Id");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Common.Items.Item", b =>

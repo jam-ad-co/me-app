@@ -1,6 +1,6 @@
-﻿namespace App.Presentation.Api.Areas.Common.V1.Models.CostCenters
+﻿namespace App.Presentation.Api.Areas.Common.V1.Models.Expenses
 {
-    public class CreateOrUpdateCostCenterRequest
+    public class CreateOrUpdateExpenseRequest
     {
         public string Code { get; set; }
         public string Title { get; set; }

@@ -1,17 +1,17 @@
 ﻿using App.Shared.Domain.Entites;
 
-namespace App.Core.Domain.Common.CostCenters
+namespace App.Core.Domain.Common.Expenses
 {
-    public class CostCenter : VersionableAuditableApplicationAggregateRoot<CostCenter, int>, IHaveCode
+    public class Expense : VersionableAuditableApplicationAggregateRoot<Expense, int>, IHaveCode
     {
         public const int CodeMaxLength = 32;
         public const int TitleMaxLength = 256;
 
-        private CostCenter()
+        private Expense()
         {
         }
 
-        public CostCenter(int id, string code, string title, bool isActive)
+        public Expense(int id, string code, string title, bool isActive)
         {
             Id = id;
             Code = code;

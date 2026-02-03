@@ -18,6 +18,6 @@ namespace App.Core.Domain.Common.Nodes
         Party = 8,
 
         [Title("مرکز هزینه")]
-        CostCenter = 16
+        Expense = 16
     }
 }

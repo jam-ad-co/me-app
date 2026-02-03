@@ -1,8 +1,8 @@
 ﻿using App.Shared.Domain.Exceptions;
 
-namespace App.Core.Domain.Common.CostCenters
+namespace App.Core.Domain.Common.Expenses
 {
-    public static class CostCenterExceptions
+    public static class ExpenseExceptions
     {
         public static FieldConflictException CodeConflictException()
             => FieldConflictException.Create("مرکز هزینه", "کد");
