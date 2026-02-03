@@ -31,6 +31,7 @@ using App.Core.Domain.Trade.PurchaseInvoices;
 using App.Core.Domain.Trade.SalesReturnInvoices;
 using App.Core.Domain.Trade.PurchaseReturnInvoices;
 using App.Core.Domain.Trade.SalesProformaInvoices;
+using App.Core.Domain.Common.CostCenters;
 
 namespace App.Infrastructures.Persistence
 {
@@ -47,7 +48,7 @@ namespace App.Infrastructures.Persistence
         public DbSet<BarcodeTemplate> BarcodeTemplates { get; set; }
         public DbSet<CashDesk> CashDesks { get; set; }
         public DbSet<CashDeskOpening> CashDeskOpenings { get; set; }
-        //public DbSet<CostCenter> CostCenters { get; set; }
+        public DbSet<CostCenter> CostCenters { get; set; }
         public DbSet<FiscalPeriod> FiscalPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Item> Items { get; set; }
