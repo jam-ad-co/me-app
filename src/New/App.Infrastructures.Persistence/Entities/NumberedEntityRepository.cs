@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Numerics;
 using App.Shared.Domain.Entites;
 using App.Infrastructures.Persistence.Extensions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace App.Infrastructures.Persistence.Entities
 {
@@ -27,6 +28,23 @@ namespace App.Infrastructures.Persistence.Entities
 
             return await DbSet.Where(x => x.FiscalPeriodId == fiscalPeriodId)
                 .NextAsync(x => x.Number);
+        }
+
+        public async Task<TEntity> GetByNumberAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default)
+        {
+            return await DbSet.FirstOrDefaultAsync(x => x.FiscalPeriodId == fiscalPeriodId 
+                && x.Number == number, cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<TEntity>> GetByNumbersAsync(short fiscalPeriodId, IEnumerable<long> numbers, CancellationToken cancellationToken = default)
+        {
+            if (numbers == null) throw new ArgumentNullException(nameof(numbers));
+
+            if (!numbers.Any())
+                return [];
+
+            return await DbSet.Where(x => x.FiscalPeriodId == fiscalPeriodId && numbers.Contains(x.Number))
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<bool> NumberExistsAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default)

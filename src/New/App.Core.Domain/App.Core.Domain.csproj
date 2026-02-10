@@ -13,5 +13,10 @@
   <ItemGroup>
     <ProjectReference Include="..\App.Shared\App.Shared.csproj" />
   </ItemGroup>
+	
+  <ItemGroup>
+    <Folder Include="Inventory\WarehouseTransfers\" />
+    <Folder Include="Inventory\Stocktakings\" />
+  </ItemGroup>
 
 </Project>

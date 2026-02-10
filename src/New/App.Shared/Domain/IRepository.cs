@@ -25,6 +25,8 @@ namespace App.Shared.Domain
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<long> GenerateNextNumberAsync(short fiscalPeriodId, CancellationToken cancellationToken = default);
+        Task<TEntity> GetByNumberAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> GetByNumbersAsync(short fiscalPeriodId, IEnumerable<long> numbers, CancellationToken cancellationToken = default);
         Task<bool> NumberExistsAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
     }
 
@@ -33,6 +35,8 @@ namespace App.Shared.Domain
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<string> GenerateNextCodeAsync(long initialCode = 0, CancellationToken cancellationToken = default);
+        Task<TEntity> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> GetByCodesAsync(IEnumerable<string> codes, CancellationToken cancellationToken = default);
         Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default);
     }
 }

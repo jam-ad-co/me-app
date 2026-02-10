@@ -33,6 +33,7 @@ using App.Core.Domain.Trade.PurchaseReturnInvoices;
 using App.Core.Domain.Trade.SalesProformaInvoices;
 using App.Core.Domain.Common.Expenses;
 using App.Core.Domain.Expenses.ExpenseInvoices;
+using App.Core.Domain.Inventory.WarehouseReceipts;
 
 namespace App.Infrastructures.Persistence
 {
@@ -83,6 +84,14 @@ namespace App.Infrastructures.Persistence
         public DbSet<ExpenseInvoice> ExpenseInvoices { get; set; }
         public DbSet<ExpenseInvoiceLine> ExpenseInvoiceLines { get; set; }
         public DbSet<ExpenseInvoiceClaim> ExpenseInvoiceClaims { get; set; }
+
+        #endregion
+
+        #region Inventory
+
+        public DbSet<WarehouseReceipt> WarehouseReceipts { get; set; }
+        public DbSet<WarehouseReceiptLine> WarehouseReceiptLines { get; set; }
+        public DbSet<WarehouseReceiptClaim> WarehouseReceiptClaims { get; set; }
 
         #endregion
 

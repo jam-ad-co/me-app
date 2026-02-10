@@ -42,9 +42,17 @@ namespace App.Framework.Validation.Throw
 
     public static partial class Validators
     {
-        public static ValidationResult IfAny<T>(this ICollection<T> value, string message = null)
+        public static ValidationResult IfAny<T>(this IEnumerable<T> value, string message = null)
         {
             if (value.Any())
+                return ValidationResult.Failure(message);
+
+            return ValidationResult.Success();
+        }
+
+        public static ValidationResult IfAny<T>(this IEnumerable<T> value, Func<T, bool> selector, string message = null)
+        {
+            if (value.Any(selector))
                 return ValidationResult.Failure(message);
 
             return ValidationResult.Success();
