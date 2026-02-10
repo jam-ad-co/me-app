@@ -33,7 +33,7 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
         public override async Task HandleAsync(UpdatePartyOpeningBalanceCommand command, CancellationToken cancellationToken = default)
         {
-            var party = await partiesRepository.GetAsync(command.Id, cancellationToken);
+            var party = await partiesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             party.IfNull().Throw<NotFoundException>();
 

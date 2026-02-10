@@ -56,12 +56,12 @@ namespace App.Core.ApplicationServices.Trade.SalesProformaInvoices.Commands
 
         public override async Task HandleAsync(UpdateSalesProformaInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await salesProformaInvoicesRepository.GetAsync(command.Id, cancellationToken);
+            var invoice = await salesProformaInvoicesRepository.GetByIdAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();
 
             invoice.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
-            var items = await itemsRepository.GetAsync(command.Items.Select(x => x.ItemId));
+            var items = await itemsRepository.GetByIdsAsync(command.Items.Select(x => x.ItemId));
 
             if (command.Number <= 0)
             {

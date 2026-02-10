@@ -95,11 +95,11 @@ namespace App.Core.ApplicationServices.Expenses.ExpenseInvoices.Commands
 
         public override async Task HandleAsync(UpdateExpenseInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await expenseInvoicesRepository.GetAsync(command.Id, cancellationToken);
+            var invoice = await expenseInvoicesRepository.GetByIdAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();
 
             invoice.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
-            var expenses = await expensesRepository.GetAsync(command.Lines.Select(x => x.ExpenseId));
+            var expenses = await expensesRepository.GetByIdsAsync(command.Lines.Select(x => x.ExpenseId));
 
             if (command.Number != invoice.Number)
             {

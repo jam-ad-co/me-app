@@ -82,7 +82,7 @@ namespace App.Core.ApplicationServices.Expenses.ExpenseInvoices.Commands
         public override async Task<long> HandleAsync(CreateExpenseInvoiceCommand command, CancellationToken cancellationToken = default)
         {
             var id = await expenseInvoicesRepository.GenerateNextIdAsync(cancellationToken);
-            var expenses = await expensesRepository.GetAsync(command.Lines.Select(x => x.ExpenseId));
+            var expenses = await expensesRepository.GetByIdsAsync(command.Lines.Select(x => x.ExpenseId));
 
             if (command.Number > 0)
             {

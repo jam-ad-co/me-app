@@ -97,7 +97,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseReceipts.Commands
             if (await warehouseReceiptRepository.HasStocktakingConflictAsync(command.IssueDate, command.WarehouseId, cancellationToken))
                 throw WarehouseReceiptExceptions.StocktakingConflictException();
 
-            var items = await itemRepository.GetAsync(command.Lines.Select(x => x.ItemId));
+            var items = await itemRepository.GetByIdsAsync(command.Lines.Select(x => x.ItemId));
 
             if (command.Lines.FindMissingBy(line => line.ItemId, items, item => item.Id).Any())
                 throw BadRequestException.Create("برخی از کالاهای ارسالی معتبر نیست.");

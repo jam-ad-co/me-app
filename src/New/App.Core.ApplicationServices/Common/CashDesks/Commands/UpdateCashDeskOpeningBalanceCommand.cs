@@ -31,7 +31,7 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
         public override async Task HandleAsync(UpdateCashDeskOpeningBalanceCommand command, CancellationToken cancellationToken = default)
         {
-            var cashDesk = await cashDesksRepository.GetAsync(command.Id, cancellationToken);
+            var cashDesk = await cashDesksRepository.GetByIdAsync(command.Id, cancellationToken);
 
             cashDesk.IfNull().Throw<NotFoundException>();
 

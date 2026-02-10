@@ -67,7 +67,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
         public override async Task HandleAsync(UpdateItemCommand command, CancellationToken cancellationToken = default)
         {
-            var item = await itemsRepository.GetAsync(command.Id, cancellationToken);
+            var item = await itemsRepository.GetByIdAsync(command.Id, cancellationToken);
             item.IfNull().Throw<NotFoundException>();
 
             item.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();

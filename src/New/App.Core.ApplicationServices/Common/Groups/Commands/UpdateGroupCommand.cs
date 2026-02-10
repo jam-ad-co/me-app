@@ -31,7 +31,7 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
 
         public override async Task HandleAsync(UpdateGroupCommand command, CancellationToken cancellationToken = default)
         {
-            var group = await groupsRepository.GetAsync(command.Id, cancellationToken);
+            var group = await groupsRepository.GetByIdAsync(command.Id, cancellationToken);
             group.IfNull().Throw<NotFoundException>();
 
             group.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();

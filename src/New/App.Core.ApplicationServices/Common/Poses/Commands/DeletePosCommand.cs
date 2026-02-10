@@ -33,8 +33,8 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 
         public override async Task HandleAsync(DeletePosCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
-            var pos = await posesRepository.GetAsync(command.Id, cancellationToken);
+            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var pos = await posesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             (node is null || pos is null).IfTrue().Throw<NotFoundException>();
 

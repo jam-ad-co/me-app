@@ -31,7 +31,7 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 
         public override async Task HandleAsync(UpdateBankCommand command, CancellationToken cancellationToken = default)
         {
-            var bank = await BanksRepository.GetAsync(command.Id, cancellationToken);
+            var bank = await BanksRepository.GetByIdAsync(command.Id, cancellationToken);
 
             bank.IfNull().Throw<NotFoundException>();
 

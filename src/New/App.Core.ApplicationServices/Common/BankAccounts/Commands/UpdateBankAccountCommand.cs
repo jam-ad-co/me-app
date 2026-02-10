@@ -56,8 +56,8 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 
         public override async Task HandleAsync(UpdateBankAccountCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
-            var bankAccount = await bankAccountsRepository.GetAsync(command.Id, cancellationToken);
+            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var bankAccount = await bankAccountsRepository.GetByIdAsync(command.Id, cancellationToken);
 
             (node is null || bankAccount is null).IfTrue().Throw<NotFoundException>();
 

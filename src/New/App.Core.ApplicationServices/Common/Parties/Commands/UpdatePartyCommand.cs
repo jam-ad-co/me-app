@@ -48,8 +48,8 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
         public override async Task HandleAsync(UpdatePartyCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetAsync(command.Id, cancellationToken);
-            var party = await partiesRepository.GetAsync(command.Id, cancellationToken);
+            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var party = await partiesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             (node is null || party is null).IfTrue().Throw<NotFoundException>();
 

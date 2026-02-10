@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Expenses.ExpenseInvoices.Commands
 
         public override async Task HandleAsync(DeleteExpenseInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await expenseInvoicesRepository.GetAsync(command.Id, cancellationToken);
+            var invoice = await expenseInvoicesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             invoice.IfNull().Throw<NotFoundException>();
 

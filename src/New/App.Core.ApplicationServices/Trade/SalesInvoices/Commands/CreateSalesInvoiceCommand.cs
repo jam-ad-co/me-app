@@ -50,7 +50,7 @@ namespace App.Core.ApplicationServices.Trade.SalesInvoices.Commands
         {
             var id = await salesInvoicesRepository.GenerateNextIdAsync(cancellationToken);
 
-            var items = await itemsRepository.GetAsync(command.Items.Select(x => x.ItemId));
+            var items = await itemsRepository.GetByIdsAsync(command.Items.Select(x => x.ItemId));
 
             if (command.Number > 0)
             {

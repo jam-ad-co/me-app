@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
 
         public override async Task HandleAsync(DeleteGroupCommand command, CancellationToken cancellationToken = default)
         {
-            var group = await groupsRepository.GetAsync(command.Id, cancellationToken);
+            var group = await groupsRepository.GetByIdAsync(command.Id, cancellationToken);
             
             group.IfNull().Throw<NotFoundException>();
 

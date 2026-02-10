@@ -35,7 +35,7 @@ namespace App.Core.ApplicationServices.Common.Expenses.Commands
 
         public override async Task HandleAsync(UpdateExpenseCommand command, CancellationToken cancellationToken = default)
         {
-            var expense = await expensesRepository.GetAsync(command.Id, cancellationToken);
+            var expense = await expensesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             expense.IfNull().Throw<NotFoundException>();
 

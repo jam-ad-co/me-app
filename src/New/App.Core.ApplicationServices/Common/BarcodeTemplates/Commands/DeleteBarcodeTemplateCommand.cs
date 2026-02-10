@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 
         public override async Task HandleAsync(DeleteBarcodeTemplateCommand command, CancellationToken cancellationToken = default)
         {
-            var barcodeTemplate = await barcodeTemplatesRepository.GetAsync(command.Id, cancellationToken);
+            var barcodeTemplate = await barcodeTemplatesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             barcodeTemplate.IfNull().Throw<NotFoundException>();
 

@@ -49,7 +49,7 @@ namespace App.Core.ApplicationServices.Trade.SalesReturnInvoices.Commands
         public override async Task<long> HandleAsync(CreateSalesReturnInvoiceCommand command, CancellationToken cancellationToken = default)
         {
             var id = await salesReturnInvoicesRepository.GenerateNextIdAsync(cancellationToken);
-            var items = await itemsRepository.GetAsync(command.Items.Select(x => x.ItemId));
+            var items = await itemsRepository.GetByIdsAsync(command.Items.Select(x => x.ItemId));
 
             if (command.Number > 0)
             {

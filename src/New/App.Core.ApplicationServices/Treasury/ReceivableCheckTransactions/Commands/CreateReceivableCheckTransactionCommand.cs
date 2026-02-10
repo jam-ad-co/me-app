@@ -57,8 +57,8 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
             else
                 command.Number = await receivableCheckTransactionsRepository.GenerateNextNumberAsync(FiscalPeriodId, cancellationToken);
 
-            var receivableCheck = await receivableCheckRepository.GetAsync(command.ReceivableCheckId, cancellationToken);
-            var debtorNode = await nodesRepository.GetAsync(command.DebtorNodeId, cancellationToken);
+            var receivableCheck = await receivableCheckRepository.GetByIdAsync(command.ReceivableCheckId, cancellationToken);
+            var debtorNode = await nodesRepository.GetByIdAsync(command.DebtorNodeId, cancellationToken);
 
             var id = await receivableCheckTransactionsRepository.GenerateNextIdAsync(cancellationToken);
             var creditorNodeId = receivableCheck.StateNodeId;

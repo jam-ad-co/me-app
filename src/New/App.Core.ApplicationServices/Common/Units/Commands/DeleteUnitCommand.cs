@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Common.Units.Commands
 
         public override async Task HandleAsync(DeleteUnitCommand command, CancellationToken cancellationToken = default)
         {
-            var unit = await unitsRepository.GetAsync(command.Id, cancellationToken);
+            var unit = await unitsRepository.GetByIdAsync(command.Id, cancellationToken);
             
             unit.IfNull().Throw<NotFoundException>();
 

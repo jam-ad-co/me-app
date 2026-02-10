@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
 
         public override async Task HandleAsync(DeleteWarehouseCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouse = await warehousesRepository.GetAsync(command.Id, cancellationToken);
+            var warehouse = await warehousesRepository.GetByIdAsync(command.Id, cancellationToken);
             
             warehouse.IfNull().Throw<NotFoundException>();
 

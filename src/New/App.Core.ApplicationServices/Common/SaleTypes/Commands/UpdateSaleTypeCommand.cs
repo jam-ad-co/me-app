@@ -31,7 +31,7 @@ namespace App.Core.ApplicationServices.Common.SaleTypes.Commands
 
         public override async Task HandleAsync(UpdateSaleTypeCommand command, CancellationToken cancellationToken = default)
         {
-            var saleType = await saleTypesRepository.GetAsync(command.Id, cancellationToken);
+            var saleType = await saleTypesRepository.GetByIdAsync(command.Id, cancellationToken);
 
             saleType.IfNull().Throw<NotFoundException>();
 
