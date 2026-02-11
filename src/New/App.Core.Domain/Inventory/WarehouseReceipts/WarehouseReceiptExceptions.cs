@@ -10,7 +10,7 @@ namespace App.Core.Domain.Inventory.WarehouseReceipts
             => FieldConflictException.Create("رسید انبار", "شماره");
 
         public static BusinessException OpeningReceiptAlreadyExistsException()
-            => BusinessException.Create("برای این دوره مالی قبلا موجودی ابتدای دوره ثبت شده است. برای هر سال تنها یک سند موجودی ابتدای دوره می‌تواند ثبت شود. در صورت نیاز سند قبلی رات ویرایش کنید.");
+            => BusinessException.Create("برای این دوره مالی قبلا موجودی ابتدای دوره ثبت شده است. برای هر سال تنها یک سند موجودی ابتدای دوره می‌تواند ثبت شود. در صورت نیاز سند قبلی را ویرایش کنید.");
 
         public static BusinessException StocktakingConflictException()
             => BusinessException.Create("امکان اجرا عملیات درخواستی وجود ندارد. برای این انبار در این تاریخ یا بعد از آن انبارگردانی انجام شده است.");

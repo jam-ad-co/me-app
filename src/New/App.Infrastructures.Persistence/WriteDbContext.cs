@@ -34,6 +34,7 @@ using App.Core.Domain.Trade.SalesProformaInvoices;
 using App.Core.Domain.Common.Expenses;
 using App.Core.Domain.Expenses.ExpenseInvoices;
 using App.Core.Domain.Inventory.WarehouseReceipts;
+using App.Core.Domain.Inventory.WarehouseIssues;
 
 namespace App.Infrastructures.Persistence
 {
@@ -89,6 +90,9 @@ namespace App.Infrastructures.Persistence
 
         #region Inventory
 
+        public DbSet<WarehouseIssue> WarehouseIssues { get; set; }
+        public DbSet<WarehouseIssueLine> WarehouseIssueLines { get; set; }
+        public DbSet<WarehouseIssueClaim> WarehouseIssueClaims { get; set; }
         public DbSet<WarehouseReceipt> WarehouseReceipts { get; set; }
         public DbSet<WarehouseReceiptLine> WarehouseReceiptLines { get; set; }
         public DbSet<WarehouseReceiptClaim> WarehouseReceiptClaims { get; set; }

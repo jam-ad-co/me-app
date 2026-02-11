@@ -4,7 +4,7 @@ namespace App.Core.Domain.Inventory.WarehouseIssues
 {
     public enum WarehouseIssueType
     {
-        [Title("")]
+        [Title("سایر")]
         Other = 0,
 
         [Title("فروش")]
