@@ -133,6 +133,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseReceipts.Commands
                 command.IssueDate, command.Description, null, null);
 
             UpdateLines(command, warehouseReceipt, items);
+
             UpdateClaims(command, warehouseReceipt);
 
             warehouseReceipt.FinalizeUpdate();

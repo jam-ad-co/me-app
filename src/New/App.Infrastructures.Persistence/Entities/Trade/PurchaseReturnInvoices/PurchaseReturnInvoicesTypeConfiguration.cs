@@ -6,7 +6,6 @@ using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Common.Items;
 using App.Core.Domain.Common.Warehouses;
 using App.Core.Domain.Common.Units;
-using App.Core.Domain.Trade.PurchaseReturnInvoices;
 
 namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseReturnInvoices
 {
@@ -102,7 +101,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseReturnInvoices
 
                 itemBuilder.WithOwner()
                     .HasForeignKey(x => x.PurchaseReturnInvoiceId)
-                    .HasConstraintName("FK_PurchaseReturnInvoiceItems_Invoices_InvoiceId");
+                    .HasConstraintName("FK_PurchaseReturnInvoiceItems_Invoices_PurchaseReturnInvoiceId");
 
                 itemBuilder.HasKey(x => x.Id);
 

@@ -86,7 +86,7 @@ namespace App.Infrastructures.Persistence.Entities.Inventory.WarehouseIssues
                 .WithMany()
                 .HasForeignKey(x => x.WarehouseId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_WarehouseIssues_Warehouses_PartyId");
+                .HasConstraintName("FK_WarehouseIssues_Warehouses_WarehouseId");
 
             builder.HasOne<FiscalPeriod>()
                 .WithMany()
@@ -187,7 +187,7 @@ namespace App.Infrastructures.Persistence.Entities.Inventory.WarehouseIssues
 
                 itemBuilder.HasIndex(i => new { i.WarehouseIssueId })
                     .IsUnique()
-                    .HasDatabaseName("IX_WarehouseIssueItems_InvoiceId");
+                    .HasDatabaseName("IX_WarehouseIssueItems_WarehouseIssueId");
 
                 itemBuilder.HasIndex(i => new { i.ItemId })
                     .HasDatabaseName("IX_WarehouseIssueItems_ItemId");

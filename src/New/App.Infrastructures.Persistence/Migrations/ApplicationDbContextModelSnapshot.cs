@@ -1336,6 +1336,72 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.ToTable("WarehouseReceipts", "Inventory");
                 });
 
+            modelBuilder.Entity("App.Core.Domain.Inventory.WarehouseTransfers.WarehouseTransfer", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("CreatedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<short>("FiscalPeriodId")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("FromWarehouseId")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<short>("ModifiedBy")
+                        .HasColumnType("smallint");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<short>("ProcessedFlags")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("ToWarehouseId")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<long?>("WarehouseIssueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("WarehouseReceiptId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromWarehouseId")
+                        .HasDatabaseName("IX_WarehouseTransfers_FromWarehouseId");
+
+                    b.HasIndex("ToWarehouseId")
+                        .HasDatabaseName("IX_WarehouseTransfers_ToWarehouseId");
+
+                    b.HasIndex("FiscalPeriodId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_WarehouseTransfers_FiscalPeriodId");
+
+                    b.ToTable("WarehouseTransfers", "Inventory");
+                });
+
             modelBuilder.Entity("App.Core.Domain.Trade.PurchaseInvoices.PurchaseInvoice", b =>
                 {
                     b.Property<long>("Id")
@@ -2625,7 +2691,7 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasDatabaseName("IX_ExpenseInvoiceLines_ExpenseId");
 
                             b1.HasIndex("ExpenseInvoiceId")
-                                .HasDatabaseName("IX_ExpenseInvoiceLines_InvoiceId");
+                                .HasDatabaseName("IX_ExpenseInvoiceLines_ExpenseInvoiceId");
 
                             b1.ToTable("ExpenseInvoiceLines", "Expenses");
 
@@ -2660,7 +2726,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_WarehouseIssues_Warehouses_PartyId");
+                        .HasConstraintName("FK_WarehouseIssues_Warehouses_WarehouseId");
 
                     b.OwnsMany("App.Core.Domain.Inventory.WarehouseIssues.WarehouseIssueClaim", "Claims", b1 =>
                         {
@@ -2763,7 +2829,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("WarehouseIssueId")
                                 .IsUnique()
-                                .HasDatabaseName("IX_WarehouseIssueItems_InvoiceId");
+                                .HasDatabaseName("IX_WarehouseIssueItems_WarehouseIssueId");
 
                             b1.ToTable("WarehouseIssueLines", "Inventory");
 
@@ -2805,7 +2871,7 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_WarehouseReceipts_Warehouses_PartyId");
+                        .HasConstraintName("FK_WarehouseReceipts_Warehouses_WarehouseId");
 
                     b.OwnsMany("App.Core.Domain.Inventory.WarehouseReceipts.WarehouseReceiptClaim", "Claims", b1 =>
                         {
@@ -2908,7 +2974,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("WarehouseReceiptId")
                                 .IsUnique()
-                                .HasDatabaseName("IX_WarehouseReceiptItems_InvoiceId");
+                                .HasDatabaseName("IX_WarehouseReceiptItems_WarehouseReceiptId");
 
                             b1.ToTable("WarehouseReceiptLines", "Inventory");
 
@@ -2929,6 +2995,137 @@ namespace App.Infrastructures.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("WarehouseReceiptId")
                                 .HasConstraintName("FK_WarehouseReceiptLines_WarehouseReceipts_WarehouseReceiptId");
+                        });
+
+                    b.Navigation("Claims");
+
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Inventory.WarehouseTransfers.WarehouseTransfer", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FiscalPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_WarehouseTransfers_FiscalPeriods_FiscalPeriodId");
+
+                    b.HasOne("App.Core.Domain.Common.Warehouses.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("FromWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_WarehouseTransfers_Warehouses_FromWarehouseId");
+
+                    b.HasOne("App.Core.Domain.Common.Warehouses.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("ToWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_WarehouseTransfers_Warehouses_ToWarehouseId");
+
+                    b.OwnsMany("App.Core.Domain.Inventory.WarehouseTransfers.WarehouseTransferClaim", "Claims", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Key")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(4000)");
+
+                            b1.Property<long>("WarehouseTransferId")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("WarehouseTransferId", "Key")
+                                .HasDatabaseName("IX_WarehouseTransferClaims_WarehouseTransferId_Key");
+
+                            b1.ToTable("WarehouseTransferClaims", "Inventory");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WarehouseTransferId")
+                                .HasConstraintName("FK_WarehouseTransferClaims_WarehouseTransfers_WarehouseTransferId");
+                        });
+
+                    b.OwnsMany("App.Core.Domain.Inventory.WarehouseTransfers.WarehouseTransferLine", "Lines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("BaseUnitQuantity")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<string>("ItemCode")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .IsUnicode(true)
+                                .HasColumnType("nvarchar(32)");
+
+                            b1.Property<int>("ItemId")
+                                .HasColumnType("int");
+
+                            b1.Property<decimal>("Quantity")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<short>("UnitId")
+                                .HasColumnType("smallint");
+
+                            b1.Property<long>("WarehouseTransferId")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ItemId")
+                                .HasDatabaseName("IX_WarehouseTransferItems_ItemId");
+
+                            b1.HasIndex("UnitId")
+                                .HasDatabaseName("IX_WarehouseTransferItems_UnitId");
+
+                            b1.HasIndex("WarehouseTransferId")
+                                .IsUnique()
+                                .HasDatabaseName("IX_WarehouseTransferItems_WarehouseTransferId");
+
+                            b1.ToTable("WarehouseTransferLines", "Inventory");
+
+                            b1.HasOne("App.Core.Domain.Common.Items.Item", null)
+                                .WithMany()
+                                .HasForeignKey("ItemId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_WarehouseTransferLines_Items_ItemId");
+
+                            b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
+                                .WithMany()
+                                .HasForeignKey("UnitId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_WarehouseTransferItems_Units_UnitId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WarehouseTransferId")
+                                .HasConstraintName("FK_WarehouseTransferLines_WarehouseTransfers_WarehouseTransferId");
                         });
 
                     b.Navigation("Claims");
@@ -3059,7 +3256,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.HasIndex("PurchaseInvoiceId")
                                 .IsUnique()
-                                .HasDatabaseName("IX_PurchaseInvoiceItems_InvoiceId");
+                                .HasDatabaseName("IX_PurchaseInvoiceItems_PurchaseInvoiceId");
 
                             b1.HasIndex("UnitId")
                                 .HasDatabaseName("IX_PurchaseInvoiceItems_UnitId");
@@ -3078,7 +3275,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("PurchaseInvoiceId")
-                                .HasConstraintName("FK_PurchaseInvoiceItems_Invoices_InvoiceId");
+                                .HasConstraintName("FK_PurchaseInvoiceItems_Invoices_PurchaseInvoiceId");
 
                             b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
                                 .WithMany()
@@ -3242,7 +3439,7 @@ namespace App.Infrastructures.Persistence.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("PurchaseReturnInvoiceId")
-                                .HasConstraintName("FK_PurchaseReturnInvoiceItems_Invoices_InvoiceId");
+                                .HasConstraintName("FK_PurchaseReturnInvoiceItems_Invoices_PurchaseReturnInvoiceId");
 
                             b1.HasOne("App.Core.Domain.Common.Units.Unit", null)
                                 .WithMany()

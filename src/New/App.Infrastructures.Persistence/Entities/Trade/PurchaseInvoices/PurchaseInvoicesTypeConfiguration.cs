@@ -97,7 +97,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
 
                 itemBuilder.WithOwner()
                     .HasForeignKey(x => x.PurchaseInvoiceId)
-                    .HasConstraintName("FK_PurchaseInvoiceItems_Invoices_InvoiceId");
+                    .HasConstraintName("FK_PurchaseInvoiceItems_Invoices_PurchaseInvoiceId");
 
                 itemBuilder.HasKey(x => x.Id);
 
@@ -187,7 +187,7 @@ namespace App.Infrastructures.Persistence.Entities.Trade.PurchaseInvoices
 
                 itemBuilder.HasIndex(i => new { i.PurchaseInvoiceId })
                     .IsUnique()
-                    .HasDatabaseName("IX_PurchaseInvoiceItems_InvoiceId");
+                    .HasDatabaseName("IX_PurchaseInvoiceItems_PurchaseInvoiceId");
 
                 itemBuilder.HasIndex(i => new { i.ItemId })
                     .HasDatabaseName("IX_PurchaseInvoiceItems_ItemId");

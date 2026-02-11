@@ -150,7 +150,7 @@ namespace App.Infrastructures.Persistence.Entities.Expenses.ExpenseInvoices
 
                 itemBuilder.HasIndex(i => new { i.ExpenseInvoiceId })
                     .IsUnique(false)
-                    .HasDatabaseName("IX_ExpenseInvoiceLines_InvoiceId");
+                    .HasDatabaseName("IX_ExpenseInvoiceLines_ExpenseInvoiceId");
 
                 itemBuilder.HasIndex(i => new { i.ExpenseId })
                     .HasDatabaseName("IX_ExpenseInvoiceLines_ExpenseId");
