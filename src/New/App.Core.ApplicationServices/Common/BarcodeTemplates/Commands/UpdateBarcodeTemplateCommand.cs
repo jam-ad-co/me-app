@@ -53,8 +53,6 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
             }
 
             barcodeTemplate.Update(command.Title, command.Mask, command.Type, command.IsActive, command.Description);
-
-            await barcodeTemplatesRepository.UpdateAsync(barcodeTemplate, cancellationToken);
         }
     }
 }

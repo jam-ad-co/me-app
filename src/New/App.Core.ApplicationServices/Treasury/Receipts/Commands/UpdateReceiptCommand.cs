@@ -92,8 +92,6 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
             await UpdateChecksAsync(command, receipt, cancellationToken);
 
             receipt.FinalizeUpdate();
-
-            await receiptsRepository.UpdateAsync(receipt, cancellationToken);
         }
 
         private void UpdateCashes(UpdateReceiptCommand command, Receipt receipt)
@@ -195,8 +193,6 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
                     receivableCheck.Update(receipt.PartyId, item.CashDeskId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle,
                         item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, receipt.IssueDate, item.Amount, item.Description);
-
-                    await receivableCheckRepository.UpdateAsync(receivableCheck, cancellationToken);
 
                     receipt.UpdateCheck(item.Id, item.CashDeskId, item.Amount, item.Description);
                 }

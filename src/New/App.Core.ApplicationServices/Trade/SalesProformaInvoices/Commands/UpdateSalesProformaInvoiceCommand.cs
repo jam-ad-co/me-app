@@ -80,8 +80,6 @@ namespace App.Core.ApplicationServices.Trade.SalesProformaInvoices.Commands
             UpdateClaims(command, invoice);
 
             invoice.FinalizeUpdate();
-
-            await salesProformaInvoicesRepository.UpdateAsync(invoice, cancellationToken);
         }
 
         private static void UpdateClaims(UpdateSalesProformaInvoiceCommand command, SalesProformaInvoice invoice)

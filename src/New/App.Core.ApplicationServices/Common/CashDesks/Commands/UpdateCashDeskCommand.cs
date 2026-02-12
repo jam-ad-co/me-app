@@ -63,9 +63,6 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
             node.Update(command.Code, command.Title, command.IsActive);
             cashDesk.Update(command.Code, command.Title, command.IsActive);
-
-            await nodesRepository.UpdateAsync(node, cancellationToken);
-            await cashDesksRepository.UpdateAsync(cashDesk, cancellationToken);
         }
     }
 }

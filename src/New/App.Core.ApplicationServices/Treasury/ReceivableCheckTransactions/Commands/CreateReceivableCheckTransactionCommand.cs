@@ -83,7 +83,6 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
                 command.Description, FiscalPeriodId);
 
             await receivableCheckTransactionsRepository.AddAsync(receivableCheckTransaction, cancellationToken);
-            await receivableCheckRepository.UpdateAsync(receivableCheck, cancellationToken);
 
             return id;
         }

@@ -44,8 +44,6 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             // TODD: check fiscalperiod. just in first period is posible to define opening
 
             item.AddOrUpdateOpeningBalance(FiscalPeriodId, command.WarehouseId, command.Quantity, command.PurchasePrice);
-
-            await itemsRepository.UpdateAsync(item, cancellationToken);
         }
     }
 }

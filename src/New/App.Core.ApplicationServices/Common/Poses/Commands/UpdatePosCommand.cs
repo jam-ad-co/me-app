@@ -67,8 +67,6 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 
             node.Update(command.Code, command.Title, command.IsActive);
             pos.Update(command.Code, command.Title, command.TerminalNumber, command.IsActive, command.BankAccountId);
-
-            await posesRepository.UpdateAsync(pos, cancellationToken);
         }
     }
 }

@@ -57,8 +57,6 @@ namespace App.Core.ApplicationServices.Common.Expenses.Commands
             }
 
             expense.Update(command.Code, command.Title, command.IsActive);
-
-            await expensesRepository.UpdateAsync(expense, cancellationToken);
         }
     }
 }

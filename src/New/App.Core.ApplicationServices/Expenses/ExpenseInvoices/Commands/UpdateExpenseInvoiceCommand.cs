@@ -116,8 +116,6 @@ namespace App.Core.ApplicationServices.Expenses.ExpenseInvoices.Commands
             UpdateClaims(command, invoice);
 
             invoice.FinalizeUpdate();
-
-            await expenseInvoicesRepository.UpdateAsync(invoice, cancellationToken);
         }
 
         private void UpdateClaims(UpdateExpenseInvoiceCommand command, ExpenseInvoice invoice)

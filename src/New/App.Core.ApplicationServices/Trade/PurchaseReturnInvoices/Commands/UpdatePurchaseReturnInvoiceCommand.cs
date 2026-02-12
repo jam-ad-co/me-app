@@ -75,8 +75,6 @@ namespace App.Core.ApplicationServices.Trade.PurchaseReturnInvoices.Commands
             UpdateClaims(command, invoice);
 
             invoice.FinalizeUpdate();
-
-            await purchaseReturnInvoicesRepository.UpdateAsync(invoice, cancellationToken);
         }
 
         private void UpdateClaims(UpdatePurchaseReturnInvoiceCommand command, PurchaseReturnInvoice invoice)

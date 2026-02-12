@@ -38,8 +38,6 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
             cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             cashDesk.UpdateOpeningBalance(FiscalPeriodId, command.OpeningBalance);
-
-            await cashDesksRepository.UpdateAsync(cashDesk, cancellationToken);
         }
     }
 }

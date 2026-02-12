@@ -38,8 +38,6 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             bankAccount.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             bankAccount.UpdateOpeningBalance(FiscalPeriodId, command.OpeningBalance);
-
-            await bankAccountsRepository.UpdateAsync(bankAccount, cancellationToken);
         }
     }
 }

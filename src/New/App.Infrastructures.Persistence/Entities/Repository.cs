@@ -23,11 +23,6 @@ namespace App.Infrastructures.Persistence.Entities
             return await ApplicationDbContext.GenerateNextSequenceAsync<TEntity, TPrimaryKey>(cancellationToken);
         }
 
-        public virtual IQueryable<TEntity> GetAll()
-        {
-            return DbSet.AsNoTracking();
-        }
-
         public virtual async Task<TEntity> GetByIdAsync(TPrimaryKey id, CancellationToken cancellationToken = default)
         {
             return await DbSet.FindAsync(id, cancellationToken);
@@ -52,18 +47,6 @@ namespace App.Infrastructures.Persistence.Entities
         public virtual async Task AddAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default)
         {
             await DbSet.AddRangeAsync(entites, cancellationToken);
-        }
-
-        public virtual Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
-        {
-            DbSet.Update(entity);
-            return Task.CompletedTask;
-        }
-
-        public virtual Task UpdateAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default)
-        {
-            DbSet.UpdateRange(entites);
-            return Task.CompletedTask;
         }
 
         public virtual Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default)

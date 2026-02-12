@@ -9,13 +9,12 @@ namespace App.Shared.Domain
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default);
-        IQueryable<TEntity> GetAll();
         Task<TEntity> GetByIdAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<TEntity>> GetByIdsAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default);
         Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+
+        [Obsolete("This methos is wrong. in DDD just one aggregate should save.")]
         Task AddAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
-        Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
-        Task UpdateAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
         Task RemoveAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task RemoveAsync(IEnumerable<TEntity> entites, CancellationToken cancellationToken = default);
     }

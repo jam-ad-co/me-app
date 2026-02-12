@@ -43,8 +43,6 @@ namespace App.Core.ApplicationServices.Common.Groups.Commands
             }
 
             group.Update(command.Title);
-
-            await groupsRepository.UpdateAsync(group);
         }
     }
 }

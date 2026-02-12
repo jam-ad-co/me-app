@@ -82,9 +82,6 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
             bankAccount.Update(command.Code, command.Title, command.BankId, command.BranchName,
                 command.BranchCode, command.Type, command.AccountNumber, command.CardNumber,
                 command.Iban, command.OwnerName, command.IsActive);
-
-            await nodesRepository.UpdateAsync(node, cancellationToken);
-            await bankAccountsRepository.UpdateAsync(bankAccount, cancellationToken);
         }
     }
 }

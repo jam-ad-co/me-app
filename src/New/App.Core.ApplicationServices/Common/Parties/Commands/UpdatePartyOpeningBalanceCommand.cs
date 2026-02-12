@@ -40,8 +40,6 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
             party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
             party.UpdateOpeningBalance(FiscalPeriodId, command.OpeningBalanceStatus, command.OpeningBalance);
-
-            await partiesRepository.UpdateAsync(party, cancellationToken);
         }
     }
 }

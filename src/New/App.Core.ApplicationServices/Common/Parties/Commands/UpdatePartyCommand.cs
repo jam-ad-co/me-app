@@ -67,9 +67,6 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
             node.Update(command.Code, command.DisplayName, command.IsActive);
             party.Update(command.DisplayName, command.Code, command.GroupId, command.Type, 
                 command.NationalIdentityCode, command.EconomicCode, command.IsActive);
-
-            await nodesRepository.UpdateAsync(node, cancellationToken);
-            await partiesRepository.UpdateAsync(party, cancellationToken);
         }
     }
 }

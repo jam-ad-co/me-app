@@ -44,7 +44,6 @@ namespace App.Core.ApplicationServices.Trade.SalesPrices
             }
 
             await salesPricesRepository.AddAsync(addedItems, cancellationToken);
-            await salesPricesRepository.UpdateAsync(updatedItems, cancellationToken);
         }
     }
 }

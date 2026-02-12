@@ -106,8 +106,6 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
             }
 
             item.FinalizeUpdate();
-
-            await itemsRepository.UpdateAsync(item, cancellationToken);
         }
     }
 }
