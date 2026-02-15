@@ -1,9 +1,7 @@
 ﻿using App.Core.Domain.Common.CashDesks;
-using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
@@ -27,41 +25,27 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
     public class UpdateCashDeskCommandHandler : ApplicationCommandHandler<UpdateCashDeskCommand>
     {
-        private readonly ICashDesksRepository cashDesksRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly ICashDeskRepository cashDeskRepository;
 
-        public UpdateCashDeskCommandHandler(ICashDesksRepository cashDesksRepository,
-            INodesRepository nodesRepository)
+        public UpdateCashDeskCommandHandler(ICashDeskRepository cashDeskRepository)
         {
-            this.cashDesksRepository = cashDesksRepository;
-            this.nodesRepository = nodesRepository;
+            this.cashDeskRepository = cashDeskRepository;
         }
 
         public override async Task HandleAsync(UpdateCashDeskCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
-            var cashDesk = await cashDesksRepository.GetByIdAsync(command.Id, cancellationToken);
+            var cashDesk = await cashDeskRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            (node is null || cashDesk is null).IfTrue().Throw<NotFoundException>();
-
-            cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            cashDesk.EnsureVersionUnchanged(command.Version);
 
             if (string.IsNullOrWhiteSpace(command.Code))
                 command.Code = cashDesk.Code;
+            else if(cashDesk.CodeChanged(command.Code))
+                await cashDeskRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            if (command.Code != cashDesk.Code)
-            {
-                var codeIsDuplicate = await cashDesksRepository.CodeExistsAsync(command.Code, cancellationToken);
-                codeIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxCodeConflictException);
-            }
+            if(cashDesk.TitleChanged(command.Title))    
+                await cashDeskRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken);
 
-            if (command.Title != cashDesk.Title)
-            {
-                var codeIsDuplicate = await cashDesksRepository.TitleExistsAsync(command.Title, cancellationToken);
-                codeIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxCodeConflictException);
-            }
-
-            node.Update(command.Code, command.Title, command.IsActive);
             cashDesk.Update(command.Code, command.Title, command.IsActive);
         }
     }

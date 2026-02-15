@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
-    [ServiceRegistration(serviceType: typeof(IPartiesRepository), lifetime: ServiceLifetime.Scoped)]
-    public class PartiesRepository : CodedEntityRepository<Party, int>, IPartiesRepository
+    [ServiceRegistration(serviceType: typeof(IPartyRepository), lifetime: ServiceLifetime.Scoped)]
+    public class PartiesRepository : CodedEntityRepository<Party, int>, IPartyRepository
     {
         public PartiesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {

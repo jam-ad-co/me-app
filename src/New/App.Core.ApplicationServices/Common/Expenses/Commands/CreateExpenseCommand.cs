@@ -1,7 +1,8 @@
-﻿using App.Core.Domain.Common.Expenses;
+﻿using App.Core.Domain.Common.DetailAccounts;
+using App.Core.Domain.Common.Expenses;
 using App.Framework.ApplicationServices;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Expenses.Commands
 {
@@ -22,25 +23,25 @@ namespace App.Core.ApplicationServices.Common.Expenses.Commands
     public class CreateExpenseCommandHandler : ApplicationCommandHandler<CreateExpenseCommand, int>
     {
         private readonly IExpensesRepository expensesRepository;
+        private readonly IDetailAccountRepository detailAccountRepository;
 
-        public CreateExpenseCommandHandler(IExpensesRepository expensesRepository)
+        public CreateExpenseCommandHandler(IExpensesRepository expensesRepository,
+            IDetailAccountRepository detailAccountRepository)
         {
             this.expensesRepository = expensesRepository;
+            this.detailAccountRepository = detailAccountRepository;
         }
 
         public override async Task<int> HandleAsync(CreateExpenseCommand command, CancellationToken cancellationToken = default)
         {
-            var codeExists = await expensesRepository.CodeExistsAsync(command.Code, cancellationToken);
-            codeExists.IfTrue().Throw(ExpenseExceptions.CodeConflictException());
-
-            var titleExists = await expensesRepository.TitleExistsAsync(command.Title, cancellationToken);
-            titleExists.IfTrue().Throw(ExpenseExceptions.TitleConflictException());
-
-            if (string.IsNullOrWhiteSpace(command.Code))
+            if(string.IsNullOrWhiteSpace(command.Code)) 
                 command.Code = await expensesRepository.GenerateNextCodeAsync(0, cancellationToken);
+            else
+                await expensesRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            var id = await expensesRepository.GenerateNextIdAsync(cancellationToken);
+            await expensesRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken);
 
+            var id = await detailAccountRepository.GenerateNextIdAsync(cancellationToken);
             var expense = new Expense(id, command.Code, command.Title, command.IsActive);
 
             await expensesRepository.AddAsync(expense, cancellationToken);

@@ -1,9 +1,8 @@
-﻿using App.Core.Domain.Common.Nodes;
+﻿using App.Core.Domain.Common.DetailAccounts;
 using App.Core.Domain.Common.Poses;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Poses.Commands
 {
@@ -27,34 +26,30 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 
     public class CreatePosCommandHandler : ApplicationCommandHandler<CreatePosCommand, int>
     {
-        private readonly IPosesRepository posesRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly IPosRepository posRepository;
+        private readonly IDetailAccountRepository detailAccountRepository;
 
-        public CreatePosCommandHandler(IPosesRepository posesRepository,
-            INodesRepository nodesRepository)
+        public CreatePosCommandHandler(IPosRepository posRepository,
+            IDetailAccountRepository detailAccountRepository)
         {
-            this.posesRepository = posesRepository;
-            this.nodesRepository = nodesRepository;
+            this.posRepository = posRepository;
+            this.detailAccountRepository = detailAccountRepository;
         }
 
         public override async Task<int> HandleAsync(CreatePosCommand command, CancellationToken cancellationToken = default)
         {
-            var codeIsDuplicate = await posesRepository.CodeExistsAsync(command.Code, cancellationToken);
-            codeIsDuplicate.IfTrue().Throw(PosExceptions.PosCodeConflictException);
-
-            var titleIsDuplicate = await posesRepository.TerminalNumberExistsAsync(command.TerminalNumber, cancellationToken);
-            titleIsDuplicate.IfTrue().Throw(PosExceptions.PosTitleConflictException);
-
             if (string.IsNullOrWhiteSpace(command.Code))
-                command.Code = await posesRepository.GenerateNextCodeAsync(0, cancellationToken);
+                command.Code = await posRepository.GenerateNextCodeAsync(0, cancellationToken);
+            else
+                await posRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
+            await posRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken); 
 
-            var node = new Node(id, command.Code, command.Title, NodeType.Pos, command.IsActive);
-            var pos = new Pos(id, command.Code, command.Title, command.TerminalNumber, command.IsActive, command.BankAccountId, FiscalPeriodId);
+            var id = await detailAccountRepository.GenerateNextIdAsync(cancellationToken);
+            var pos = new Pos(id, command.Code, command.Title, command.TerminalNumber, 
+                command.IsActive, command.BankAccountId, FiscalPeriodId);
 
-            await nodesRepository.AddAsync(node, cancellationToken);
-            await posesRepository.AddAsync(pos, cancellationToken);
+            await posRepository.AddAsync(pos, cancellationToken);
 
             return id;
         }

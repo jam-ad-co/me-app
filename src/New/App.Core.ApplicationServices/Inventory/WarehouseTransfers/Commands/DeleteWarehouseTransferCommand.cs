@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseTransfers.Commands
 
         public override async Task HandleAsync(DeleteWarehouseTransferCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouseTransfer = await warehouseTransferRepository.GetByIdAsync(command.Id, cancellationToken);
+            var warehouseTransfer = await warehouseTransferRepository.FindByIdAsync(command.Id, cancellationToken);
             if (warehouseTransfer == null)
                 throw new NotFoundException();
 

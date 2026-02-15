@@ -38,12 +38,12 @@ SELECT ISNULL(MAX(CAST(Code AS BIGINT)) + 1, {initialCode}) Value
             return result.ToString();
         }
 
-        public async Task<TEntity> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
+        public async Task<TEntity> FindByCodeAsync(string code, CancellationToken cancellationToken = default)
         {
             return await DbSet.FirstOrDefaultAsync(x => x.Code == code, cancellationToken);
         }
 
-        public async Task<IReadOnlyList<TEntity>> GetByCodesAsync(IEnumerable<string> codes, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<TEntity>> FindByCodesAsync(IEnumerable<string> codes, CancellationToken cancellationToken = default)
         {
             if (codes == null) throw new ArgumentNullException(nameof(codes));
 

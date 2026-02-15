@@ -30,13 +30,13 @@ namespace App.Infrastructures.Persistence.Entities
                 .NextAsync(x => x.Number);
         }
 
-        public async Task<TEntity> GetByNumberAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default)
+        public async Task<TEntity> FindByNumberAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default)
         {
             return await DbSet.FirstOrDefaultAsync(x => x.FiscalPeriodId == fiscalPeriodId 
                 && x.Number == number, cancellationToken);
         }
 
-        public async Task<IReadOnlyList<TEntity>> GetByNumbersAsync(short fiscalPeriodId, IEnumerable<long> numbers, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<TEntity>> FindByNumbersAsync(short fiscalPeriodId, IEnumerable<long> numbers, CancellationToken cancellationToken = default)
         {
             if (numbers == null) throw new ArgumentNullException(nameof(numbers));
 

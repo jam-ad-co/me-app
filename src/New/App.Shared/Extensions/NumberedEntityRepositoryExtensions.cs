@@ -1,7 +1,9 @@
 ﻿using App.Framework.Domain.Entities;
+using App.Framework.Exceptions;
 using App.Shared.Domain;
 using App.Shared.Domain.Entites;
 using App.Shared.Domain.Exceptions;
+using Microsoft.EntityFrameworkCore;
 using System.Numerics;
 
 namespace App.Shared.Extensions
@@ -28,6 +30,45 @@ namespace App.Shared.Extensions
                 return await repository.EnsureValidNumberAsync(fiscalPeriodId, number, cancellationToken);
 
             return number;
+        }
+    }
+
+    public static class CodedEntityRepositoryExtensions 
+    {
+        public static async Task EnsureCodeIsUniqueAsync<T, TId>(this ICodedEntityRepository<T, TId> repository, 
+            string code, 
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>, IHaveCode
+            where TId : INumber<TId>
+        {
+            if (await repository.CodeExistsAsync(code, cancellationToken))
+                throw new ConflictException("کد تکراری است.");
+        }
+    }
+
+    public static class RepositoryExtensions
+    {
+        public static async Task EnsureTitleIsUniqueAsync<T, TId>(this IRepository<T, TId> repository,
+            string title,
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>, IHaveTitle
+            where TId : INumber<TId>
+        {
+            if (await repository.GetAll().AnyAsync(x => x.Title == title, cancellationToken))
+                throw new ConflictException("عنوان تکراری است.");
+        }
+
+        public static async Task<T> FindOrThrowAsync<T, TId>(this IRepository<T, TId> repository,
+            TId id,
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>
+            where TId : INumber<TId>
+        {
+            var entity = await repository.FindByIdAsync(id, cancellationToken);
+            if (entity == null)
+                throw new NotFoundException();
+
+            return entity;
         }
     }
 }

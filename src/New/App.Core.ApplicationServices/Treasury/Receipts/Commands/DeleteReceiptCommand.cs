@@ -33,7 +33,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
         public async override Task HandleAsync(DeleteReceiptCommand command, CancellationToken cancellationToken = default)
         {
-            var receipt = await receiptsRepository.GetByIdAsync(command.Id, cancellationToken);
+            var receipt = await receiptsRepository.FindByIdAsync(command.Id, cancellationToken);
             
             receipt.IfNull().Throw<NotFoundException>();
 
@@ -41,7 +41,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
             if (receipt.Checks.Any())
             {
-                var receivableChecks = await receivableCheckRepository.GetByIdsAsync(receipt.Checks.Select(x => x.ReceivableCheckId));
+                var receivableChecks = await receivableCheckRepository.FindByIdsAsync(receipt.Checks.Select(x => x.ReceivableCheckId));
 
                 foreach (var item in receivableChecks)
                     item.Delete();

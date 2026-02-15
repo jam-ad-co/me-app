@@ -2,8 +2,8 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 using App.Core.Domain.Common.Groups;
-using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Common.FiscalPeriods;
+using App.Core.Domain.Common.DetailAccounts;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Parties
 {
@@ -13,26 +13,26 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
         {
             builder.ToTable(nameof(WriteDbContext.Parties), Schemas.Common);
 
-            builder.HasKey(x => x.Id);
+            //builder.HasKey(x => x.Id);
 
-            builder.Property(x => x.Id)
-                .IsRequired()
-                .ValueGeneratedNever();
+            //builder.Property(x => x.Id)
+            //    .IsRequired()
+            //    .ValueGeneratedNever();
 
-            builder.Property(x => x.DisplayName)
-                .IsRequired()
-                .IsUnicode()
-                .HasMaxLength(Party.DisplayNameMaxLength);
+            //builder.Property(x => x.DisplayName)
+            //    .IsRequired()
+            //    .IsUnicode()
+            //    .HasMaxLength(Party.DisplayNameMaxLength);
 
-            builder.Property(x => x.Code)
-                .IsRequired()
-                .IsUnicode()
-                .HasMaxLength(Party.CodeMaxLength);
+            //builder.Property(x => x.Code)
+            //    .IsRequired()
+            //    .IsUnicode()
+            //    .HasMaxLength(Party.CodeMaxLength);
 
             builder.Property(x => x.GroupId)
                 .IsRequired(false);
 
-            builder.Property(x => x.Type)
+            builder.Property(x => x.Nature)
                 .IsRequired()
                 .HasConversion<byte>();
 
@@ -47,11 +47,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
             builder.Property(x => x.IsActive)
                 .IsRequired();
 
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.Id)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Parties_Nodes_Id");
+                .HasConstraintName("FK_Parties_DetailAccounts_Id");
 
             builder.HasOne<Group>()
                 .WithMany()
@@ -62,9 +62,9 @@ namespace App.Infrastructures.Persistence.Entities.Common.Parties
             builder.HasIndex(x => x.GroupId)
                 .HasDatabaseName("IX_Parties_GroupId");
 
-            builder.HasIndex(x => x.Code)
-                .IsUnique()
-                .HasDatabaseName("UIX_Parties_Code");
+            //builder.HasIndex(x => x.Code)
+            //    .IsUnique()
+            //    .HasDatabaseName("UIX_Parties_Code");
 
             builder.OwnsMany(x => x.Openings, opening =>
             {

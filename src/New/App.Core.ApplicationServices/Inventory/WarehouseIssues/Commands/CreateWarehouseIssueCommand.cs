@@ -91,7 +91,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseIssues.Commands
         {
             //TODO: check StocktakingConflict
 
-            var items = await itemRepository.GetByIdsAsync(command.Lines.Select(x => x.ItemId));
+            var items = await itemRepository.FindByIdsAsync(command.Lines.Select(x => x.ItemId));
 
             if (command.Lines.FindMissingBy(line => line.ItemId, items, item => item.Id).Any())
                 throw BadRequestException.Create("برخی از کالاهای ارسالی معتبر نیست.");

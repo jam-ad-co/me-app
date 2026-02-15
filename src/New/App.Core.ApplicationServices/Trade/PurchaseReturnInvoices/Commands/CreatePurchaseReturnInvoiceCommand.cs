@@ -50,7 +50,7 @@ namespace App.Core.ApplicationServices.Trade.PurchaseReturnInvoices.Commands
         {
             var id = await purchaseReturnInvoicesRepository.GenerateNextIdAsync(cancellationToken);
 
-            var items = await itemsRepository.GetByIdsAsync(command.Items.Select(x => x.ItemId));
+            var items = await itemsRepository.FindByIdsAsync(command.Items.Select(x => x.ItemId));
 
             if (command.Number > 0)
             {

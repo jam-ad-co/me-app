@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructures.Persistence.Entities.Common.BarcodeTemplates
 {
-    [ServiceRegistration(serviceType: typeof(IBarcodeTemplatesRepository), lifetime: ServiceLifetime.Scoped)]
-    public class BarcodeTemplatesRepository : Repository<BarcodeTemplate, int>, IBarcodeTemplatesRepository
+    [ServiceRegistration(serviceType: typeof(IBarcodeTemplateRepository), lifetime: ServiceLifetime.Scoped)]
+    public class BarcodeTemplatesRepository : Repository<BarcodeTemplate, int>, IBarcodeTemplateRepository
     {
         public BarcodeTemplatesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {

@@ -1,6 +1,6 @@
 ﻿using App.Core.Domain.Common.CashDesks;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Core.Domain.Common.FiscalPeriods;
-using App.Core.Domain.Common.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,35 +12,35 @@ namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
         {
             builder.ToTable(nameof(WriteDbContext.CashDesks), Schemas.Common);
 
-            builder.HasKey(x => x.Id);
+            //builder.HasKey(x => x.Id);
 
-            builder.Property(x => x.Id)
-                .IsRequired()
-                .ValueGeneratedNever();
+            //builder.Property(x => x.Id)
+            //    .IsRequired()
+            //    .ValueGeneratedNever();
 
-            builder.Property(x => x.Code)
-                .IsRequired()
-                .IsUnicode(false)
-                .HasMaxLength(CashDesk.CodeMaxLength);
+            //builder.Property(x => x.Code)
+            //    .IsRequired()
+            //    .IsUnicode(false)
+            //    .HasMaxLength(CashDesk.CodeMaxLength);
 
-            builder.Property(x => x.Title)
-                .IsRequired()
-                .IsUnicode()
-                .HasMaxLength(CashDesk.TitleMaxLength);
+            //builder.Property(x => x.Title)
+            //    .IsRequired()
+            //    .IsUnicode()
+            //    .HasMaxLength(CashDesk.TitleMaxLength);
 
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.Id)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_CashDesks_Nodes_Id");
+                .HasConstraintName("FK_CashDesks_DetailAccounts_Id");
 
-            builder.HasIndex(x => x.Code)
-                .IsUnique()
-                .HasDatabaseName("UIX_CashDesks_Code");
+            //builder.HasIndex(x => x.Code)
+            //    .IsUnique()
+            //    .HasDatabaseName("UIX_CashDesks_Code");
 
-            builder.HasIndex(x => x.Title)
-                .IsUnique()
-                .HasDatabaseName("UIX_CashDesks_Title");
+            //builder.HasIndex(x => x.Title)
+            //    .IsUnique()
+            //    .HasDatabaseName("UIX_CashDesks_Title");
 
             builder.OwnsMany(x => x.Openings, opening =>
             {

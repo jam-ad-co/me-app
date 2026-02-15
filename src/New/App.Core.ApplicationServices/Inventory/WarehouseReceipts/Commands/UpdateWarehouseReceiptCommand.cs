@@ -101,7 +101,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseReceipts.Commands
 
         public override async Task HandleAsync(UpdateWarehouseReceiptCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouseReceipt = await warehouseReceiptRepository.GetByIdAsync(command.Id, cancellationToken);
+            var warehouseReceipt = await warehouseReceiptRepository.FindByIdAsync(command.Id, cancellationToken);
             if (warehouseReceipt == null)
                 throw new NotFoundException();
 
@@ -119,7 +119,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseReceipts.Commands
             if (await warehouseReceiptRepository.HasStocktakingConflictAsync(warehouseReceipt.IssueDate, warehouseReceipt.WarehouseId, cancellationToken))
                 throw WarehouseReceiptExceptions.StocktakingConflictException();
 
-            var items = await itemRepository.GetByIdsAsync(command.Lines.Select(x => x.ItemId));
+            var items = await itemRepository.FindByIdsAsync(command.Lines.Select(x => x.ItemId));
 
             if (command.Lines.FindMissingBy(line => line.ItemId, items, item => item.Id).Any())
                 throw BadRequestException.Create("برخی از کالاهای ارسالی معتبر نیست.");

@@ -64,7 +64,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
 
         public async override Task HandleAsync(UpdateReceiptCommand command, CancellationToken cancellationToken = default)
         {
-            var receipt = await receiptsRepository.GetByIdAsync(command.Id, cancellationToken);
+            var receipt = await receiptsRepository.FindByIdAsync(command.Id, cancellationToken);
             receipt.IfNull().Throw<NotFoundException>();
 
             receipt.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
@@ -189,7 +189,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 else if (item.ChangeType == ChangeType.Updated)
                 {
                     var receiptCheck = receipt.Checks.FirstOrDefault(x => x.Id == item.Id);
-                    var receivableCheck = await receivableCheckRepository.GetByIdAsync(receiptCheck.ReceivableCheckId, cancellationToken);
+                    var receivableCheck = await receivableCheckRepository.FindByIdAsync(receiptCheck.ReceivableCheckId, cancellationToken);
 
                     receivableCheck.Update(receipt.PartyId, item.CashDeskId, item.BankId, item.Number, item.SecondaryNumber, item.Serial, item.BranchTitle,
                         item.BranchCode, item.AccountNumber, item.AccountOwner, item.DueDate, receipt.IssueDate, item.Amount, item.Description);
@@ -199,7 +199,7 @@ namespace App.Core.ApplicationServices.Treasury.Receipts.Commands
                 else if (item.ChangeType == ChangeType.Deleted)
                 {
                     var receiptCheck = receipt.Checks.FirstOrDefault(x => x.Id == item.Id);
-                    var receivableCheck = await receivableCheckRepository.GetByIdAsync(receiptCheck.ReceivableCheckId, cancellationToken);
+                    var receivableCheck = await receivableCheckRepository.FindByIdAsync(receiptCheck.ReceivableCheckId, cancellationToken);
 
                     receivableCheck.Delete();
                     await receivableCheckRepository.RemoveAsync(receivableCheck, cancellationToken);

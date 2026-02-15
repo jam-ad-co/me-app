@@ -1,9 +1,7 @@
 ﻿using App.Core.Domain.Common.CashDesks;
-using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
@@ -21,30 +19,22 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
     public class DeleteCashDeskCommandHandler : ApplicationCommandHandler<DeleteCashDeskCommand>
     {
-        private readonly ICashDesksRepository cashDesksRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly ICashDeskRepository cashDeskRepository;
 
-        public DeleteCashDeskCommandHandler(ICashDesksRepository cashDesksRepository, 
-            INodesRepository nodesRepository)
+        public DeleteCashDeskCommandHandler(ICashDeskRepository cashDeskRepository)
         {
-            this.cashDesksRepository = cashDesksRepository;
-            this.nodesRepository = nodesRepository;
+            this.cashDeskRepository = cashDeskRepository;
         }
 
         public override async Task HandleAsync(DeleteCashDeskCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
-            var cashDesk = await cashDesksRepository.GetByIdAsync(command.Id, cancellationToken);
-
-            (node is null || cashDesk is null).IfTrue().Throw<NotFoundException>();
-
-            cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            var cashDesk = await cashDeskRepository.FindOrThrowAsync(command.Id, cancellationToken);
+            
+            cashDesk.EnsureVersionUnchanged(command.Version);
 
             cashDesk.Delete();
-            node.Delete();
 
-            await cashDesksRepository.RemoveAsync(cashDesk, cancellationToken);
-            await nodesRepository.RemoveAsync(node, cancellationToken);
+            await cashDeskRepository.RemoveAsync(cashDesk, cancellationToken);
         }
     }
 }

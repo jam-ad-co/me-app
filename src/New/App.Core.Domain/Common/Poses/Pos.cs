@@ -1,11 +1,9 @@
-﻿using App.Shared.Domain.Entites;
+﻿using App.Core.Domain.Common.DetailAccounts;
 
 namespace App.Core.Domain.Common.Poses
 {
-    public class Pos : VersionableAuditableApplicationAggregateRoot<Pos, int>, IHaveCode
+    public class Pos : DetailAccount
     {
-        public const int CodeMaxLength = 32;
-        public const int TitleMaxLength = 256;
         public const int TerminalNumberMaxLenght = 256;
 
         private List<PosOpening> openings = [];
@@ -13,13 +11,11 @@ namespace App.Core.Domain.Common.Poses
         {
         }
 
-        public Pos(int id, string code, string title, string terminalNumber, bool isActive, int bankAccountId, short fiscalPeriodId)
+        public Pos(int id, string code, string title, string terminalNumber, 
+            bool isActive, int bankAccountId, short fiscalPeriodId)
+            : base(id, code, title, DetailAccountType.Pos, isActive)
         {
-            Id = id;
-            Code = code;
-            Title = title;
             TerminalNumber = terminalNumber;
-            IsActive = isActive;
             BankAccountId = bankAccountId;
 
             openings.Add(new PosOpening(Id, fiscalPeriodId, 0, false));
@@ -27,27 +23,23 @@ namespace App.Core.Domain.Common.Poses
             RaiseCreatedEvent();
         }
 
-        public string Code { get; private set; }
-        public string Title { get; private set; }
         public string TerminalNumber { get; private set; }
-        public bool IsActive { get; private set; }
         public int BankAccountId { get; private set; }
 
         public IReadOnlyCollection<PosOpening> Openings => openings;
 
         public void Update(string code, string title, string terminalNumber, bool isActive, int bankAccountId)
         {
-            Code = code;
-            Title = title;
+            Update(code, title, isActive);
             TerminalNumber = terminalNumber;
-            IsActive = isActive;
             BankAccountId = bankAccountId;
 
             RaiseUpdatedEvent();
         }
 
-        public void Delete()
+        public new void Delete()
         {
+            base.Delete();
             RaiseDeletedEvent();
         }
     }

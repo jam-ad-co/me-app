@@ -1,12 +1,10 @@
-﻿using App.Shared.Domain.Entites;
+﻿using App.Core.Domain.Common.DetailAccounts;
 using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.Parties
 {
-    public class Party : VersionableAuditableApplicationAggregateRoot<Party, int>, IHaveCode
+    public class Party : DetailAccount
     {
-        public const int CodeMaxLength = 32;
-        public const int DisplayNameMaxLength = 256;
         public const int NationalIdentityCodeMaxLength = 32;
         public const int EconomicCodeMaxLength = 32;
 
@@ -16,44 +14,37 @@ namespace App.Core.Domain.Common.Parties
         {
         }
 
-        public Party(int id, string displayName, string code, short? groupId, PartyType type,
+        public Party(int id, string title, string code, short? groupId, PartyNature nature,
             string nationalIdentityCode, string economicCode, bool isActive,
             short fiscalPeriodId, PartyBalanceStatus openingBalanceStatus, decimal openingBalance)
+            :base(id, code, title, DetailAccountType.Party, isActive)
         {
-            Id = id;
-            DisplayName = displayName;
-            Code = code;
             GroupId = groupId;
-            Type = type;
+            Nature = nature;
             NationalIdentityCode = nationalIdentityCode;
             EconomicCode = economicCode;
-            IsActive = isActive;
 
             openings.Add(new(Id, fiscalPeriodId, openingBalanceStatus, openingBalance, false));
 
             RaiseCreatedEvent();
         }
 
-        public string DisplayName { get; private set; }
-        public string Code { get; private set; }
         public short? GroupId { get; private set; }
-        public PartyType Type { get; private set; }
+        public PartyNature Nature { get; private set; }
         public string NationalIdentityCode { get; private set; }
         public string EconomicCode { get; private set; }
-        public bool IsActive { get; private set; }
 
         public IReadOnlyCollection<PartyOpening> Openings => openings;
 
-        public void Update(string displayName, string code, short? groupId, PartyType type,
+        public void Update(string title, string code, short? groupId, PartyNature type,
             string nationalIdentityCode, string economicCode, bool isActive)
         {
-            DisplayName = displayName;
-            Code = code;
+            Update(code, title, isActive);
+
             GroupId = groupId;
-            Type = type;
+            Nature = type;
             NationalIdentityCode = nationalIdentityCode;
             EconomicCode = economicCode;
-            IsActive = isActive;
 
             RaiseUpdatedEvent();
         }
@@ -73,8 +64,9 @@ namespace App.Core.Domain.Common.Parties
             RaiseUpdatedEvent();
         }
 
-        public void Delete()
+        public new void Delete()
         {
+            base.Delete();
             RaiseDeletedEvent();
         }
     }

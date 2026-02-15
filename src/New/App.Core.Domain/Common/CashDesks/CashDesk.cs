@@ -1,13 +1,10 @@
-﻿using App.Shared.Domain.Entites;
+﻿using App.Core.Domain.Common.DetailAccounts;
 using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Common.CashDesks
 {
-    public class CashDesk : VersionableAuditableApplicationAggregateRoot<CashDesk, int>, IHaveCode
+    public class CashDesk : DetailAccount
     {
-        public const int CodeMaxLength = 32;
-        public const int TitleMaxLength = 256;
-
         private List<CashDeskOpening> openings = [];
 
         private CashDesk()
@@ -15,28 +12,18 @@ namespace App.Core.Domain.Common.CashDesks
         }
 
         public CashDesk(int id, string code, string title, bool isActive, short fiscalPeriodId, decimal openingBalance)
+            :base(id, code, title, DetailAccountType.CashDesk, isActive)
         {
-            Id = id;
-            Code = code;
-            Title = title;
-            IsActive = isActive;
-
             openings.Add(new(Id, fiscalPeriodId, openingBalance, false));
 
             RaiseCreatedEvent();
         }
 
-        public string Code { get; private set; }
-        public string Title { get; private set; }
-        public bool IsActive { get; private set; }
-
         public IReadOnlyCollection<CashDeskOpening> Openings => openings;
 
-        public void Update(string code, string title, bool isActive)
+        public new void Update(string code, string title, bool isActive)
         {
-            Code = code;
-            Title = title;
-            IsActive = isActive;
+            base.Update(code, title, isActive);
 
             RaiseUpdatedEvent();
         }
@@ -57,8 +44,9 @@ namespace App.Core.Domain.Common.CashDesks
             RaiseUpdatedEvent();
         }
 
-        public void Delete()
+        public new void Delete()
         {
+            base.Delete();
             RaiseDeletedEvent();
         }
     }

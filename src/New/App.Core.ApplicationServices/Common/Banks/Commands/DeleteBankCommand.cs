@@ -1,8 +1,7 @@
 ﻿using App.Core.Domain.Common.Banks;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
@@ -20,24 +19,22 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 
     public class DeleteBankCommandHandler : ApplicationCommandHandler<DeleteBankCommand>
     {
-        private readonly IBanksRepository banksRepository;
+        private readonly IBankRepository bankRepository;
 
-        public DeleteBankCommandHandler(IBanksRepository banksRepository)
+        public DeleteBankCommandHandler(IBankRepository bankRepository)
         {
-            this.banksRepository = banksRepository;
+            this.bankRepository = bankRepository;
         }
 
         public override async Task HandleAsync(DeleteBankCommand command, CancellationToken cancellationToken = default)
         {
-            var bank = await banksRepository.GetByIdAsync(command.Id, cancellationToken);
+            var bank = await bankRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            bank.IfNull().Throw<NotFoundException>();
-
-            bank.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            bank.EnsureVersionUnchanged(command.Version);
 
             bank.Delete();
 
-            await banksRepository.RemoveAsync(bank, cancellationToken);
+            await bankRepository.RemoveAsync(bank, cancellationToken);
         }
     }
 }

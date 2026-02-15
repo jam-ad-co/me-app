@@ -18,17 +18,22 @@ namespace App.Infrastructures.Persistence.Entities
             DbSet = applicationDbContext.Set<TEntity>();
         }
 
+        public virtual IQueryable<TEntity> GetAll()
+        {
+            return DbSet.AsNoTracking();
+        }
+
         public virtual async Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default) 
         {
             return await ApplicationDbContext.GenerateNextSequenceAsync<TEntity, TPrimaryKey>(cancellationToken);
         }
 
-        public virtual async Task<TEntity> GetByIdAsync(TPrimaryKey id, CancellationToken cancellationToken = default)
+        public virtual async Task<TEntity> FindByIdAsync(TPrimaryKey id, CancellationToken cancellationToken = default)
         {
             return await DbSet.FindAsync(id, cancellationToken);
         }
 
-        public virtual async Task<IReadOnlyList<TEntity>> GetByIdsAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default)
+        public virtual async Task<IReadOnlyList<TEntity>> FindByIdsAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default)
         {
             if (ids == null) throw new ArgumentNullException(nameof(ids));
 

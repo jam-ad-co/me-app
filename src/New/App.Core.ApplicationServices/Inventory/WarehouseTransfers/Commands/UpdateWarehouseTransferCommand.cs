@@ -89,7 +89,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseTransfers.Commands
 
         public override async Task HandleAsync(UpdateWarehouseTransferCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouseTransfer = await warehouseTransferRepository.GetByIdAsync(command.Id, cancellationToken);
+            var warehouseTransfer = await warehouseTransferRepository.FindByIdAsync(command.Id, cancellationToken);
             if (warehouseTransfer == null)
                 throw new NotFoundException();
 
@@ -97,7 +97,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseTransfers.Commands
 
             //TODO: check StocktakinhConflict
 
-            var items = await itemRepository.GetByIdsAsync(command.Lines.Select(x => x.ItemId));
+            var items = await itemRepository.FindByIdsAsync(command.Lines.Select(x => x.ItemId));
 
             if (command.Lines.FindMissingBy(line => line.ItemId, items, item => item.Id).Any())
                 throw BadRequestException.Create("برخی از کالاهای ارسالی معتبر نیست.");

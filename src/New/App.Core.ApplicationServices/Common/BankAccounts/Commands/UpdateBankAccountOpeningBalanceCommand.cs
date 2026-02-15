@@ -3,6 +3,7 @@ using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
@@ -22,16 +23,16 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 
     public class UpdateBankAccountOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdateBankAccountOpeningBalanceCommand>
     {
-        private readonly IBankAccountsRepository bankAccountsRepository;
+        private readonly IBankAccountRepository bankAccountsRepository;
 
-        public UpdateBankAccountOpeningBalanceCommandHandler(IBankAccountsRepository bankAccountsRepository)
+        public UpdateBankAccountOpeningBalanceCommandHandler(IBankAccountRepository bankAccountsRepository)
         {
             this.bankAccountsRepository = bankAccountsRepository;
         }
 
         public override async Task HandleAsync(UpdateBankAccountOpeningBalanceCommand command, CancellationToken cancellationToken = default)
         {
-            var bankAccount = await bankAccountsRepository.GetByIdAsync(command.Id, cancellationToken);
+            var bankAccount = await bankAccountsRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
             bankAccount.IfNull().Throw<NotFoundException>();
 

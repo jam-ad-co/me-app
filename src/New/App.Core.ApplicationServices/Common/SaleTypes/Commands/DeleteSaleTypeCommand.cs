@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Common.SaleTypes.Commands
 
         public override async Task HandleAsync(DeleteSaleTypeCommand command, CancellationToken cancellationToken = default)
         {
-            var saleType = await saleTypesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var saleType = await saleTypesRepository.FindByIdAsync(command.Id, cancellationToken);
 
             saleType.IfNull().Throw<NotFoundException>();
 

@@ -1,8 +1,9 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
@@ -41,37 +42,31 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 
     public class CreateBankAccountCommandHandler : ApplicationCommandHandler<CreateBankAccountCommand, int>
     {
-        private readonly IBankAccountsRepository bankAccountsRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly IBankAccountRepository bankAccountRepository;
+        private readonly IDetailAccountRepository detailAccountRepository;
 
-        public CreateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository,
-            INodesRepository nodesRepository)
+        public CreateBankAccountCommandHandler(IBankAccountRepository bankAccountRepository,
+            IDetailAccountRepository detailAccountRepository)
         {
-            this.bankAccountsRepository = bankAccountsRepository;
-            this.nodesRepository = nodesRepository;
+            this.bankAccountRepository = bankAccountRepository;
+            this.detailAccountRepository = detailAccountRepository;
         }
 
         public override async Task<int> HandleAsync(CreateBankAccountCommand command, CancellationToken cancellationToken = default)
         {
-            var codeExists = await bankAccountsRepository.CodeExistsAsync(command.Code, cancellationToken);
-            codeExists.IfTrue().Throw(BankAccountExceptions.BankAccountCodeConflictException());
+            if(string.IsNullOrWhiteSpace(command.Code))
+                command.Code = await bankAccountRepository.GenerateNextCodeAsync(0, cancellationToken);
+            else
+                await bankAccountRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            var titleExists = await bankAccountsRepository.TitleExistsAsync(command.Title, cancellationToken);
-            titleExists.IfTrue().Throw(BankAccountExceptions.BankAccountTitleConflictException());
+            await bankAccountRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken); 
 
-            if (string.IsNullOrWhiteSpace(command.Code))
-                command.Code = await bankAccountsRepository.GenerateNextCodeAsync(0, cancellationToken);
-
-            var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
-            
-            var node = new Node(id, command.Code, command.Title, NodeType.BankAccount, command.IsActive);
-
+            var id = await detailAccountRepository.GenerateNextIdAsync(cancellationToken);
             var bankAccount = new BankAccount(id, command.Code, command.Title, command.BankId, command.BranchName, command.BranchCode, 
                 command.Type, command.AccountNumber, command.CardNumber, command.Iban, command.OwnerName, command.IsActive, 
                 FiscalPeriodId, command.OpeningBalance);
 
-            await nodesRepository.AddAsync(node, cancellationToken);
-            await bankAccountsRepository.AddAsync(bankAccount, cancellationToken);
+            await bankAccountRepository.AddAsync(bankAccount, cancellationToken);
 
             return id;
         }

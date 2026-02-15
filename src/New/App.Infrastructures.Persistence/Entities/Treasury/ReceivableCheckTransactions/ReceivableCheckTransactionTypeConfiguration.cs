@@ -1,5 +1,5 @@
-﻿using App.Core.Domain.Common.FiscalPeriods;
-using App.Core.Domain.Common.Nodes;
+﻿using App.Core.Domain.Common.DetailAccounts;
+using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Treasury.ReceivableCheckBankings;
 using App.Core.Domain.Treasury.ReceivableChecks;
 using Microsoft.EntityFrameworkCore;
@@ -57,13 +57,13 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableCheckTrans
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_ReceivableCheckTransactions_ReceivableChecks_ReceivableCheckId");
 
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.DebtorNodeId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_ReceivableCheckTransactions_Nodes_DebtorNodeId");
 
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.CreditorNodeId)
                 .OnDelete(DeleteBehavior.Restrict)

@@ -1,9 +1,7 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Banks;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Core.Domain.Common.FiscalPeriods;
-using App.Core.Domain.Common.Nodes;
-using App.Core.Domain.Common.Warehouses;
-using App.Core.Domain.Trade.SalesInvoices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,19 +13,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
         {
             builder.ToTable(nameof(WriteDbContext.BankAccounts), Schemas.Common);
 
-            builder.HasKey(x => x.Id);
+            //builder.HasKey(x => x.Id);
 
-            builder.Property(x => x.Id)
-                .IsRequired()
-                .ValueGeneratedNever();
-
-            builder.Property(x => x.Code)
-                .IsRequired()
-                .HasMaxLength(BankAccount.CodeMaxLength);
-
-            builder.Property(x => x.Title)
-                .IsRequired()
-                .HasMaxLength(BankAccount.TitleMaxLength);
+            //builder.Property(x => x.Id)
+            //    .IsRequired()
+            //    .ValueGeneratedNever();
 
             builder.Property(x => x.BankId)
                 .IsRequired();
@@ -40,7 +30,7 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
                 .IsRequired()
                 .HasMaxLength(BankAccount.BranchCodeMaxLength);
 
-            builder.Property(x => x.Type)
+            builder.Property(x => x.AccountType)
                 .IsRequired()
                 .HasMaxLength(BankAccount.TypeMaxLength);
 
@@ -59,14 +49,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
                 .IsRequired()
                 .HasMaxLength(BankAccount.OwnerNameMaxLength);
 
-            builder.Property(x => x.IsActive)
-                .IsRequired();
-
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.Id)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_BankAccounts_Nodes_Id");
+                .HasConstraintName("FK_BankAccounts_DetailAccounts_Id");
 
             builder.HasOne<Bank>()
                 .WithMany()
@@ -74,13 +61,13 @@ namespace App.Infrastructures.Persistence.Entities.Common.BankAccounts
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_BankAccouonts_Banks_BankId");
 
-            builder.HasIndex(x => x.Code)
-                .IsUnique()
-                .HasDatabaseName("UIX_BankAccounts_Code");
+            //builder.HasIndex(x => x.Code)
+            //    .IsUnique()
+            //    .HasDatabaseName("UIX_BankAccounts_Code");
 
-            builder.HasIndex(x => x.Title)
-                .IsUnique()
-                .HasDatabaseName("UIX_BankAccounts_Title");
+            //builder.HasIndex(x => x.Title)
+            //    .IsUnique()
+            //    .HasDatabaseName("UIX_BankAccounts_Title");
 
             builder.HasIndex(x => x.BankId)
                 .HasDatabaseName("IX_BankAccounts_BankId");

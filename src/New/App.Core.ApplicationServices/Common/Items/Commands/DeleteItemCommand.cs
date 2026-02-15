@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
         public override async Task HandleAsync(DeleteItemCommand command, CancellationToken cancellationToken = default)
         {
-            var item = await itemsRepository.GetByIdAsync(command.Id, cancellationToken);
+            var item = await itemsRepository.FindByIdAsync(command.Id, cancellationToken);
             
             item.IfNull().Throw<NotFoundException>();
 

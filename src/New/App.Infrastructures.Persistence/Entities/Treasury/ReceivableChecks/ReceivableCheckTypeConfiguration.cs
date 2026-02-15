@@ -1,5 +1,5 @@
 ﻿using App.Core.Domain.Common.Banks;
-using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Core.Domain.Common.Parties;
 using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Treasury.ReceivableChecks;
@@ -106,11 +106,11 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableChecks
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_ReceivableChecks_Parties_PartyId");
 
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.StateNodeId)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_ReceivableChecks_Nodes_StateNodeId");
+                .HasConstraintName("FK_ReceivableChecks_DetailAccounts_StateNodeId");
 
             builder.HasOne<Bank>()
                 .WithMany()
@@ -167,7 +167,7 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.ReceivableChecks
                 history.Property(x => x.ReferenceId)
                     .IsRequired();
 
-                history.HasOne<Node>()
+                history.HasOne<DetailAccount>()
                     .WithMany()
                     .HasForeignKey(x => x.NodeId)
                     .HasConstraintName("FK_ReceivableCheckHistories_Nodes_Node");

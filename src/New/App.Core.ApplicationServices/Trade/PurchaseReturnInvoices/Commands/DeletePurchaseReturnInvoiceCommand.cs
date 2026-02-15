@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Trade.PurchaseReturnInvoices.Commands
 
         public override async Task HandleAsync(DeletePurchaseReturnInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await purchaseReturnInvoicesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var invoice = await purchaseReturnInvoicesRepository.FindByIdAsync(command.Id, cancellationToken);
 
             invoice.IfNull().Throw<NotFoundException>();
 

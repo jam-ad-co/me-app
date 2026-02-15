@@ -1,8 +1,8 @@
 ﻿using App.Core.Domain.Common.CashDesks;
-using App.Core.Domain.Common.Nodes;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Framework.ApplicationServices;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
@@ -24,34 +24,29 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
     public class CreateCashDeskCommandHandler : ApplicationCommandHandler<CreateCashDeskCommand, int>
     {
-        private readonly ICashDesksRepository cashDesksRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly ICashDeskRepository cashDeskRepository;
+        private readonly IDetailAccountRepository detailAccountRepository;
 
-        public CreateCashDeskCommandHandler(ICashDesksRepository cashDesksRepository, 
-            INodesRepository nodesRepository)
+        public CreateCashDeskCommandHandler(ICashDeskRepository cashDeskRepository,
+            IDetailAccountRepository detailAccountRepository)
         {
-            this.cashDesksRepository = cashDesksRepository;
-            this.nodesRepository = nodesRepository;
+            this.cashDeskRepository = cashDeskRepository;
+            this.detailAccountRepository = detailAccountRepository;
         }
 
         public override async Task<int> HandleAsync(CreateCashDeskCommand command, CancellationToken cancellationToken = default)
         {
-            var codeIsDuplicate = await cashDesksRepository.CodeExistsAsync(command.Code, cancellationToken);
-            codeIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxCodeConflictException);
-
-            var titleIsDuplicate = await cashDesksRepository.TitleExistsAsync(command.Code, cancellationToken);
-            titleIsDuplicate.IfTrue().Throw(CashDeskExceptions.CashBoxTitleConflictException);
-
             if (string.IsNullOrWhiteSpace(command.Code))
-                command.Code = await cashDesksRepository.GenerateNextCodeAsync(0, cancellationToken);
+                command.Code = await cashDeskRepository.GenerateNextCodeAsync(0, cancellationToken);
+            else
+                await cashDeskRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);  
 
-            var id = await nodesRepository.GenerateNextIdAsync(cancellationToken);
+            await cashDeskRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken); 
 
-            var node = new Node(id, command.Code, command.Title, NodeType.CashDesk, command.IsActive);
+            var id = await detailAccountRepository.GenerateNextIdAsync(cancellationToken);
             var cashDesk = new CashDesk(id, command.Code, command.Title, command.IsActive, FiscalPeriodId, command.OpeningBalance);
-
-            await nodesRepository.AddAsync(node, cancellationToken);
-            await cashDesksRepository.AddAsync(cashDesk, cancellationToken);
+            
+            await cashDeskRepository.AddAsync(cashDesk, cancellationToken);
 
             return id;
         }

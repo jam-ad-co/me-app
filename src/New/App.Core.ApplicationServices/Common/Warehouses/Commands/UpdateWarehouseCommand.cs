@@ -35,7 +35,7 @@ namespace App.Core.ApplicationServices.Common.Warehouses.Commands
 
         public override async Task HandleAsync(UpdateWarehouseCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouse = await warehousesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var warehouse = await warehousesRepository.FindByIdAsync(command.Id, cancellationToken);
             warehouse.IfNull().Throw<NotFoundException>();
 
             warehouse.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();

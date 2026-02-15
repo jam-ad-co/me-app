@@ -1,8 +1,7 @@
 ﻿using App.Core.Domain.Common.Expenses;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Expenses.Commands
 {
@@ -35,26 +34,17 @@ namespace App.Core.ApplicationServices.Common.Expenses.Commands
 
         public override async Task HandleAsync(UpdateExpenseCommand command, CancellationToken cancellationToken = default)
         {
-            var expense = await expensesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var expense = await expensesRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            expense.IfNull().Throw<NotFoundException>();
-
-            expense.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            expense.EnsureVersionUnchanged(command.Version);
 
             if (string.IsNullOrWhiteSpace(command.Code))
                 command.Code = expense.Code;
+            else if(expense.CodeChanged(command.Code))
+                await expensesRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            if (command.Code != expense.Code)
-            {
-                var codeExists = await expensesRepository.CodeExistsAsync(command.Code, cancellationToken);
-                codeExists.IfTrue().Throw(ExpenseExceptions.CodeConflictException());
-            }
-
-            if (command.Title != expense.Title)
-            {
-                var titleExists = await expensesRepository.TitleExistsAsync(command.Title, cancellationToken);
-                titleExists.IfTrue().Throw(ExpenseExceptions.TitleConflictException());
-            }
+            if(expense.TitleChanged(command.Title))
+                await expensesRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken);
 
             expense.Update(command.Code, command.Title, command.IsActive);
         }

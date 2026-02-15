@@ -1,8 +1,10 @@
-﻿using App.Core.Domain.Common.BarcodeTemplates;
+﻿using App.Core.ApplicationServices.Common.BarcodeTemplates.Validations;
+using App.Core.Domain.Common.BarcodeTemplates;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 {
@@ -31,26 +33,21 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 
     public class UpdateBarcodeTemplateCommandHandler : ApplicationCommandHandler<UpdateBarcodeTemplateCommand>
     {
-        private readonly IBarcodeTemplatesRepository barcodeTemplatesRepository;
+        private readonly IBarcodeTemplateRepository barcodeTemplateRepository;
 
-        public UpdateBarcodeTemplateCommandHandler(IBarcodeTemplatesRepository barcodeTemplatesRepository)
+        public UpdateBarcodeTemplateCommandHandler(IBarcodeTemplateRepository barcodeTemplateRepository)
         {
-            this.barcodeTemplatesRepository = barcodeTemplatesRepository;
+            this.barcodeTemplateRepository = barcodeTemplateRepository;
         }
 
         public override async Task HandleAsync(UpdateBarcodeTemplateCommand command, CancellationToken cancellationToken = default)
         {
-            var barcodeTemplate = await barcodeTemplatesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var barcodeTemplate = await barcodeTemplateRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            barcodeTemplate.IfNull().Throw<NotFoundException>();
+            barcodeTemplate.EnsureVersionUnchanged(command.Version);
 
-            barcodeTemplate.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
-
-            if (command.Mask != barcodeTemplate.Mask) 
-            {
-                var maskIsDuplicate = await barcodeTemplatesRepository.MaskExistsAsync(command.Mask, cancellationToken);
-                maskIsDuplicate.IfTrue().Throw(BarcodeTemplateExceptions.BarcodeTemplateMaskConflictException);            
-            }
+            if (barcodeTemplate.MaskChanged(command.Mask))
+                await barcodeTemplateRepository.EnsureMaskIsUnique(command.Mask, cancellationToken);
 
             barcodeTemplate.Update(command.Title, command.Mask, command.Type, command.IsActive, command.Description);
         }

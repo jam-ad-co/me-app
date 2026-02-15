@@ -54,11 +54,11 @@ namespace App.Core.ApplicationServices.Trade.PurchaseInvoices.Commands
 
         public override async Task HandleAsync(UpdatePurchaseInvoiceCommand command, CancellationToken cancellationToken = default)
         {
-            var invoice = await purchaseInvoicesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var invoice = await purchaseInvoicesRepository.FindByIdAsync(command.Id, cancellationToken);
             invoice.IfNull().Throw<NotFoundException>();
 
             invoice.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
-            var items = await itemsRepository.GetByIdsAsync(command.Items.Select(x => x.ItemId));
+            var items = await itemsRepository.FindByIdsAsync(command.Items.Select(x => x.ItemId));
 
             if (command.Number != invoice.Number)
             {

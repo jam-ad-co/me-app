@@ -22,7 +22,6 @@ using App.Core.Domain.Treasury.Receipts;
 using App.Core.Domain.Common.BankAccounts;
 using App.Core.Domain.Common.Poses;
 using App.Core.Domain.Treasury.ReceivableChecks;
-using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Treasury.ReceivableCheckBankings;
 using App.Core.Domain.Common.BarcodeTemplates;
 using App.Core.Domain.Trade.SalesPrices;
@@ -36,6 +35,10 @@ using App.Core.Domain.Expenses.ExpenseInvoices;
 using App.Core.Domain.Inventory.WarehouseReceipts;
 using App.Core.Domain.Inventory.WarehouseIssues;
 using App.Core.Domain.Inventory.WarehouseTransfers;
+using App.Core.Domain.Treasury.Payments;
+using App.Core.Domain.Treasury.PayableChecks;
+using App.Core.Domain.Common.DetailAccounts;
+using App.Core.Domain.Treasury.PayableCheckTransactions;
 
 namespace App.Infrastructures.Persistence
 {
@@ -51,13 +54,13 @@ namespace App.Infrastructures.Persistence
         public DbSet<Bank> Banks { get; set; }
         public DbSet<BarcodeTemplate> BarcodeTemplates { get; set; }
         public DbSet<CashDesk> CashDesks { get; set; }
+        public DbSet<DetailAccount> DetailAccounts { get; set; }
         public DbSet<CashDeskOpening> CashDeskOpenings { get; set; }
         public DbSet<Expense> Expenses { get; set; }
         public DbSet<FiscalPeriod> FiscalPeriods { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Item> Items { get; set; }
         public DbSet<ItemOpening> ItemOpenings { get; set; }
-        public DbSet<Node> Nodes { get; set; }
         public DbSet<ItemCode> ItemCodes { get; set; }
         public DbSet<ItemUnit> ItemUnits { get; set; }
         public DbSet<Party> Parties { get; set; }
@@ -140,6 +143,10 @@ namespace App.Infrastructures.Persistence
 
         #region Treasury
 
+        public DbSet<PayableCheck> PayableChecks{ get; set; }
+        public DbSet<PayableCheckTransaction> PayableCheckTransactions { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<PaymentCheck> PaymentChecks { get; set; }
         public DbSet<Receipt> Receipts { get; set; }
         public DbSet<ReceiptCash> ReceiptCashes { get; set; }
         public DbSet<ReceiptPosTransaction> ReceiptPosTransactions { get; set; }
@@ -160,6 +167,18 @@ namespace App.Infrastructures.Persistence
             modelBuilder.ApplyAuditableEntitiesConfiguration();
             modelBuilder.ApplyProccesableEntitiesConfiguration();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            modelBuilder.Entity<Payment>()
+                .Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            modelBuilder.Entity<PayableCheck>()
+                .Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            modelBuilder.Entity<PayableCheckTransaction>()
+                .Property(x => x.Id)
+                .ValueGeneratedNever();
         }
 
         public async Task GetAppLockAsync(string resource, CancellationToken cancellationToken = default)

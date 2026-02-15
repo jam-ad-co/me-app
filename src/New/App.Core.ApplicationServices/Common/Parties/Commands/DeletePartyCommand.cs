@@ -1,9 +1,7 @@
-﻿using App.Core.Domain.Common.Nodes;
-using App.Core.Domain.Common.Parties;
+﻿using App.Core.Domain.Common.Parties;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
@@ -21,30 +19,21 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
     public class DeletePartyCommandHandler : ApplicationCommandHandler<DeletePartyCommand>
     {
-        private readonly IPartiesRepository partiesRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly IPartyRepository partyRepository;
 
-        public DeletePartyCommandHandler(IPartiesRepository partiesRepository,
-            INodesRepository nodesRepository)
+        public DeletePartyCommandHandler(IPartyRepository partyRepository)
         {
-            this.partiesRepository = partiesRepository;
-            this.nodesRepository = nodesRepository;
+            this.partyRepository = partyRepository;
         }
 
         public override async Task HandleAsync(DeletePartyCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
-            var party = await partiesRepository.GetByIdAsync(command.Id, cancellationToken);
-
-            (node is null || party is null).IfTrue().Throw<NotFoundException>();
-
-            party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            var party = await partyRepository.FindOrThrowAsync(command.Id, cancellationToken);
+            party.EnsureVersionUnchanged(command.Version);
 
             party.Delete();
-            node.Delete();
 
-            await partiesRepository.RemoveAsync(party, cancellationToken);
-            await nodesRepository.RemoveAsync(node, cancellationToken);
+            await partyRepository.RemoveAsync(party, cancellationToken);
         }
     }
 }

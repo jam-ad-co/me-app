@@ -1,4 +1,5 @@
-﻿using App.Core.Domain.Common.BarcodeTemplates;
+﻿using App.Core.ApplicationServices.Common.BarcodeTemplates.Validations;
+using App.Core.Domain.Common.BarcodeTemplates;
 using App.Framework.ApplicationServices;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
@@ -25,23 +26,22 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 
     public class CreateBarcodeTemplateCommandHandler : ApplicationCommandHandler<CreateBarcodeTemplateCommand, int> 
     {
-        private readonly IBarcodeTemplatesRepository barcodeTemplatesRepository;
+        private readonly IBarcodeTemplateRepository barcodeTemplateRepository;
 
-        public CreateBarcodeTemplateCommandHandler(IBarcodeTemplatesRepository barcodeTemplatesRepository)
+        public CreateBarcodeTemplateCommandHandler(IBarcodeTemplateRepository barcodeTemplateRepository)
         {
-            this.barcodeTemplatesRepository = barcodeTemplatesRepository;
+            this.barcodeTemplateRepository = barcodeTemplateRepository;
         }
 
         public override async Task<int> HandleAsync(CreateBarcodeTemplateCommand command, CancellationToken cancellationToken = default)
         {
-            var maskIsDuplicate = await barcodeTemplatesRepository.MaskExistsAsync(command.Mask, cancellationToken);
-            maskIsDuplicate.IfTrue().Throw(BarcodeTemplateExceptions.BarcodeTemplateMaskConflictException);
+            await barcodeTemplateRepository.EnsureMaskIsUnique(command.Mask, cancellationToken);
 
-            var id = await barcodeTemplatesRepository.GenerateNextIdAsync(cancellationToken);
+            var id = await barcodeTemplateRepository.GenerateNextIdAsync(cancellationToken);
+            var barcodeTemplate = new BarcodeTemplate(id, command.Title, command.Mask, command.Type, 
+                command.IsActive, command.Description);
 
-            var barcodeTemplate = new BarcodeTemplate(id, command.Title, command.Mask, command.Type, command.IsActive, command.Description);
-
-            await barcodeTemplatesRepository.AddAsync(barcodeTemplate);
+            await barcodeTemplateRepository.AddAsync(barcodeTemplate);
 
             return id;
         }

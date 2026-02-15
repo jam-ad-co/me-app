@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Poses
 {
-    [ServiceRegistration(serviceType: typeof(IPosesRepository), lifetime: ServiceLifetime.Scoped)]
-    public class PosesRepository : CodedEntityRepository<Pos, int>, IPosesRepository
+    [ServiceRegistration(serviceType: typeof(IPosRepository), lifetime: ServiceLifetime.Scoped)]
+    public class PosesRepository : CodedEntityRepository<Pos, int>, IPosRepository
     {
         public PosesRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {

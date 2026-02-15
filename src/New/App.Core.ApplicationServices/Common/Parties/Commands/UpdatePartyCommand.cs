@@ -1,15 +1,13 @@
-﻿using App.Core.Domain.Common.Nodes;
-using App.Core.Domain.Common.Parties;
+﻿using App.Core.Domain.Common.Parties;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
     public class UpdatePartyCommand : ICommand
     {
-        public UpdatePartyCommand(int id, string displayName, string code, short? groupId, PartyType type, string nationalIdentityCode, 
+        public UpdatePartyCommand(int id, string displayName, string code, short? groupId, PartyNature type, string nationalIdentityCode, 
             string economicCode, bool isActive, int? version)
         {
             Id = id;
@@ -27,7 +25,7 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
         public string DisplayName { get; set; }
         public string Code { get; set; }
         public short? GroupId { get; set; }
-        public PartyType Type { get; set; }
+        public PartyNature Type { get; set; }
         public string NationalIdentityCode { get; set; }
         public string EconomicCode { get; set; }
         public bool IsActive { get; set; }
@@ -36,36 +34,27 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
     public class UpdatePartyCommandHandler : ApplicationCommandHandler<UpdatePartyCommand>
     {
-        private readonly IPartiesRepository partiesRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly IPartyRepository partyRepository;
 
-        public UpdatePartyCommandHandler(IPartiesRepository partiesRepository,
-            INodesRepository nodesRepository)
+        public UpdatePartyCommandHandler(IPartyRepository partyRepository)
         {
-            this.partiesRepository = partiesRepository;
-            this.nodesRepository = nodesRepository;
+            this.partyRepository = partyRepository;
         }
-
         public override async Task HandleAsync(UpdatePartyCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
-            var party = await partiesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var party = await partyRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            (node is null || party is null).IfTrue().Throw<NotFoundException>();
-
-            party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            party.EnsureVersionUnchanged(command.Version);
 
             if (string.IsNullOrWhiteSpace(command.Code))
                 command.Code = party.Code;
+            else if(party.CodeChanged(command.Code))
+                await partyRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            if (party.Code != command.Code)
-            {
-                var codeExists = await partiesRepository.CodeExistsAsync(command.Code, cancellationToken);
-                codeExists.IfTrue().Throw(PartyExceptions.PartyCodeConflictException);
-            }
+            if(party.TitleChanged(command.DisplayName))
+                await partyRepository.EnsureTitleIsUniqueAsync(command.DisplayName, cancellationToken);
 
-            node.Update(command.Code, command.DisplayName, command.IsActive);
-            party.Update(command.DisplayName, command.Code, command.GroupId, command.Type, 
+            party.Update(command.DisplayName, command.Code, command.GroupId, command.Type,
                 command.NationalIdentityCode, command.EconomicCode, command.IsActive);
         }
     }

@@ -1,40 +1,26 @@
-﻿using App.Shared.Domain.Entites;
+﻿using App.Core.Domain.Common.DetailAccounts;
 
 namespace App.Core.Domain.Common.Expenses
 {
-    public class Expense : VersionableAuditableApplicationAggregateRoot<Expense, int>, IHaveCode
+    public class Expense : DetailAccount
     {
-        public const int CodeMaxLength = 32;
-        public const int TitleMaxLength = 256;
-
         private Expense()
         {
         }
 
         public Expense(int id, string code, string title, bool isActive)
+            : base(id, code, title, DetailAccountType.Expense, isActive)
         {
-            Id = id;
-            Code = code;
-            Title = title;
-            IsActive = isActive;
-
             RaiseCreatedEvent();
         }
 
-        public string Code { get; private set; }
-        public string Title { get; private set; }
-        public bool IsActive { get; private set; }
-
-        public void Update(string code, string title, bool isActive)
+        public new void Update(string code, string title, bool isActive)
         {
-            Code = code;
-            Title = title;
-            IsActive = isActive;
-
+            base.Update(code, title, isActive);
             RaiseUpdatedEvent();
         }
 
-        public void Delete()
+        public new void Delete()
         {
             RaiseDeletedEvent();
         }

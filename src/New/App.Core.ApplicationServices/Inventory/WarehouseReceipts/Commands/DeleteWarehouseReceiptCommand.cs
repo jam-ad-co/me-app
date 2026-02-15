@@ -29,7 +29,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseReceipts.Commands
 
         public override async Task HandleAsync(DeleteWarehouseReceiptCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouseReceipt = await warehouseReceiptRepository.GetByIdAsync(command.Id, cancellationToken);
+            var warehouseReceipt = await warehouseReceiptRepository.FindByIdAsync(command.Id, cancellationToken);
             if (warehouseReceipt == null)
                 throw new NotFoundException();
 

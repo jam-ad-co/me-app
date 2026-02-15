@@ -3,6 +3,7 @@ using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Parties.Commands
 {
@@ -24,20 +25,17 @@ namespace App.Core.ApplicationServices.Common.Parties.Commands
 
     public class UpdatePartyOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdatePartyOpeningBalanceCommand>
     {
-        private readonly IPartiesRepository partiesRepository;
+        private readonly IPartyRepository partiesRepository;
 
-        public UpdatePartyOpeningBalanceCommandHandler(IPartiesRepository partiesRepository)
+        public UpdatePartyOpeningBalanceCommandHandler(IPartyRepository partiesRepository)
         {
             this.partiesRepository = partiesRepository;
         }
 
         public override async Task HandleAsync(UpdatePartyOpeningBalanceCommand command, CancellationToken cancellationToken = default)
         {
-            var party = await partiesRepository.GetByIdAsync(command.Id, cancellationToken);
-
-            party.IfNull().Throw<NotFoundException>();
-
-            party.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            var party = await partiesRepository.FindOrThrowAsync(command.Id, cancellationToken);
+            party.EnsureVersionUnchanged(command.Version);
 
             party.UpdateOpeningBalance(FiscalPeriodId, command.OpeningBalanceStatus, command.OpeningBalance);
         }

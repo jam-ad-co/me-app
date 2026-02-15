@@ -52,7 +52,7 @@ namespace App.Core.ApplicationServices.Trade.SalesProformaInvoices.Commands
         {
             var id = await SalesProformaInvoicesRepository.GenerateNextIdAsync(cancellationToken);
 
-            var items = await itemsRepository.GetByIdsAsync(command.Items.Select(x => x.ItemId));
+            var items = await itemsRepository.FindByIdsAsync(command.Items.Select(x => x.ItemId));
 
             if (command.Number > 0)
             {

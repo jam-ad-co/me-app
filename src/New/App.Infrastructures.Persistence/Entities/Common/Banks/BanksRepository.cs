@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructures.Persistence.Entities.Common.Banks
 {
-    [ServiceRegistration(serviceType: typeof(IBanksRepository), lifetime: ServiceLifetime.Scoped)]
-    public class BanksRepository : Repository<Bank, short>, IBanksRepository
+    [ServiceRegistration(serviceType: typeof(IBankRepository), lifetime: ServiceLifetime.Scoped)]
+    public class BanksRepository : Repository<Bank, short>, IBankRepository
     {
         public BanksRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {

@@ -8,9 +8,10 @@ namespace App.Shared.Domain
         where TEntity : Entity<TPrimaryKey>
         where TPrimaryKey : INumber<TPrimaryKey>
     {
+        IQueryable<TEntity> GetAll();
         Task<TPrimaryKey> GenerateNextIdAsync(CancellationToken cancellationToken = default);
-        Task<TEntity> GetByIdAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
-        Task<IReadOnlyList<TEntity>> GetByIdsAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default);
+        Task<TEntity> FindByIdAsync(TPrimaryKey id, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> FindByIdsAsync(IEnumerable<TPrimaryKey> ids, CancellationToken cancellationToken = default);
         Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
 
         [Obsolete("This methos is wrong. in DDD just one aggregate should save.")]
@@ -24,8 +25,8 @@ namespace App.Shared.Domain
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<long> GenerateNextNumberAsync(short fiscalPeriodId, CancellationToken cancellationToken = default);
-        Task<TEntity> GetByNumberAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
-        Task<IReadOnlyList<TEntity>> GetByNumbersAsync(short fiscalPeriodId, IEnumerable<long> numbers, CancellationToken cancellationToken = default);
+        Task<TEntity> FindByNumberAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> FindByNumbersAsync(short fiscalPeriodId, IEnumerable<long> numbers, CancellationToken cancellationToken = default);
         Task<bool> NumberExistsAsync(short fiscalPeriodId, long number, CancellationToken cancellationToken = default);
     }
 
@@ -34,8 +35,8 @@ namespace App.Shared.Domain
         where TPrimaryKey : INumber<TPrimaryKey>
     {
         Task<string> GenerateNextCodeAsync(long initialCode = 0, CancellationToken cancellationToken = default);
-        Task<TEntity> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
-        Task<IReadOnlyList<TEntity>> GetByCodesAsync(IEnumerable<string> codes, CancellationToken cancellationToken = default);
+        Task<TEntity> FindByCodeAsync(string code, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> FindByCodesAsync(IEnumerable<string> codes, CancellationToken cancellationToken = default);
         Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default);
     }
 }

@@ -34,7 +34,7 @@ namespace App.Core.ApplicationServices.Common.Items.Commands
 
         public override async Task HandleAsync(UpdateItemOpeningQuantityCommand command, CancellationToken cancellationToken = default)
         {
-            var item = await itemsRepository.GetByIdAsync(command.ItemId, cancellationToken);
+            var item = await itemsRepository.FindByIdAsync(command.ItemId, cancellationToken);
 
             item.IfNull().Throw<NotFoundException>();
 

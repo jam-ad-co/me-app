@@ -1,6 +1,6 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Core.Domain.Common.FiscalPeriods;
-using App.Core.Domain.Common.Nodes;
 using App.Core.Domain.Common.Poses;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -13,20 +13,20 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
         {
             builder.ToTable(nameof(WriteDbContext.Poses), Schemas.Common);
 
-            builder.HasKey(x => x.Id);
+            //builder.HasKey(x => x.Id);
 
-            builder.Property(x => x.Id)
-                .IsRequired()
-                .ValueGeneratedNever();
+            //builder.Property(x => x.Id)
+            //    .IsRequired()
+            //    .ValueGeneratedNever();
 
-            builder.Property(x => x.Code)
-                .IsRequired()
-                .IsUnicode()
-                .HasMaxLength(Pos.CodeMaxLength);
+            //builder.Property(x => x.Code)
+            //    .IsRequired()
+            //    .IsUnicode()
+            //    .HasMaxLength(Pos.CodeMaxLength);
 
-            builder.Property(x => x.Title)
-                .IsRequired()
-                .HasMaxLength(Pos.TitleMaxLength);
+            //builder.Property(x => x.Title)
+            //    .IsRequired()
+            //    .HasMaxLength(Pos.TitleMaxLength);
 
             builder.Property(x => x.TerminalNumber)
                 .IsRequired()
@@ -39,11 +39,11 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
             builder.Property(x => x.BankAccountId)
                 .IsRequired();
 
-            builder.HasOne<Node>()
+            builder.HasOne<DetailAccount>()
                 .WithMany()
                 .HasForeignKey(x => x.Id)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("FK_Poses_Nodes_Id");
+                .HasConstraintName("FK_Poses_DetailAccounts_Id");
 
             builder.HasOne<BankAccount>()
                 .WithMany()
@@ -51,9 +51,9 @@ namespace App.Infrastructures.Persistence.Entities.Common.Poses
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_Poses_BankAccounts_BankAccountId");
 
-            builder.HasIndex(x => x.Code)
-                .IsUnique()
-                .HasDatabaseName("UIX_Poses_Code");
+            //builder.HasIndex(x => x.Code)
+            //    .IsUnique()
+            //    .HasDatabaseName("UIX_Poses_Code");
 
             builder.HasIndex(x => x.TerminalNumber)
                 .IsUnique()

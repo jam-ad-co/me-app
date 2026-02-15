@@ -1,9 +1,7 @@
-﻿using App.Core.Domain.Common.Nodes;
-using App.Core.Domain.Common.Poses;
+﻿using App.Core.Domain.Common.Poses;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Poses.Commands
 {
@@ -31,41 +29,27 @@ namespace App.Core.ApplicationServices.Common.Poses.Commands
 
     public class UpdatePosCommandHandler : ApplicationCommandHandler<UpdatePosCommand>
     {
-        private readonly IPosesRepository posesRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly IPosRepository posRepository;
 
-        public UpdatePosCommandHandler(IPosesRepository posesRepository,
-            INodesRepository nodesRepository)
+        public UpdatePosCommandHandler(IPosRepository posRepository)
         {
-            this.posesRepository = posesRepository;
-            this.nodesRepository = nodesRepository;
+            this.posRepository = posRepository;
         }
 
         public override async Task HandleAsync(UpdatePosCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
-            var pos = await posesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var pos = await posRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            (node is null || pos is null).IfTrue().Throw<NotFoundException>();
-
-            pos.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            pos.EnsureVersionUnchanged(command.Version);
 
             if (string.IsNullOrWhiteSpace(command.Code))
                 command.Code = pos.Code;
+            else if(pos.CodeChanged(command.Code))
+                await posRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            if (command.Code != pos.Code)
-            {
-                var codeIsDuplicate = await posesRepository.CodeExistsAsync(command.Code, cancellationToken);
-                codeIsDuplicate.IfTrue().Throw(PosExceptions.PosCodeConflictException);
-            }
+            if(pos.TitleChanged(command.Title))
+                await posRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken);
 
-            if (command.TerminalNumber != pos.TerminalNumber)
-            {
-                var titleIsDuplicate = await posesRepository.TerminalNumberExistsAsync(command.TerminalNumber, cancellationToken);
-                titleIsDuplicate.IfTrue().Throw(PosExceptions.PosTitleConflictException);
-            }
-
-            node.Update(command.Code, command.Title, command.IsActive);
             pos.Update(command.Code, command.Title, command.TerminalNumber, command.IsActive, command.BankAccountId);
         }
     }

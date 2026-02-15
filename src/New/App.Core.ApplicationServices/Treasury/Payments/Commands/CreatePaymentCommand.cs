@@ -1,0 +1,102 @@
+﻿using App.Core.Domain.Common.DetailAccounts;
+using App.Core.Domain.Treasury.PayableChecks;
+using App.Core.Domain.Treasury.Payments;
+using App.Core.Domain.Treasury.Payments.Types;
+using App.Framework.ApplicationServices;
+using App.Shared.ApplicationsServices;
+using App.Shared.Enums;
+using App.Shared.Extensions;
+
+namespace App.Core.ApplicationServices.Treasury.Payments.Commands
+{
+    public class CreatePaymentCommand : ICommand<long>
+    {
+        public CreatePaymentCommand(long number, string secondaryNumber, int detailAccountId, 
+            DateOnly issueDate, PaymentType type, string description, List<Check> checks = null)
+        {
+            Number = number;
+            SecondaryNumber = secondaryNumber;
+            DetailAccountId = detailAccountId;
+            IssueDate = issueDate;
+            Type = type;
+            Description = description;
+            Checks = checks ?? [];
+        }
+
+        public long Number { get; set; }
+        public string SecondaryNumber { get; set; }
+        public int DetailAccountId { get; set; }
+        public DateOnly IssueDate { get; set; }
+        public PaymentType Type { get; set; }
+        public string Description { get; set; }
+        public List<Check> Checks { get; set; } = [];
+
+        public class Check 
+        {
+            public Check(string number, string secondaryNumber, string serial,
+                short bankAccountId, decimal amount, DateOnly dueDate, string description)
+            {
+                Number = number;
+                SecondaryNumber = secondaryNumber;
+                Serial = serial;
+                BankAccountId = bankAccountId;
+                Amount = amount;
+                DueDate = dueDate;
+                Description = description;
+            }
+
+            public string Number { get; set; }
+            public string SecondaryNumber { get; set; }
+            public string Serial { get; set; }
+            public short BankAccountId { get; set; }
+            public decimal Amount { get; set; }
+            public DateOnly DueDate { get; set; }
+            public string Description { get; set; }
+        }
+    }
+
+    public class CreatePaymentCommandHandler : ApplicationCommandHandler<CreatePaymentCommand, long>
+    {
+        private readonly IPaymentRepository paymentRepository;
+        private readonly IPayableCheckRepository payableCheckRepository;
+        private readonly IDetailAccountRepository detailAccountRepository;
+
+        public CreatePaymentCommandHandler(IPaymentRepository paymentRepository,
+            IPayableCheckRepository payableCheckRepository,
+            IDetailAccountRepository detailAccountRepository)
+        {
+            this.paymentRepository = paymentRepository;
+            this.payableCheckRepository = payableCheckRepository;
+            this.detailAccountRepository = detailAccountRepository;
+        }
+
+        public override async Task<long> HandleAsync(CreatePaymentCommand command, CancellationToken cancellationToken = default)
+        {
+            command.Number = await paymentRepository.EnsureValidNumberAsync(FiscalPeriodId, command.Number, cancellationToken);
+            var id = await paymentRepository.GenerateNextIdAsync(cancellationToken);
+            var detailedAccount = await detailAccountRepository.FindByIdAsync(command.DetailAccountId, cancellationToken);
+
+            var payment = new Payment(id, command.Number, command.SecondaryNumber, detailedAccount,
+                command.IssueDate, command.Type, command.Description, IssuerSystem.Self, FiscalPeriodId);
+
+            await AddChecksAsync(command, payment, cancellationToken);
+
+            await paymentRepository.AddAsync(payment, cancellationToken);
+
+            return id;
+        }
+
+        private async Task AddChecksAsync(CreatePaymentCommand command, Payment payment, CancellationToken cancellationToken)
+        {
+            foreach (var check in command.Checks)
+            {
+                var payableCheckId = await payableCheckRepository.GenerateNextIdAsync(cancellationToken);
+
+                var payableCheck = payment.AddCheck(payableCheckId, check.Number, check.SecondaryNumber, check.Serial,
+                    check.BankAccountId, check.Amount, check.DueDate, check.Description);
+
+                await payableCheckRepository.AddAsync(payableCheck, cancellationToken);
+            }
+        }
+    }
+}

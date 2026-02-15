@@ -1,9 +1,9 @@
 ﻿using App.Core.Domain.Common.BankAccounts;
-using App.Core.Domain.Common.Nodes;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 {
@@ -44,41 +44,27 @@ namespace App.Core.ApplicationServices.Common.BankAccounts.Commands
 
     public class UpdateBankAccountCommandHandler : ApplicationCommandHandler<UpdateBankAccountCommand>
     {
-        private readonly IBankAccountsRepository bankAccountsRepository;
-        private readonly INodesRepository nodesRepository;
+        private readonly IBankAccountRepository bankAccountRepository;
 
-        public UpdateBankAccountCommandHandler(IBankAccountsRepository bankAccountsRepository,
-            INodesRepository nodesRepository)
+        public UpdateBankAccountCommandHandler(IBankAccountRepository bankAccountRepository)
         {
-            this.bankAccountsRepository = bankAccountsRepository;
-            this.nodesRepository = nodesRepository;
+            this.bankAccountRepository = bankAccountRepository;
         }
 
         public override async Task HandleAsync(UpdateBankAccountCommand command, CancellationToken cancellationToken = default)
         {
-            var node = await nodesRepository.GetByIdAsync(command.Id, cancellationToken);
-            var bankAccount = await bankAccountsRepository.GetByIdAsync(command.Id, cancellationToken);
+            var bankAccount = await bankAccountRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            (node is null || bankAccount is null).IfTrue().Throw<NotFoundException>();
-
-            bankAccount.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
-
+            bankAccount.EnsureVersionUnchanged(command.Version);
+            
             if (string.IsNullOrWhiteSpace(command.Code))
                 command.Code = bankAccount.Code;
+            else if(bankAccount.CodeChanged(command.Code))
+                await bankAccountRepository.EnsureCodeIsUniqueAsync(command.Code, cancellationToken);
 
-            if (command.Code != bankAccount.Code)
-            {
-                var codeExists = await bankAccountsRepository.CodeExistsAsync(command.Code, cancellationToken);
-                codeExists.IfTrue().Throw(BankAccountExceptions.BankAccountCodeConflictException());
-            }
+            if(bankAccount.TitleChanged(command.Title))
+                await bankAccountRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken); 
 
-            if (command.Title != bankAccount.Title)
-            {
-                var titleExists = await bankAccountsRepository.TitleExistsAsync(command.Title, cancellationToken);
-                titleExists.IfTrue().Throw(BankAccountExceptions.BankAccountTitleConflictException());
-            }
-
-            node.Update(command.Code, command.Title, command.IsActive);
             bankAccount.Update(command.Code, command.Title, command.BankId, command.BranchName,
                 command.BranchCode, command.Type, command.AccountNumber, command.CardNumber,
                 command.Iban, command.OwnerName, command.IsActive);

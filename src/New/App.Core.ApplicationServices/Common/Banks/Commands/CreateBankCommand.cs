@@ -1,7 +1,7 @@
 ﻿using App.Core.Domain.Common.Banks;
 using App.Framework.ApplicationServices;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.Banks.Commands
 {
@@ -17,22 +17,21 @@ namespace App.Core.ApplicationServices.Common.Banks.Commands
 
     public class CreateBankCommandHandler : ApplicationCommandHandler<CreateBankCommand, short>
     {
-        private readonly IBanksRepository banksRepository;
+        private readonly IBankRepository bankRepository;
 
-        public CreateBankCommandHandler(IBanksRepository banksRepository)
+        public CreateBankCommandHandler(IBankRepository bankRepository)
         {
-            this.banksRepository = banksRepository;
+            this.bankRepository = bankRepository;
         }
 
         public override async Task<short> HandleAsync(CreateBankCommand command, CancellationToken cancellationToken = default)
         {
-            var titileExists = await banksRepository.TitleExistsAsync(command.Title, cancellationToken);
-            titileExists.IfTrue().Throw(BankExceptions.BankTitleConflictException);
+            await bankRepository.EnsureTitleIsUniqueAsync(command.Title, cancellationToken);
 
-            var id = await banksRepository.GenerateNextIdAsync(cancellationToken);
+            var id = await bankRepository.GenerateNextIdAsync(cancellationToken);
             var Bank = new Bank(id, command.Title);
 
-            await banksRepository.AddAsync(Bank, cancellationToken);
+            await bankRepository.AddAsync(Bank, cancellationToken);
 
             return id;
         }

@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructures.Persistence.Entities.Common.CashDesks
 {
-    [ServiceRegistration(serviceType: typeof(ICashDesksRepository), lifetime: ServiceLifetime.Scoped)]
-    public class CashDesksRepository : CodedEntityRepository<CashDesk, int>, ICashDesksRepository
+    [ServiceRegistration(serviceType: typeof(ICashDeskRepository), lifetime: ServiceLifetime.Scoped)]
+    public class CashDesksRepository : CodedEntityRepository<CashDesk, int>, ICashDeskRepository
     {
         public CashDesksRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {

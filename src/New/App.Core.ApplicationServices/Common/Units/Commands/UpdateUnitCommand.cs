@@ -31,7 +31,7 @@ namespace App.Core.ApplicationServices.Common.Units.Commands
 
         public override async Task HandleAsync(UpdateUnitCommand command, CancellationToken cancellationToken = default)
         {
-            var unit = await unitsRepository.GetByIdAsync(command.Id, cancellationToken);
+            var unit = await unitsRepository.FindByIdAsync(command.Id, cancellationToken);
 
             unit.IfNull().Throw<NotFoundException>();
 

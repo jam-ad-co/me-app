@@ -1,5 +1,4 @@
 ﻿using App.Framework.Domain.Entities;
-using App.Framework.Exceptions;
 
 namespace App.Shared.Domain.Entites
 {

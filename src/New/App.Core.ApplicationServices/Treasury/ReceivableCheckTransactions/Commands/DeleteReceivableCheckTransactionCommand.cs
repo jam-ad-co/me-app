@@ -1,5 +1,4 @@
-﻿using App.Core.Domain.Common.Nodes;
-using App.Core.Domain.Treasury.ReceivableCheckBankings;
+﻿using App.Core.Domain.Treasury.ReceivableCheckBankings;
 using App.Core.Domain.Treasury.ReceivableChecks;
 using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
@@ -20,36 +19,36 @@ namespace App.Core.ApplicationServices.Treasury.ReceivableCheckTransactions.Comm
         public int? Version { get; set; }
     }
 
-    public class DeleteReceivableCheckTransactionCommandHandler : ApplicationCommandHandler<DeleteReceivableCheckTransactionCommand>
-    {
-        private readonly IReceivableCheckTransactionsRepository receivableCheckTransactionsRepository;
-        private readonly IReceivableChecksRepository receivableCheckRepository;
-        private readonly INodesRepository nodesRepository;
+    //public class DeleteReceivableCheckTransactionCommandHandler : ApplicationCommandHandler<DeleteReceivableCheckTransactionCommand>
+    //{
+    //    private readonly IReceivableCheckTransactionsRepository receivableCheckTransactionsRepository;
+    //    private readonly IReceivableChecksRepository receivableCheckRepository;
+    //    private readonly INodesRepository nodesRepository;
 
-        public DeleteReceivableCheckTransactionCommandHandler(IReceivableCheckTransactionsRepository receivableCheckTransactionsRepository,
-            IReceivableChecksRepository receivableCheckRepository,
-            INodesRepository nodesRepository)
-        {
-            this.receivableCheckTransactionsRepository = receivableCheckTransactionsRepository;
-            this.receivableCheckRepository = receivableCheckRepository;
-            this.nodesRepository = nodesRepository;
-        }
+    //    public DeleteReceivableCheckTransactionCommandHandler(IReceivableCheckTransactionsRepository receivableCheckTransactionsRepository,
+    //        IReceivableChecksRepository receivableCheckRepository,
+    //        INodesRepository nodesRepository)
+    //    {
+    //        this.receivableCheckTransactionsRepository = receivableCheckTransactionsRepository;
+    //        this.receivableCheckRepository = receivableCheckRepository;
+    //        this.nodesRepository = nodesRepository;
+    //    }
 
-        public override async Task HandleAsync(DeleteReceivableCheckTransactionCommand command, CancellationToken cancellationToken = default)
-        {
-            var receivableCheckTransaction = await receivableCheckTransactionsRepository.GetByIdAsync(command.Id, cancellationToken);
+    //    public override async Task HandleAsync(DeleteReceivableCheckTransactionCommand command, CancellationToken cancellationToken = default)
+    //    {
+    //        var receivableCheckTransaction = await receivableCheckTransactionsRepository.GetByIdAsync(command.Id, cancellationToken);
             
-            receivableCheckTransaction.IfNull().Throw<NotFoundException>();
+    //        receivableCheckTransaction.IfNull().Throw<NotFoundException>();
 
-            receivableCheckTransaction.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+    //        receivableCheckTransaction.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
 
-            var receivableCheck = await receivableCheckRepository.GetByIdAsync(receivableCheckTransaction.ReceivableCheckId, cancellationToken);
+    //        var receivableCheck = await receivableCheckRepository.GetByIdAsync(receivableCheckTransaction.ReceivableCheckId, cancellationToken);
 
-            receivableCheck.RemoveTransaction(receivableCheckTransaction.Id);
+    //        receivableCheck.RemoveTransaction(receivableCheckTransaction.Id);
 
-            receivableCheckTransaction.Delete();
+    //        receivableCheckTransaction.Delete();
             
-            await receivableCheckTransactionsRepository.RemoveAsync(receivableCheckTransaction, cancellationToken);
-        }
-    }
+    //        await receivableCheckTransactionsRepository.RemoveAsync(receivableCheckTransaction, cancellationToken);
+    //    }
+    //}
 }

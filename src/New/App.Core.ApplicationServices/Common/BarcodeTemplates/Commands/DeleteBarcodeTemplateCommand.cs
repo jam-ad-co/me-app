@@ -3,6 +3,7 @@ using App.Framework.ApplicationServices;
 using App.Framework.Exceptions;
 using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 {
@@ -20,24 +21,22 @@ namespace App.Core.ApplicationServices.Common.BarcodeTemplates.Commands
 
     public class DeleteBarcodeTemplateCommandHandler : ApplicationCommandHandler<DeleteBarcodeTemplateCommand>
     {
-        private readonly IBarcodeTemplatesRepository barcodeTemplatesRepository;
+        private readonly IBarcodeTemplateRepository barcodeTemplateRepository;
 
-        public DeleteBarcodeTemplateCommandHandler(IBarcodeTemplatesRepository barcodeTemplatesRepository)
+        public DeleteBarcodeTemplateCommandHandler(IBarcodeTemplateRepository barcodeTemplateRepository)
         {
-            this.barcodeTemplatesRepository = barcodeTemplatesRepository;
+            this.barcodeTemplateRepository = barcodeTemplateRepository;
         }
 
         public override async Task HandleAsync(DeleteBarcodeTemplateCommand command, CancellationToken cancellationToken = default)
         {
-            var barcodeTemplate = await barcodeTemplatesRepository.GetByIdAsync(command.Id, cancellationToken);
+            var barcodeTemplate = await barcodeTemplateRepository.FindOrThrowAsync(command.Id, cancellationToken);
 
-            barcodeTemplate.IfNull().Throw<NotFoundException>();
-
-            barcodeTemplate.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            barcodeTemplate.EnsureVersionUnchanged(command.Version);
 
             barcodeTemplate.Delete();
 
-            await barcodeTemplatesRepository.RemoveAsync(barcodeTemplate, cancellationToken);
+            await barcodeTemplateRepository.RemoveAsync(barcodeTemplate, cancellationToken);
         }
     }
 }

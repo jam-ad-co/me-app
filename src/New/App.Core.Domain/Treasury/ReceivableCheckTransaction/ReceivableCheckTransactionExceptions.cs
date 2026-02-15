@@ -1,4 +1,4 @@
-﻿using App.Core.Domain.Common.Nodes;
+﻿using App.Core.Domain.Common.DetailAccounts;
 using App.Framework.Extensions.Enums;
 using App.Shared.Domain.Exceptions;
 
@@ -10,10 +10,10 @@ namespace App.Core.Domain.Treasury.ReceivableCheckBankings
             => FieldConflictException.Create("سند", "شماره");
 
         public static BusinessException InvalidDebtorNodeException(ReceivableCheckTransactionType transactionType,
-            params NodeType[] nodeTypes)
+            params DetailAccountType[] accountTypes)
         {
             var transactionTypeName = transactionType.Title();
-            var nodeTypeTitles = string.Join(" یا ", nodeTypes.Select(x => x.Title()));
+            var nodeTypeTitles = string.Join(" یا ", accountTypes.Select(x => x.Title()));
 
             var message = $"برای عملیات '{transactionTypeName}' حساب مقابل، می بایست از نوع '{nodeTypeTitles}' باشد.";
             

@@ -1,8 +1,7 @@
 ﻿using App.Core.Domain.Common.CashDesks;
 using App.Framework.ApplicationServices;
-using App.Framework.Exceptions;
-using App.Framework.Validation.Throw;
 using App.Shared.ApplicationsServices;
+using App.Shared.Extensions;
 
 namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 {
@@ -22,20 +21,18 @@ namespace App.Core.ApplicationServices.Common.CashDesks.Commands
 
     public class UpdateCashDeskOpeningBalanceCommandHandler : ApplicationCommandHandler<UpdateCashDeskOpeningBalanceCommand>
     {
-        private readonly ICashDesksRepository cashDesksRepository;
+        private readonly ICashDeskRepository cashDesksRepository;
 
-        public UpdateCashDeskOpeningBalanceCommandHandler(ICashDesksRepository cashDesksRepository)
+        public UpdateCashDeskOpeningBalanceCommandHandler(ICashDeskRepository cashDesksRepository)
         {
             this.cashDesksRepository = cashDesksRepository;
         }
 
         public override async Task HandleAsync(UpdateCashDeskOpeningBalanceCommand command, CancellationToken cancellationToken = default)
         {
-            var cashDesk = await cashDesksRepository.GetByIdAsync(command.Id, cancellationToken);
-
-            cashDesk.IfNull().Throw<NotFoundException>();
-
-            cashDesk.IfVersionNotEqual(command.Version).Throw<ConcurrencyException>();
+            var cashDesk = await cashDesksRepository.FindOrThrowAsync(command.Id, cancellationToken);
+            
+            cashDesk.EnsureVersionUnchanged(command.Version);
 
             cashDesk.UpdateOpeningBalance(FiscalPeriodId, command.OpeningBalance);
         }

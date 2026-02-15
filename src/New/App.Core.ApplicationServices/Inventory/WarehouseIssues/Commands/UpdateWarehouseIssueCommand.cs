@@ -99,7 +99,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseIssues.Commands
 
         public override async Task HandleAsync(UpdateWarehouseIssueCommand command, CancellationToken cancellationToken = default)
         {
-            var warehouseIssue = await warehouseIssueRepository.GetByIdAsync(command.Id, cancellationToken);
+            var warehouseIssue = await warehouseIssueRepository.FindByIdAsync(command.Id, cancellationToken);
             if (warehouseIssue == null)
                 throw new NotFoundException();
 
@@ -107,7 +107,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseIssues.Commands
 
             //TODO: check StocktakingConflict
 
-            var items = await itemRepository.GetByIdsAsync(command.Lines.Select(x => x.ItemId));
+            var items = await itemRepository.FindByIdsAsync(command.Lines.Select(x => x.ItemId));
 
             if (command.Lines.FindMissingBy(line => line.ItemId, items, item => item.Id).Any())
                 throw BadRequestException.Create("برخی از کالاهای ارسالی معتبر نیست.");
