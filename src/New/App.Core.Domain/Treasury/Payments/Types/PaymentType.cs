@@ -1,5 +1,7 @@
 ﻿using App.Core.Domain.Common.DetailAccounts;
+using App.Framework.Extensions.Enums;
 using App.Shared.Domain.Entites;
+using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Treasury.Payments.Types
 {
@@ -9,9 +11,9 @@ namespace App.Core.Domain.Treasury.Payments.Types
         {
             return id switch
             {
-                1 => LiabilityPaymentType.Instance,
-                2 => ExpensePaymentType.Instance,
-                3 => OpeningPaymentType.Instance,
+                1 => Liability.Instance,
+                2 => Expense.Instance,
+                3 => Opening.Instance,
                 _ => throw new InvalidOperationException($"Unknown state {id}")
             };
         }
@@ -25,9 +27,10 @@ namespace App.Core.Domain.Treasury.Payments.Types
         public virtual bool CanHaveCheck() => false;
         public virtual bool CanHaveBankTransfer() => false;
         public virtual bool CanHaveCheckEndorsement() => false;
-        public virtual bool DetailAccountTypeAllows(DetailAccountType detailAccountType)
+        public virtual void EnsureDetailAccountAllows(DetailAccount detailAccount)
         {
-            return AllawedDetailAccountType == detailAccountType;
+            if(detailAccount.Type != AllawedDetailAccountType)
+                throw new BusinessException($"امکان ثبت حواله پرداخت از نوع {Title} برای طرف حساب از نوع {detailAccount.Type.Title()} وجود ندارد.");
         }
     }
 }

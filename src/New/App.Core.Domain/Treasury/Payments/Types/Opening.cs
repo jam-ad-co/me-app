@@ -2,9 +2,9 @@
 
 namespace App.Core.Domain.Treasury.Payments.Types
 {
-    public class OpeningPaymentType : PaymentType
+    public class Opening : PaymentType
     {
-        public static OpeningPaymentType Instance = new();
+        public static Opening Instance = new();
 
         public override int Id => 3;
         public override string Name => "Opening";

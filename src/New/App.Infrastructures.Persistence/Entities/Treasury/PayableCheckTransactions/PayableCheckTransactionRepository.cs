@@ -1,7 +1,5 @@
 ﻿using App.Core.Domain.Treasury.PayableCheckTransactions;
 using App.Framework.DI;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructures.Persistence.Entities.Treasury.PayableCheckTransactions
@@ -11,14 +9,6 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.PayableCheckTransact
     {
         public PayableCheckTransactionRepository(WriteDbContext applicationDbContext) : base(applicationDbContext)
         {
-        }
-    }
-
-    public class PayableCheckTransactionTypeConfiguration : IEntityTypeConfiguration<PayableCheckTransaction>
-    {
-        public void Configure(EntityTypeBuilder<PayableCheckTransaction> builder)
-        {
-            
         }
     }
 }

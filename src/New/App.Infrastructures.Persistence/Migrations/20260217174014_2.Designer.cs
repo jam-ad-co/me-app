@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Infrastructures.Persistence.Migrations
 {
     [DbContext(typeof(WriteDbContext))]
-    [Migration("20260215174416_1")]
-    partial class _1
+    [Migration("20260217174014_2")]
+    partial class _2
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1566,7 +1566,9 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
 
                     b.Property<int>("DetailAccountId")
                         .HasColumnType("int");
@@ -1586,11 +1588,19 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<long>("Number")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("PayableCheckId")
+                        .HasColumnType("bigint");
+
                     b.Property<short>("ProcessedFlags")
                         .HasColumnType("smallint");
 
                     b.Property<string>("SecondaryNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -1598,7 +1608,17 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PayableCheckTransactions");
+                    b.HasIndex("DetailAccountId", "IssueDate")
+                        .HasDatabaseName("UIX_PayableCheckTransactions_DetailAccountId_IssueDate");
+
+                    b.HasIndex("FiscalPeriodId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_PayableCheckTransactions_FiscalPeriodId_Number");
+
+                    b.HasIndex("PayableCheckId", "IssueDate")
+                        .HasDatabaseName("UIX_PayableCheckTransactions_PayableCheckId_IssueDate");
+
+                    b.ToTable("PayableCheckTransactions", "Treasury");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.PayableChecks.PayableCheck", b =>
@@ -1607,10 +1627,10 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(19, 4)");
 
-                    b.Property<short>("BankAccountId")
-                        .HasColumnType("smallint");
+                    b.Property<int>("BankAccountId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(0)");
@@ -1619,7 +1639,8 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
 
                     b.Property<DateOnly>("DueDate")
                         .HasColumnType("date");
@@ -1634,16 +1655,23 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<string>("Number")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<int>("PartyId")
                         .HasColumnType("int");
 
                     b.Property<string>("SecondaryNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("Serial")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -1654,37 +1682,15 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PayableChecks");
-                });
+                    b.HasIndex("BankAccountId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PayableChecks_BankAccountId");
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.PayableChecks.PayableCheckHistory", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                    b.HasIndex("PartyId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PayableChecks_PartyId");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<DateOnly>("IssueDate")
-                        .HasColumnType("date");
-
-                    b.Property<long>("PayableCheckId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("PayableCheckTransactionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("PaymentId")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PayableCheckId");
-
-                    b.ToTable("PayableCheckHistory");
+                    b.ToTable("PayableChecks", "Treasury");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Payments.Payment", b =>
@@ -1699,7 +1705,10 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1024)");
 
                     b.Property<int>("DetailAccountId")
                         .HasColumnType("int");
@@ -1707,7 +1716,7 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Property<short>("FiscalPeriodId")
                         .HasColumnType("smallint");
 
-                    b.Property<DateOnly>("IssueDate")
+                    b.Property<DateTime>("IssueDate")
                         .HasColumnType("date");
 
                     b.Property<int>("IssuerSystem")
@@ -1726,10 +1735,15 @@ namespace App.Infrastructures.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<string>("SecondaryNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<decimal>("TotalAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(19, 4)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -1737,31 +1751,14 @@ namespace App.Infrastructures.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Payments");
-                });
+                    b.HasIndex("DetailAccountId")
+                        .HasDatabaseName("IX_Payments_DetailAccountId");
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.Payments.PaymentCheck", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                    b.HasIndex("FiscalPeriodId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_Payments_FiscalPeriodId_Number");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<long>("PayableCheckId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("PaymentId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PaymentId");
-
-                    b.ToTable("PaymentChecks");
+                    b.ToTable("Payments", "Treasury");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.Receipt", b =>
@@ -3762,22 +3759,154 @@ namespace App.Infrastructures.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.PayableChecks.PayableCheckHistory", b =>
+            modelBuilder.Entity("App.Core.Domain.Treasury.PayableCheckTransactions.PayableCheckTransaction", b =>
                 {
+                    b.HasOne("App.Core.Domain.Common.DetailAccounts.DetailAccount", null)
+                        .WithMany()
+                        .HasForeignKey("DetailAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_PayableCheckTransactions_DetailAccounts_DetailAccountId");
+
+                    b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FiscalPeriodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_PayableCheckTransactions_FiscalPeriods_FiscalPeriodId");
+
                     b.HasOne("App.Core.Domain.Treasury.PayableChecks.PayableCheck", null)
-                        .WithMany("Histories")
+                        .WithMany()
                         .HasForeignKey("PayableCheckId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("FK_PayableCheckTransactions_PayableChecks_PayableCheckId");
                 });
 
-            modelBuilder.Entity("App.Core.Domain.Treasury.Payments.PaymentCheck", b =>
+            modelBuilder.Entity("App.Core.Domain.Treasury.PayableChecks.PayableCheck", b =>
                 {
-                    b.HasOne("App.Core.Domain.Treasury.Payments.Payment", null)
-                        .WithMany("Checks")
-                        .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("App.Core.Domain.Common.BankAccounts.BankAccount", null)
+                        .WithMany()
+                        .HasForeignKey("BankAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PayableChecks_BankAccounts_BankAccountId");
+
+                    b.HasOne("App.Core.Domain.Common.Parties.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PayableChecks_Parties_PartyId");
+
+                    b.OwnsMany("App.Core.Domain.Treasury.PayableChecks.PayableCheckHistory", "Histories", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<long>("PayableCheckId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<long?>("PayableCheckTransactionId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<long?>("PaymentId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<int>("Status")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PayableCheckId")
+                                .HasDatabaseName("IX_PayableCheckHistories_PayableChecks_PayableCheckId");
+
+                            b1.HasIndex("PayableCheckTransactionId")
+                                .HasDatabaseName("IX_PayableCheckHistories_PayableCheckTransactions_PayableCheckTransactionId");
+
+                            b1.HasIndex("PaymentId")
+                                .HasDatabaseName("IX_PayableCheckHistories_Payments_PaymentId");
+
+                            b1.ToTable("PayableCheckHistories", "Treasury");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PayableCheckId")
+                                .HasConstraintName("FK_PayableCheckHistories_PayableCheck_PayableCheckId");
+
+                            b1.HasOne("App.Core.Domain.Treasury.PayableCheckTransactions.PayableCheckTransaction", null)
+                                .WithMany()
+                                .HasForeignKey("PayableCheckTransactionId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .HasConstraintName("FK_PayabkeCheckHistories_PayableCheckTransactions_PayableCheckTransactionId");
+
+                            b1.HasOne("App.Core.Domain.Treasury.Payments.Payment", null)
+                                .WithMany()
+                                .HasForeignKey("PaymentId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .HasConstraintName("FK_PayabkeCheckHistories_Payments_PaymentId");
+                        });
+
+                    b.Navigation("Histories");
+                });
+
+            modelBuilder.Entity("App.Core.Domain.Treasury.Payments.Payment", b =>
+                {
+                    b.HasOne("App.Core.Domain.Common.DetailAccounts.DetailAccount", null)
+                        .WithMany()
+                        .HasForeignKey("DetailAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payments_DetailAccounts_DetailAccountId");
+
+                    b.HasOne("App.Core.Domain.Common.FiscalPeriods.FiscalPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FiscalPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payments_FiscalPeriods_FiscalPeriodId");
+
+                    b.OwnsMany("App.Core.Domain.Treasury.Payments.PaymentCheck", "Checks", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<long>("PayableCheckId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<long>("PaymentId")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PayableCheckId")
+                                .HasDatabaseName("IX_PaymentChecks_PayableCheckId");
+
+                            b1.HasIndex("PaymentId");
+
+                            b1.ToTable("PaymentChecks", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Treasury.PayableChecks.PayableCheck", null)
+                                .WithMany()
+                                .HasForeignKey("PayableCheckId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_PaymentChecks_PayableChecks_PayableCheckId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PaymentId")
+                                .HasConstraintName("FK_PaymentChecks_Payments_PaymentId");
+                        });
+
+                    b.Navigation("Checks");
                 });
 
             modelBuilder.Entity("App.Core.Domain.Treasury.Receipts.Receipt", b =>
@@ -4408,16 +4537,6 @@ namespace App.Infrastructures.Persistence.Migrations
                         });
 
                     b.Navigation("Openings");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Treasury.PayableChecks.PayableCheck", b =>
-                {
-                    b.Navigation("Histories");
-                });
-
-            modelBuilder.Entity("App.Core.Domain.Treasury.Payments.Payment", b =>
-                {
-                    b.Navigation("Checks");
                 });
 #pragma warning restore 612, 618
         }

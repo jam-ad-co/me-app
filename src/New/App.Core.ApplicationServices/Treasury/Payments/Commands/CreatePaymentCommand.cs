@@ -3,6 +3,7 @@ using App.Core.Domain.Treasury.PayableChecks;
 using App.Core.Domain.Treasury.Payments;
 using App.Core.Domain.Treasury.Payments.Types;
 using App.Framework.ApplicationServices;
+using App.Framework.Exceptions;
 using App.Shared.ApplicationsServices;
 using App.Shared.Enums;
 using App.Shared.Extensions;
@@ -72,9 +73,10 @@ namespace App.Core.ApplicationServices.Treasury.Payments.Commands
 
         public override async Task<long> HandleAsync(CreatePaymentCommand command, CancellationToken cancellationToken = default)
         {
-            command.Number = await paymentRepository.EnsureValidNumberAsync(FiscalPeriodId, command.Number, cancellationToken);
+            command.Number = await paymentRepository.ValidateOrGenerateNumber(FiscalPeriodId, command.Number, cancellationToken);
+
             var id = await paymentRepository.GenerateNextIdAsync(cancellationToken);
-            var detailedAccount = await detailAccountRepository.FindByIdAsync(command.DetailAccountId, cancellationToken);
+            var detailedAccount = await detailAccountRepository.FindDependencyOrThrowAsync(command.DetailAccountId, cancellationToken);
 
             var payment = new Payment(id, command.Number, command.SecondaryNumber, detailedAccount,
                 command.IssueDate, command.Type, command.Description, IssuerSystem.Self, FiscalPeriodId);

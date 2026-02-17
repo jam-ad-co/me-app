@@ -85,7 +85,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseTransfers.Commands
             if (items.Any(x => x.Type != ItemType.Good))
                 throw BadRequestException.Create("فقط برای کالاها امکان ثبت رسید انبار وجود دارد.");
 
-            command.Number = await warehouseTransferRepository.EnsureValidNumberAsync(FiscalPeriodId, command.Number, cancellationToken);
+            command.Number = await warehouseTransferRepository.ValidateOrGenerateNumber(FiscalPeriodId, command.Number, cancellationToken);
 
             var id = await warehouseTransferRepository.GenerateNextIdAsync(cancellationToken);
 

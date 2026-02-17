@@ -143,7 +143,8 @@ namespace App.Infrastructures.Persistence
 
         #region Treasury
 
-        public DbSet<PayableCheck> PayableChecks{ get; set; }
+        public DbSet<PayableCheck> PayableChecks { get; set; }
+        public DbSet<PayableCheckHistory> PayableCheckHistories { get; set; }
         public DbSet<PayableCheckTransaction> PayableCheckTransactions { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<PaymentCheck> PaymentChecks { get; set; }
@@ -167,18 +168,6 @@ namespace App.Infrastructures.Persistence
             modelBuilder.ApplyAuditableEntitiesConfiguration();
             modelBuilder.ApplyProccesableEntitiesConfiguration();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-
-            modelBuilder.Entity<Payment>()
-                .Property(x => x.Id)
-                .ValueGeneratedNever();
-
-            modelBuilder.Entity<PayableCheck>()
-                .Property(x => x.Id)
-                .ValueGeneratedNever();
-
-            modelBuilder.Entity<PayableCheckTransaction>()
-                .Property(x => x.Id)
-                .ValueGeneratedNever();
         }
 
         public async Task GetAppLockAsync(string resource, CancellationToken cancellationToken = default)

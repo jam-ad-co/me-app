@@ -2,9 +2,9 @@
 
 namespace App.Core.Domain.Treasury.Payments.Types
 {
-    public class LiabilityPaymentType : PaymentType
+    public class Liability : PaymentType
     {
-        public static LiabilityPaymentType Instance = new();
+        public static Liability Instance = new();
 
         public override int Id => 1;
         public override string Name => "Liability";

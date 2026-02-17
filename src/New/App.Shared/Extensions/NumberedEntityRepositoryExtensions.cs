@@ -10,6 +10,7 @@ namespace App.Shared.Extensions
 {
     public static class NumberedEntityRepositoryExtensions
     {
+        [Obsolete("should remove")]
         public static async Task<long> EnsureValidNumberAsync<TEntity, TKey>(this INumberedEntityRepository<TEntity, TKey> repository, short fiscalPeriodId, long number, CancellationToken cancellationToken = default)
             where TEntity : Entity<TKey>, IHaveNumber
             where TKey : INumber<TKey>
@@ -22,6 +23,7 @@ namespace App.Shared.Extensions
             return number;
         }
 
+        [Obsolete("should remove")]
         public static async Task<long> EnsureValidNumberAsync<TEntity, TKey>(this INumberedEntityRepository<TEntity, TKey> repository, IHaveNumber entity, short fiscalPeriodId, long number, CancellationToken cancellationToken = default)
             where TEntity : Entity<TKey>, IHaveNumber
             where TKey : INumber<TKey>
@@ -30,6 +32,32 @@ namespace App.Shared.Extensions
                 return await repository.EnsureValidNumberAsync(fiscalPeriodId, number, cancellationToken);
 
             return number;
+        }
+
+        public static async Task<long> ValidateOrGenerateNumber<T, TId>(this INumberedEntityRepository<T, TId> repository,
+            short fiscalPeriodId,
+            long number,
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>, IHaveNumber
+            where TId : INumber<TId>
+        {
+            if (number <= 0)
+                return await repository.GenerateNextNumberAsync(fiscalPeriodId, cancellationToken);
+
+            await repository.EnsureNumberIsUniqueAsync(fiscalPeriodId, number, cancellationToken);
+
+            return number;
+        }
+
+        public static async Task EnsureNumberIsUniqueAsync<T, TId>(this INumberedEntityRepository<T, TId> repository,
+            short fiscalPeriodId,
+            long number,
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>, IHaveNumber
+            where TId : INumber<TId>
+        {
+            if (await repository.NumberExistsAsync(fiscalPeriodId, number, cancellationToken))
+                throw new ConflictException("شماره تکراری است.");
         }
     }
 
@@ -64,9 +92,32 @@ namespace App.Shared.Extensions
             where T : Entity<TId>
             where TId : INumber<TId>
         {
+            return await repository.FindOrThrowAsync(id,
+                () => new NotFoundException(),
+                cancellationToken);
+        }
+
+        public static async Task<T> FindDependencyOrThrowAsync<T, TId>(this IRepository<T, TId> repository,
+            TId id,
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>
+            where TId : INumber<TId>
+        {
+            return await repository.FindOrThrowAsync(id, 
+                () => new BadRequestException(), 
+                cancellationToken);
+        }
+
+        public static async Task<T> FindOrThrowAsync<T, TId>(this IRepository<T, TId> repository,
+            TId id,
+            Func<Exception> exceptionFactory,
+            CancellationToken cancellationToken = default)
+            where T : Entity<TId>
+            where TId : INumber<TId>
+        {
             var entity = await repository.FindByIdAsync(id, cancellationToken);
             if (entity == null)
-                throw new NotFoundException();
+                throw exceptionFactory();
 
             return entity;
         }

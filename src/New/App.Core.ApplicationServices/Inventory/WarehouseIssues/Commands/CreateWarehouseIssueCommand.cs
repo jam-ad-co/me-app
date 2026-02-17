@@ -99,7 +99,7 @@ namespace App.Core.ApplicationServices.Inventory.WarehouseIssues.Commands
             if (items.Any(x => x.Type != ItemType.Good))
                 throw BadRequestException.Create("فقط برای کالاها امکان ثبت رسید انبار وجود دارد.");
 
-            command.Number = await warehouseIssueRepository.EnsureValidNumberAsync(FiscalPeriodId, command.Number, cancellationToken);
+            command.Number = await warehouseIssueRepository.ValidateOrGenerateNumber(FiscalPeriodId, command.Number, cancellationToken);
 
             var id = await warehouseIssueRepository.GenerateNextIdAsync(cancellationToken);
 

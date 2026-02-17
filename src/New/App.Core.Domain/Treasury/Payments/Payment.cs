@@ -11,8 +11,11 @@ namespace App.Core.Domain.Treasury.Payments
 
     public class Payment : ProcessableAuditableAggregateRoot<Payment, long>, IHaveNumber
     {
+        public const int SecondaryNumberMaxLength = 64;
+        public const int DescriptionMaxLength = 1024;
+
         private List<PaymentCheck> checks = [];
-        private int type;
+        //private int type;
 
         private Payment()
         {
@@ -21,24 +24,21 @@ namespace App.Core.Domain.Treasury.Payments
         public Payment(long id, long number, string secondaryNumber, DetailAccount detailAccount, DateOnly issueDate, 
             PaymentType type, string description, IssuerSystem issuerSystem, short fiscalPeriodId)
         {
-            //if (!type.DetailAccountTypeAllows(detailAccount.Type))
-            //    throw new BusinessException($"امکان ثبت حواله پرداخت از نوع {type.Title} برای طرف حساب از نوع {detailAccount.Type.Title()} وجود ندارد.");
+            type.EnsureDetailAccountAllows(detailAccount);
 
             // TODO: check fiscalperiod date and status
-
-            SetType(type);
 
             Id = id;
             Number = number;
             SecondaryNumber = secondaryNumber;
-            //DetailAccountId = detailAccount.Id;
-            DetailAccountId = 0;
+            DetailAccountId = detailAccount.Id;
             IssueDate = issueDate;
+            Type = type;
             Description = description;
             IssuerSystem = issuerSystem;
             FiscalPeriodId = fiscalPeriodId;
 
-            TotalAmount = calculateTotalAmount();
+            RecalculateTotlaAmounts();
         }
 
 
@@ -50,28 +50,31 @@ namespace App.Core.Domain.Treasury.Payments
         public string Description { get; private set; }
         public IssuerSystem IssuerSystem { get; private set; }
         public short FiscalPeriodId { get; private set; }
-
-        public PaymentType Type => PaymentType.FromId(type);
+        public PaymentType Type { get; private set; }
         public IReadOnlyList<PaymentCheck> Checks => checks;
 
         public void Update(long number, string secondaryNumber, DetailAccount detailAccount, 
             DateOnly issueDate, string description, FiscalPeriod fiscalPeriod)
         {
+            Type.EnsureDetailAccountAllows(detailAccount);
+
             // TODO: check fiscalperiod date and status
 
             Number = number;
             SecondaryNumber = secondaryNumber;
-            //DetailAccountId = detailAccount.Id;
-            DetailAccountId = 0;
+            DetailAccountId = detailAccount.Id;
             IssueDate = issueDate;
             Description = description;
             FiscalPeriodId = fiscalPeriod.Id;
 
-            TotalAmount = calculateTotalAmount();
+            RecalculateTotlaAmounts();
         }
 
         public void Delete() 
         {
+            if (Checks.Any())
+                throw new BusinessException("چک ها هنوز حذف نشده است.");
+
             RaiseDeletedEvent();
         }
 
@@ -84,6 +87,8 @@ namespace App.Core.Domain.Treasury.Payments
                 DetailAccountId, amount, dueDate, IssueDate, description, Id);
 
             checks.Add(new(payableCheck));
+
+            RecalculateTotlaAmounts();
 
             return payableCheck;
         }
@@ -98,17 +103,21 @@ namespace App.Core.Domain.Treasury.Payments
                 throw new BusinessException("چک ارسالی معتبر نیست.");
 
             check.Update(payableCheck);
+
+            RecalculateTotlaAmounts();
         }
 
         public void DeleteCheck(PayableCheck payableCheck) 
         {
             //TODO: check invariants
 
-            var check = checks.FirstOrDefault(x => x.PayableCheckId != payableCheck.Id);
+            var check = Checks.FirstOrDefault(x => x.PayableCheckId == payableCheck.Id);
             if (check == null)
                 throw new BusinessException("چک ارسالی معتبر نیست.");
 
             checks.Remove(check);
+
+            RecalculateTotlaAmounts();
         }
 
         public void FinalizeCreation()
@@ -121,15 +130,10 @@ namespace App.Core.Domain.Treasury.Payments
             RaiseUpdatedEvent();
         }
 
-        private decimal calculateTotalAmount()
+        private void RecalculateTotlaAmounts()
         {
             var checkAmount = checks.Sum(x => x.Amount);
-            return checkAmount;
-        }
-
-        private void SetType(PaymentType type) 
-        {
-            this.type = type.Id;
+            TotalAmount = checkAmount;
         }
     }
 }

@@ -1,18 +1,17 @@
-﻿using App.Core.Domain.Treasury.PayableCheckTransactions;
-using App.Framework.Domain.Entities;
-using App.Framework.Extensions.Enums;
-using App.Shared.Domain;
+﻿using App.Core.Domain.Treasury.PayableChecks.Statuses;
+using App.Core.Domain.Treasury.PayableCheckTransactions;
 using App.Shared.Domain.Entites;
 using App.Shared.Domain.Exceptions;
 
 namespace App.Core.Domain.Treasury.PayableChecks
 {
-    public interface IPayableCheckRepository : IRepository<PayableCheck, long>
-    {
-    }
-
     public  class PayableCheck : VersionableAuditableApplicationAggregateRoot<PayableCheck, long>
     {
+        public const int NumberMaxLength = 64;
+        public const int SecondaryNumberMaxLength = 64;
+        public const int SerialMaxLength = 64;
+        public const int DescriptionMaxLength = 1024;
+
         private List<PayableCheckHistory> histories = [];
         private PayableCheckHistory lastHistory => histories.OrderBy(x => x.Id).LastOrDefault();
 
@@ -32,10 +31,10 @@ namespace App.Core.Domain.Treasury.PayableChecks
             Amount = amount;
             DueDate = dueDate;
             IssueDate = issueDate;
-            Status = PayableCheckStatus.Issued;
+            Status = Issued.Instance;
             Description = description;
 
-            histories.Add(PayableCheckHistory.CreateForPayment(Status, issueDate, paymentId));
+            histories.Add(PayableCheckHistory.CreatePaymentHistory(Status, paymentId));
 
             RaiseCreatedEvent();
         }
@@ -43,7 +42,7 @@ namespace App.Core.Domain.Treasury.PayableChecks
         public string Number { get; private set; }
         public string SecondaryNumber { get; private set; }
         public string Serial { get; set; }
-        public short BankAccountId { get; private set; }
+        public int BankAccountId { get; private set; }
         public int PartyId { get; private set; }
         public decimal Amount { get; private set; }
         public DateOnly DueDate { get; private set; }
@@ -55,14 +54,16 @@ namespace App.Core.Domain.Treasury.PayableChecks
 
         public void Update()
         {
-            //TODO: check variants
+            if (!Status.CanUpdate())
+                throw new BusinessException($"امکان ویرایش برای چک پرداختی شماره {Number} وجود ندارد.");
 
             RaiseUpdatedEvent();
         }
 
         public void Delete() 
         {
-            //TODO: check variants
+            if (!Status.CanDelete())
+                throw new BusinessException($"امکان حذف برای چک پرداختی شماره {Number} وجود ندارد.");
 
             RaiseDeletedEvent();
         }
@@ -70,14 +71,15 @@ namespace App.Core.Domain.Treasury.PayableChecks
         public PayableCheckTransaction Clear(long tansactionId, long number, string secondaryNumber,
             DateOnly issueDate, string description, short fiscalPeriodId) 
         {
-            //TODO: Check invariants
+            if (!Status.CanClear())
+                throw new BusinessException($"امکان وصول برای چک پرداختی شماره {Number} وجود ندارد.");
 
-            Status = PayableCheckStatus.Cleared;
+            Status = Cleared.Instance;
 
-            var transaction = new PayableCheckTransaction(tansactionId, number, secondaryNumber, BankAccountId,
-                issueDate, description, fiscalPeriodId);
+            var transaction = new PayableCheckTransaction(tansactionId, number, secondaryNumber, 
+                PayableCheckTransactionType.Clear, Id, BankAccountId, issueDate, description, fiscalPeriodId);
 
-            histories.Add(PayableCheckHistory.CreateForTransaction(Status, issueDate, tansactionId));
+            histories.Add(PayableCheckHistory.CreateTransactionHistory(Status, tansactionId));
 
             return transaction;
         }
@@ -85,72 +87,28 @@ namespace App.Core.Domain.Treasury.PayableChecks
         public PayableCheckTransaction Return(long tansactionId, long number, string secondaryNumber,
             DateOnly issueDate, string description, short fiscalPeriodId)
         {
-            //TODO: Check invariants
+            if (!Status.CanClear())
+                throw new BusinessException($"امکان استرداد برای چک پرداختی شماره {Number} وجود ندارد.");
 
-            Status = PayableCheckStatus.Returned;
+            Status = Returned.Instance;
 
-            var transaction = new PayableCheckTransaction(tansactionId, number, secondaryNumber, PartyId,
-                issueDate, description, fiscalPeriodId);
+            var transaction = new PayableCheckTransaction(tansactionId, number, secondaryNumber,
+                PayableCheckTransactionType.Return, Id, PartyId, issueDate, description, fiscalPeriodId);
 
-            histories.Add(PayableCheckHistory.CreateForTransaction(Status, issueDate, tansactionId));
+            histories.Add(PayableCheckHistory.CreateTransactionHistory(Status, tansactionId));
 
             return transaction;
         }
 
         public void DeleteTransaction(PayableCheckTransaction transaction)
         {
-            //TODO: check invariant
-
-            if (lastHistory == null
+             if (lastHistory == null
                 || lastHistory.PayableCheckTransactionId != transaction.Id)
-                throw new BusinessException("عملیات درخواستی مجاز نیست.");
+                throw new BusinessException("امکان حذف تراکنش مورد نظر وجود ندارد. ابتدا آخرین تراکنش را حذف کنید.");
 
             histories.Remove(lastHistory);
+            Status = lastHistory.Status;
             transaction.Delete();
         }
-    }
-
-    public class PayableCheckHistory : Entity<long>
-    {
-        private PayableCheckHistory()
-        {
-        }
-
-        private PayableCheckHistory(PayableCheckStatus status, DateOnly issueDate, 
-            long? paymentId, long? payableCheckTransactionId)
-        {
-            Status = status;
-            IssueDate = issueDate;
-            PaymentId = paymentId;
-            PayableCheckTransactionId = payableCheckTransactionId;
-        }
-
-        public long PayableCheckId { get; private set; }
-        public PayableCheckStatus Status { get; private set; }
-        public DateOnly IssueDate { get; private set; }
-        public long? PaymentId { get; private set; }
-        public long? PayableCheckTransactionId { get; private set; }
-
-        public static PayableCheckHistory CreateForPayment(PayableCheckStatus status, DateOnly issueDate, long paymentId) 
-        {
-            return new(status, issueDate, paymentId, null);
-        }
-
-        public static PayableCheckHistory CreateForTransaction(PayableCheckStatus status, DateOnly issueDate, long payableCheckTransactionId)
-        {
-            return new(status, issueDate, null, payableCheckTransactionId);
-        }
-    }
-
-    public enum PayableCheckStatus
-    {
-        [Title("پرداخت شده")]
-        Issued = 1,
-
-        [Title("وصول شده")]
-        Cleared = 2,
-
-        [Title("مسترد شده")]
-        Returned = 3
     }
 }

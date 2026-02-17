@@ -44,7 +44,7 @@ namespace App.Core.ApplicationServices.Treasury.PayableChecks.Commands
             if (payableCheck == null)
                 throw new NotFoundException();
 
-            command.Number = await payableCheckTransactionRepository.EnsureValidNumberAsync(FiscalPeriodId, command.Number, cancellationToken);
+            command.Number = await payableCheckTransactionRepository.ValidateOrGenerateNumber(FiscalPeriodId, command.Number, cancellationToken);
             var id = await payableCheckTransactionRepository.GenerateNextIdAsync(cancellationToken);
 
             var transaction = payableCheck.Return(id, command.Number, command.SecondaryNumber,
