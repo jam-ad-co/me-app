@@ -24,6 +24,4 @@ namespace App.Core.Domain.Treasury.Payments
             Amount = check.Amount;
         }
     }
-
-
 }

@@ -3864,6 +3864,98 @@ namespace App.Infrastructures.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Payments_FiscalPeriods_FiscalPeriodId");
 
+                    b.OwnsMany("App.Core.Domain.Treasury.Payments.PaymentBankTransfer", "BankTransfers", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<int>("BankAccountId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Description")
+                                .HasMaxLength(1024)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<DateOnly>("IssueDate")
+                                .HasColumnType("date");
+
+                            b1.Property<long>("PaymentId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("ReferenceNumber")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("BankAccountId")
+                                .HasDatabaseName("IX_PaymentBankTransfers_BankAccountId");
+
+                            b1.HasIndex("PaymentId");
+
+                            b1.ToTable("PaymentBankTransfers", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Common.BankAccounts.BankAccount", null)
+                                .WithMany()
+                                .HasForeignKey("BankAccountId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_PaymentBankTransfers_BankAccounts_BankAccountId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PaymentId")
+                                .HasConstraintName("FK_PaymentBankTransfers_Payments_PaymentId");
+                        });
+
+                    b.OwnsMany("App.Core.Domain.Treasury.Payments.PaymentCash", "Cashes", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(19, 4)");
+
+                            b1.Property<int>("CashDeskId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Description")
+                                .HasMaxLength(1024)
+                                .HasColumnType("nvarchar(1024)");
+
+                            b1.Property<long>("PaymentId")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CashDeskId")
+                                .HasDatabaseName("IX_PaymentCashes_CashDeskId");
+
+                            b1.HasIndex("PaymentId");
+
+                            b1.ToTable("PaymentCashes", "Treasury");
+
+                            b1.HasOne("App.Core.Domain.Common.CashDesks.CashDesk", null)
+                                .WithMany()
+                                .HasForeignKey("CashDeskId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("FK_PaymentCashes_CashDesks_CashDeskId");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PaymentId")
+                                .HasConstraintName("FK_PaymentCashes_Payments_PaymentId");
+                        });
+
                     b.OwnsMany("App.Core.Domain.Treasury.Payments.PaymentCheck", "Checks", b1 =>
                         {
                             b1.Property<long>("Id")
@@ -3901,6 +3993,10 @@ namespace App.Infrastructures.Persistence.Migrations
                                 .HasForeignKey("PaymentId")
                                 .HasConstraintName("FK_PaymentChecks_Payments_PaymentId");
                         });
+
+                    b.Navigation("BankTransfers");
+
+                    b.Navigation("Cashes");
 
                     b.Navigation("Checks");
                 });

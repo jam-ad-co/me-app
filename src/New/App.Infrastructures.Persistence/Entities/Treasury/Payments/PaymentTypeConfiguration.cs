@@ -1,4 +1,6 @@
-﻿using App.Core.Domain.Common.DetailAccounts;
+﻿using App.Core.Domain.Common.BankAccounts;
+using App.Core.Domain.Common.CashDesks;
+using App.Core.Domain.Common.DetailAccounts;
 using App.Core.Domain.Common.FiscalPeriods;
 using App.Core.Domain.Treasury.PayableChecks;
 using App.Core.Domain.Treasury.Payments;
@@ -102,6 +104,76 @@ namespace App.Infrastructures.Persistence.Entities.Treasury.Payments
 
                 check.HasIndex(x => x.PayableCheckId)
                     .HasDatabaseName($"IX_PaymentChecks_PayableCheckId");
+            });
+
+            builder.OwnsMany(x => x.Cashes, cash => 
+            {
+                cash.ToTable(nameof(WriteDbContext.PaymentCashes), Schemas.Treasury);
+
+                cash.WithOwner()
+                    .HasForeignKey(x => x.PaymentId)
+                    .HasConstraintName("FK_PaymentCashes_Payments_PaymentId");
+
+                cash.HasKey(x => x.Id);
+
+                cash.Property(x => x.CashDeskId)
+                    .IsRequired();
+
+                cash.Property(x => x.Amount)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                cash.Property(x => x.Description)
+                    .IsRequired(false)
+                    .HasMaxLength(PaymentCash.DescriptionMaxLenght);
+
+                cash.HasOne<CashDesk>()
+                    .WithMany()
+                    .HasForeignKey(x => x.CashDeskId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_PaymentCashes_CashDesks_CashDeskId");
+
+                cash.HasIndex(x => x.CashDeskId)
+                    .HasDatabaseName($"IX_PaymentCashes_CashDeskId");
+            });
+
+            builder.OwnsMany(x => x.BankTransfers, bankTransfer =>
+            {
+                bankTransfer.ToTable(nameof(WriteDbContext.PaymentBankTransfers), Schemas.Treasury);
+
+                bankTransfer.WithOwner()
+                    .HasForeignKey(x => x.PaymentId)
+                    .HasConstraintName("FK_PaymentBankTransfers_Payments_PaymentId");
+
+                bankTransfer.HasKey(x => x.Id);
+
+                bankTransfer.Property(x => x.BankAccountId)
+                    .IsRequired();
+
+                bankTransfer.Property(x => x.ReferenceNumber)
+                    .IsRequired(true)
+                    .HasMaxLength(PaymentBankTransfer.ReferenceNumberMaxLenght);
+
+                bankTransfer.Property(x => x.IssueDate)
+                    .IsRequired()
+                    .HasConversion<DateOnly>();
+
+                bankTransfer.Property(x => x.Amount)
+                    .IsRequired()
+                    .HasColumnType(ColumnTypes.Money);
+
+                bankTransfer.Property(x => x.Description)
+                    .IsRequired(false)
+                    .HasMaxLength(PaymentBankTransfer.DescriptionMaxLenght);
+
+                bankTransfer.HasOne<BankAccount>()
+                    .WithMany()
+                    .HasForeignKey(x => x.BankAccountId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_PaymentBankTransfers_BankAccounts_BankAccountId");
+
+                bankTransfer.HasIndex(x => x.BankAccountId)
+                    .HasDatabaseName($"IX_PaymentBankTransfers_BankAccountId");
             });
         }
     }

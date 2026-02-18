@@ -147,6 +147,8 @@ namespace App.Infrastructures.Persistence
         public DbSet<PayableCheckHistory> PayableCheckHistories { get; set; }
         public DbSet<PayableCheckTransaction> PayableCheckTransactions { get; set; }
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<PaymentBankTransfer> PaymentBankTransfers { get; set; }
+        public DbSet<PaymentCash> PaymentCashes { get; set; }
         public DbSet<PaymentCheck> PaymentChecks { get; set; }
         public DbSet<Receipt> Receipts { get; set; }
         public DbSet<ReceiptCash> ReceiptCashes { get; set; }

@@ -17,7 +17,14 @@ namespace App.Presentation.Api.Areas.Treasury.V1.Controllers
             var command = new CreatePaymentCommand(model.Number, model.SecondaryNumber, model.DetailAccountId,
                 model.IssueDate, Liability.Instance, model.Description);
 
-            foreach (var check in model.Checks)
+            foreach (var cash in model.Cashes ?? [])
+                command.Cashes.Add(new(cash.CashDeskId, cash.Amount, cash.Description));
+
+            foreach (var bankTransfer in model.BankTransfers ?? [])
+                command.BankTransfers.Add(new(bankTransfer.BankAccountId, bankTransfer.ReferenceNumber,
+                    bankTransfer.IssueDate, bankTransfer.Amount, bankTransfer.Description));
+
+            foreach (var check in model.Checks ?? [])
                 command.Checks.Add(new(check.Number, check.SecondaryNumber, check.Serial,
                     check.BankAccountId, check.Amount, check.DueDate, check.Description));
 

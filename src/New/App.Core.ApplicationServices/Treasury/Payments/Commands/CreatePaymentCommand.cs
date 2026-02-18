@@ -13,7 +13,8 @@ namespace App.Core.ApplicationServices.Treasury.Payments.Commands
     public class CreatePaymentCommand : ICommand<long>
     {
         public CreatePaymentCommand(long number, string secondaryNumber, int detailAccountId, 
-            DateOnly issueDate, PaymentType type, string description, List<Check> checks = null)
+            DateOnly issueDate, PaymentType type, string description, 
+            List<Cash> cashes = null, List<BankTransfer> bankTransfers = null, List<Check> checks = null)
         {
             Number = number;
             SecondaryNumber = secondaryNumber;
@@ -21,6 +22,8 @@ namespace App.Core.ApplicationServices.Treasury.Payments.Commands
             IssueDate = issueDate;
             Type = type;
             Description = description;
+            Cashes = cashes ?? [];
+            BankTransfers = bankTransfers ?? [];
             Checks = checks ?? [];
         }
 
@@ -30,7 +33,41 @@ namespace App.Core.ApplicationServices.Treasury.Payments.Commands
         public DateOnly IssueDate { get; set; }
         public PaymentType Type { get; set; }
         public string Description { get; set; }
+        public List<Cash> Cashes { get; set; } = [];
+        public List<BankTransfer> BankTransfers { get; set; } = [];
         public List<Check> Checks { get; set; } = [];
+
+        public class Cash 
+        {
+            public Cash(int cashDeskId, decimal amount, string description)
+            {
+                CashDeskId = cashDeskId;
+                Amount = amount;
+                Description = description;
+            }
+
+            public int CashDeskId { get; set; }
+            public decimal Amount { get; set; }
+            public string Description { get; set; }
+        }
+
+        public class BankTransfer
+        {
+            public BankTransfer(int bankAccountId, string referenceNumber, DateOnly issueDate, decimal amount, string description)
+            {
+                BankAccountId = bankAccountId;
+                ReferenceNumber = referenceNumber;
+                IssueDate = issueDate;
+                Amount = amount;
+                Description = description;
+            }
+
+            public int BankAccountId { get; set; }
+            public string ReferenceNumber { get; set; }
+            public DateOnly IssueDate { get; set; }
+            public decimal Amount { get; set; }
+            public string Description { get; set; }
+        }
 
         public class Check 
         {
@@ -81,11 +118,26 @@ namespace App.Core.ApplicationServices.Treasury.Payments.Commands
             var payment = new Payment(id, command.Number, command.SecondaryNumber, detailedAccount,
                 command.IssueDate, command.Type, command.Description, IssuerSystem.Self, FiscalPeriodId);
 
+            AddCashes(command, payment, cancellationToken);
+            AddBankTransfers(command, payment, cancellationToken);
             await AddChecksAsync(command, payment, cancellationToken);
 
             await paymentRepository.AddAsync(payment, cancellationToken);
 
             return id;
+        }
+
+        private void AddCashes(CreatePaymentCommand command, Payment payment, CancellationToken cancellationToken)
+        {
+            foreach (var cash in command.Cashes)
+                payment.AddCash(cash.CashDeskId, cash.Amount, cash.Description);
+        }
+
+        private void AddBankTransfers(CreatePaymentCommand command, Payment payment, CancellationToken cancellationToken)
+        {
+            foreach (var bankTransfer in command.BankTransfers)
+                payment.AddBankTransfer(bankTransfer.BankAccountId, bankTransfer.ReferenceNumber,
+                    bankTransfer.IssueDate, bankTransfer.Amount, bankTransfer.Description);
         }
 
         private async Task AddChecksAsync(CreatePaymentCommand command, Payment payment, CancellationToken cancellationToken)
