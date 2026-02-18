@@ -164,7 +164,6 @@ namespace App.Core.Domain.Treasury.Payments
             return payableCheck;
         }
 
-
         public void UpdateCheck(PayableCheck payableCheck)
         { 
             var check = checks.FirstOrDefault(x => x.PayableCheckId != payableCheck.Id);
@@ -199,8 +198,10 @@ namespace App.Core.Domain.Treasury.Payments
 
         private void RecalculateTotlaAmounts()
         {
+            var cashAmount = cashes.Sum(x => x.Amount);
+            var bankTransferAmount = bankTransfers.Sum(x => x.Amount);
             var checkAmount = checks.Sum(x => x.Amount);
-            TotalAmount = checkAmount;
+            TotalAmount = cashAmount + bankTransferAmount + checkAmount;
         }
     }
 }
